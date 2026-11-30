@@ -1,4 +1,5 @@
 import type { AppointmentSettingsResponse } from "@/lib/api";
+import { clinicDateKey } from "@/lib/clinic-time";
 import { toOffsetDateTime } from "@/lib/dates";
 
 export type AppointmentSettings = AppointmentSettingsResponse;
@@ -8,10 +9,8 @@ export const fullName = (person: { firstName: string; lastName: string }) =>
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export const localDayOf = (ms: number) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
+/** "YYYY-MM-DD" of the clinic day the instant falls on. */
+export const localDayOf = (ms: number) => clinicDateKey(ms);
 
 export function clockToMinutes(time: string): number | null {
   const match = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(time);

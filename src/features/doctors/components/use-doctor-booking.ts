@@ -6,11 +6,12 @@ import { useAppointmentSettings } from "@/features/appointments/api";
 import { useAuth } from "@/features/auth/auth-provider";
 import { canBookOnline } from "@/features/auth/permissions";
 import { ApiError } from "@/lib/api";
+import { clinicDateKey } from "@/lib/clinic-time";
+import { toOffsetDateTime } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import { useBookAppointment, useBusyStarts, usePatient } from "../api";
 import { bookingTimeError, overlapsBusyStart } from "../utils";
 import type { DoctorProfile } from "./doctor-profile";
-import { toDateKey } from "./time-slots";
 
 export const SLOT_TAKEN_MESSAGE =
   "That time was just taken — pick another slot";
@@ -65,7 +66,7 @@ export function useDoctorBooking() {
         throw new Error(`${timeError}. Go back and pick another time.`);
       if (
         overlapsBusyStart(
-          choice.dateTime,
+          toOffsetDateTime(choice.dateTime),
           settings.data.appointmentDurationMinutes,
           busyStarts,
         )
@@ -101,7 +102,7 @@ export function useDoctorBooking() {
   return {
     slotDoctor: doctor,
     startBooking: (chosen: DoctorProfile) => {
-      setDateKey(toDateKey(new Date()));
+      setDateKey(clinicDateKey(Date.now()));
       setDoctor(chosen);
     },
     cancelSlotPicking: () => setDoctor(null),

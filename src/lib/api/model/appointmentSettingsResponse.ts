@@ -10,4 +10,5 @@ export interface AppointmentSettingsResponse {
   appointmentDurationMinutes: number;
   clinicOpeningTime: string;
   clinicClosingTime: string;
+  clinicTimeZone: string;
 }

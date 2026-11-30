@@ -1,3 +1,4 @@
+import { clinicDateKey } from "@/lib/clinic-time";
 import { toOffsetDateTime } from "@/lib/dates";
 import type { AppointmentSettings, Patient } from "./schemas";
 
@@ -42,10 +43,8 @@ export function overlapsBusyStart(
   });
 }
 
-export const localDayOf = (ms: number) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
+/** "YYYY-MM-DD" of the clinic day the instant falls on. */
+export const localDayOf = (ms: number) => clinicDateKey(ms);
 
 export function slotCount(settings: AppointmentSettings): number {
   const opening = clockToMinutes(settings.clinicOpeningTime);

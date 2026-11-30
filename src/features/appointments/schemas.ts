@@ -33,6 +33,7 @@ export const appointmentSettingsSchema = z
     appointmentDurationMinutes: z.number().int().positive(),
     clinicOpeningTime: clockTime,
     clinicClosingTime: clockTime,
+    clinicTimeZone: z.string(),
   })
   .refine(
     ({ clinicOpeningTime, clinicClosingTime }) =>

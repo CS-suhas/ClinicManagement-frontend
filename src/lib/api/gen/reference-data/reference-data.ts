@@ -216,7 +216,7 @@ export const getGetAppointmentSettingsUrl = () => {
 };
 
 /**
- * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times, used to build booking slots.
+ * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times (wall-clock times in ClinicTimeZone, an IANA zone id), used to build booking slots.
  * @summary Get appointment duration and clinic hours
  */
 export const getAppointmentSettings = async (
@@ -267,7 +267,7 @@ export type GetAppointmentSettingsQueryResult = NonNullable<
 export type GetAppointmentSettingsQueryError = ErrorType<unknown>;
 
 /**
- * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times, used to build booking slots.
+ * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times (wall-clock times in ClinicTimeZone, an IANA zone id), used to build booking slots.
  * @summary Get appointment duration and clinic hours
  */
 export function useGetAppointmentSettings<
@@ -297,7 +297,7 @@ export function useGetAppointmentSettings<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times, used to build booking slots.
+ * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times (wall-clock times in ClinicTimeZone, an IANA zone id), used to build booking slots.
  * @summary Get appointment duration and clinic hours
  */
 export function useGetAppointmentSettings<
@@ -327,7 +327,7 @@ export function useGetAppointmentSettings<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times, used to build booking slots.
+ * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times (wall-clock times in ClinicTimeZone, an IANA zone id), used to build booking slots.
  * @summary Get appointment duration and clinic hours
  */
 export function useGetAppointmentSettings<
@@ -349,7 +349,7 @@ export function useGetAppointmentSettings<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times, used to build booking slots.
+ * Public. Returns the configured appointment duration in minutes and the clinic opening and closing times (wall-clock times in ClinicTimeZone, an IANA zone id), used to build booking slots.
  * @summary Get appointment duration and clinic hours
  */
 export function useGetAppointmentSettings<

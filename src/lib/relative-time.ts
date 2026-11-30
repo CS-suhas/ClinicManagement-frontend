@@ -1,15 +1,26 @@
-import { isSameDay } from "date-fns";
+import { CLINIC_TIME_ZONE, clinicDateKey } from "./clinic-time";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
-const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+const timeZone = CLINIC_TIME_ZONE;
+const timeFormat = new Intl.DateTimeFormat(undefined, {
+  timeStyle: "short",
+  timeZone,
+});
+const weekdayFormat = new Intl.DateTimeFormat(undefined, {
+  weekday: "short",
+  timeZone,
+});
+const dateFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeZone,
+});
 const absoluteFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone,
 });
 
 const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
@@ -22,7 +33,6 @@ export function formatAbsolute(iso: string): string {
 export function formatRelative(iso: string, now: number): string {
   const target = new Date(iso);
   if (Number.isNaN(target.getTime())) return "";
-  const current = new Date(now);
   const diff = target.getTime() - now;
   const time = timeFormat.format(target);
 
@@ -31,7 +41,8 @@ export function formatRelative(iso: string, now: number): string {
     if (minutes === 0) return "now";
     return diff > 0 ? `in ${minutes} min` : `${-minutes} min ago`;
   }
-  if (isSameDay(target, current)) return `today ${time}`;
+  if (clinicDateKey(target.getTime()) === clinicDateKey(now))
+    return `today ${time}`;
   if (Math.abs(diff) < 7 * DAY)
     return `${weekdayFormat.format(target)} ${time}`;
   return dateFormat.format(target);

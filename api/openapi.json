@@ -3718,7 +3718,7 @@
           "Reference data"
         ],
         "summary": "Get appointment duration and clinic hours",
-        "description": "Public. Returns the configured appointment duration in minutes and the clinic opening and closing times, used to build booking slots.",
+        "description": "Public. Returns the configured appointment duration in minutes and the clinic opening and closing times (wall-clock times in ClinicTimeZone, an IANA zone id), used to build booking slots.",
         "operationId": "GetAppointmentSettings",
         "responses": {
           "200": {
@@ -4229,7 +4229,8 @@
         "required": [
           "appointmentDurationMinutes",
           "clinicOpeningTime",
-          "clinicClosingTime"
+          "clinicClosingTime",
+          "clinicTimeZone"
         ],
         "type": "object",
         "properties": {
@@ -4248,6 +4249,9 @@
           "clinicClosingTime": {
             "type": "string",
             "format": "time"
+          },
+          "clinicTimeZone": {
+            "type": "string"
           }
         }
       },

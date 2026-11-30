@@ -1,3 +1,6 @@
+import { parseISO } from "date-fns";
+import { clinicDateKey } from "@/lib/clinic-time";
+import { addDays, toOffsetDateTime } from "@/lib/dates";
 import type { AppointmentSettings } from "../schemas";
 import {
   clockToMinutes,
@@ -17,15 +20,14 @@ export type TimeSlot = {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** Key of a calendar day built by upcomingDays (a local-midnight Date). */
 export const toDateKey = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
+/** The next `count` clinic days, starting with today in the clinic's time zone. */
 export function upcomingDays(count: number, from = new Date()): Date[] {
-  return Array.from({ length: count }, (_, i) => {
-    const day = new Date(from);
-    day.setDate(from.getDate() + i);
-    return day;
-  });
+  const today = clinicDateKey(from.getTime());
+  return Array.from({ length: count }, (_, i) => parseISO(addDays(today, i)));
 }
 
 const periodOf = (minutes: number): SlotPeriod =>
@@ -58,13 +60,14 @@ export function buildSlots(
     minutes += duration
   ) {
     const value = `${dateKey}T${minutesToClock(minutes)}`;
+    const instant = toOffsetDateTime(value);
     slots.push({
       value,
       label: labelOf(minutes),
       period: periodOf(minutes),
       unavailable:
-        overlapsBusyStart(value, duration, bookedStarts) ||
-        Date.parse(value) <= now.getTime(),
+        overlapsBusyStart(instant, duration, bookedStarts) ||
+        Date.parse(instant) <= now.getTime(),
     });
   }
   return slots;

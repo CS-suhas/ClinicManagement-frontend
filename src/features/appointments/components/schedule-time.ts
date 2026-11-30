@@ -1,4 +1,5 @@
-import { format, parseISO } from "date-fns";
+import { parseISO } from "date-fns";
+import { clinicDateKey, clinicMinutesOfDay } from "@/lib/clinic-time";
 import type { AppointmentSettings } from "../schemas";
 import { clockToMinutes, minutesToClock } from "../utils";
 
@@ -13,14 +14,11 @@ export const calendarPxPerMinute = (duration: number) =>
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export const toDateKey = (ms: number) => format(ms, "yyyy-MM-dd");
+export const toDateKey = (ms: number) => clinicDateKey(ms);
 
 export const dateKeyOf = (iso: string) => toDateKey(Date.parse(iso));
 
-export function minutesOfDay(ms: number): number {
-  const d = new Date(ms);
-  return d.getHours() * 60 + d.getMinutes();
-}
+export const minutesOfDay = (ms: number): number => clinicMinutesOfDay(ms);
 
 export type ClinicWindow = {
   opening: number;

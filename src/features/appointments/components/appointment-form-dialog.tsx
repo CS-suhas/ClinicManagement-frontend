@@ -12,6 +12,7 @@ import {
 } from "@/components/form";
 import { FormField } from "@/components/form-field";
 import { useClinicOptions } from "@/features/clinics/api";
+import { toOffsetDateTime } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import { toDateTimeLocal } from "@/lib/format";
 import {
@@ -251,7 +252,7 @@ export function AppointmentFormDialog({
     const input: AppointmentInput = {
       patientId: values.patientId,
       providerId: values.providerId,
-      appointmentDateTime: values.appointmentDateTime,
+      appointmentDateTime: toOffsetDateTime(values.appointmentDateTime),
       reasonForVisit: values.reasonForVisit,
     };
     return onSave(input, appointment);
