@@ -1,5 +1,24 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { $api, api, byId, unwrap } from "@/lib/api";
+import {
+  bookAppointment,
+  cancelAppointment,
+  completeAppointment,
+  confirmAppointment,
+  declineAppointment,
+  deleteAppointment as deleteAppointmentRequest,
+  searchAppointments,
+  updateAppointment as updateAppointmentRequest,
+  useSearchAppointments,
+} from "@/lib/api/gen/appointments/appointments";
+import {
+  useGetPatient,
+  useSearchPatients,
+} from "@/lib/api/gen/patients/patients";
+import {
+  useGetProviders,
+  useSearchProviders,
+} from "@/lib/api/gen/providers/providers";
+import { useGetAppointmentSettings } from "@/lib/api/gen/reference-data/reference-data";
 import { localMidnightIso } from "@/lib/dates";
 import { resourceKey } from "@/lib/query-client";
 import {
@@ -25,21 +44,15 @@ async function fetchRange(scope: AppointmentScope, range: DateRange) {
   if (!filter) return [];
   const found: AppointmentListItem[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const result = await unwrap(
-      api.GET("/api/appointments/search", {
-        params: {
-          query: {
-            From: range.from,
-            To: range.to,
-            ClinicId: filter.clinicId,
-            ProviderId: filter.providerId,
-            PatientId: filter.patientId,
-            Page: page,
-            PageSize: PAGE_SIZE,
-          },
-        },
-      }),
-    );
+    const result = await searchAppointments({
+      From: range.from,
+      To: range.to,
+      ClinicId: filter.clinicId,
+      ProviderId: filter.providerId,
+      PatientId: filter.patientId,
+      Page: page,
+      PageSize: PAGE_SIZE,
+    });
     found.push(...result.items);
     if (result.items.length < PAGE_SIZE || found.length >= result.totalCount)
       break;
@@ -69,73 +82,57 @@ export const usePendingRequestsQuery = (
   providerId: string | null,
   todayKey: string | null,
 ) =>
-  $api.useQuery(
-    "get",
-    "/api/appointments/search",
+  useSearchAppointments(
     {
-      params: {
-        query: {
-          ProviderId: providerId ?? undefined,
-          Status: "REQUESTED",
-          From: todayKey ? localMidnightIso(todayKey) : undefined,
-          Page: 1,
-          PageSize: PENDING_PAGE_SIZE,
-        },
-      },
+      ProviderId: providerId ?? undefined,
+      Status: "REQUESTED",
+      From: todayKey ? localMidnightIso(todayKey) : undefined,
+      Page: 1,
+      PageSize: PENDING_PAGE_SIZE,
     },
-    { enabled: !!providerId && !!todayKey },
+    { query: { enabled: !!providerId && !!todayKey } },
   );
 
 export const useAppointmentSettings = () =>
-  $api.useQuery("get", "/api/appointment-settings", undefined, {
-    select: (raw) => {
-      const parsed = appointmentSettingsSchema.safeParse(raw);
-      if (!parsed.success)
-        throw new Error("The API returned invalid appointment settings.");
-      return parsed.data;
+  useGetAppointmentSettings({
+    query: {
+      select: (raw) => {
+        const parsed = appointmentSettingsSchema.safeParse(raw);
+        if (!parsed.success)
+          throw new Error("The API returned invalid appointment settings.");
+        return parsed.data;
+      },
     },
   });
 
 export const useProviders = (enabled: boolean) =>
-  $api.useQuery("get", "/api/providers", undefined, { enabled });
+  useGetProviders({ query: { enabled } });
 
 export const usePatientOptions = (search: string) =>
-  $api.useQuery("get", "/api/patients/search", {
-    params: { query: { Search: search || undefined, ...OPTIONS_PAGE } },
-  });
+  useSearchPatients({ Search: search || undefined, ...OPTIONS_PAGE });
 
 export const useProviderOptions = (clinicId: string, search: string) =>
-  $api.useQuery(
-    "get",
-    "/api/providers/search",
-    {
-      params: {
-        query: { clinicId, Search: search || undefined, ...OPTIONS_PAGE },
-      },
-    },
-    { enabled: clinicId !== "" },
+  useSearchProviders(
+    { clinicId, Search: search || undefined, ...OPTIONS_PAGE },
+    { query: { enabled: clinicId !== "" } },
   );
 
 export const usePatientById = (id: string | undefined) =>
-  $api.useQuery("get", "/api/patients/{id}", byId(id ?? ""), {
-    enabled: id !== undefined,
-  });
+  useGetPatient(id ?? "", { query: { enabled: id !== undefined } });
 
 export const createAppointment = (id: string, input: AppointmentInput) =>
-  api.POST("/api/appointments", { body: { id, ...input } });
+  bookAppointment({ id, ...input });
 
 export const updateAppointment = (id: string, input: AppointmentInput) =>
-  api.PUT("/api/appointments/{id}", { ...byId(id), body: { id, ...input } });
+  updateAppointmentRequest(id, { id, ...input });
 
-export const deleteAppointment = (id: string) =>
-  api.DELETE("/api/appointments/{id}", byId(id));
+export const deleteAppointment = (id: string) => deleteAppointmentRequest(id);
 
 const transitions = {
-  confirm: (id: string) => api.POST("/api/appointments/{id}/confirm", byId(id)),
-  decline: (id: string) => api.POST("/api/appointments/{id}/decline", byId(id)),
-  complete: (id: string) =>
-    api.POST("/api/appointments/{id}/complete", byId(id)),
-  cancel: (id: string) => api.POST("/api/appointments/{id}/cancel", byId(id)),
+  confirm: confirmAppointment,
+  decline: declineAppointment,
+  complete: completeAppointment,
+  cancel: cancelAppointment,
 } satisfies Record<AppointmentAction, (id: string) => Promise<unknown>>;
 
 export const transitionAppointment = (id: string, action: AppointmentAction) =>

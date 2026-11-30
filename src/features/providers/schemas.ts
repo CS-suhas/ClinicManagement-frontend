@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { genderValues, type Schemas } from "@/lib/api";
+import { type Gender, genderValues, type ProviderResponse } from "@/lib/api";
 import { feeError, requiredText } from "@/lib/validation";
 
-export type Provider = Schemas["ProviderResponse"];
+export type Provider = ProviderResponse;
 
-export type ProviderGender = Schemas["Gender"];
+export type ProviderGender = Gender;
 
 export const providerGenderLabels: Record<ProviderGender, string> = {
   MALE: "Male",

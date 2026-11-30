@@ -111,11 +111,8 @@ function AllergiesDialogContent({
     const id = patient.id;
     const body = { ...values, notes: values.notes.trim() };
     const saved = await (editing
-      ? update.mutateAsync({
-          params: { path: { id, allergyId: values.allergyId } },
-          body,
-        })
-      : add.mutateAsync({ params: { path: { id } }, body })
+      ? update.mutateAsync({ id, allergyId: values.allergyId, data: body })
+      : add.mutateAsync({ id, data: body })
     ).then(
       () => true,
       () => false,
@@ -126,9 +123,7 @@ function AllergiesDialogContent({
   const confirmRemove = () => {
     if (!removing || !patient || readOnly) return;
     if (editing?.allergyId === removing.allergyId) cancelEdit();
-    remove.mutate({
-      params: { path: { id: patient.id, allergyId: removing.allergyId } },
-    });
+    remove.mutate({ id: patient.id, allergyId: removing.allergyId });
   };
 
   const columns: Column<(typeof allergies)[number]>[] = [

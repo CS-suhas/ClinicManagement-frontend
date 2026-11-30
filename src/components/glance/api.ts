@@ -11,18 +11,18 @@ import {
 import { localDayOf } from "@/features/doctors/utils";
 import { usePatientSummary } from "@/features/patients/api";
 import {
-  api,
-  byId,
+  type ClinicResponse,
   isForbidden,
   orNull,
-  type Schemas,
-  unwrap,
+  type ProviderResponse,
 } from "@/lib/api";
+import { getAllergyTypePatients } from "@/lib/api/gen/allergy-types/allergy-types";
+import { getProviderPatientRoster } from "@/lib/api/gen/providers/providers";
 import { resourceKey } from "@/lib/query-client";
 
 export type DoctorGlance = {
-  provider: Schemas["ProviderResponse"] | null;
-  clinic: Schemas["ClinicResponse"] | null;
+  provider: ProviderResponse | null;
+  clinic: ClinicResponse | null;
   todayAppointmentCount: number | null;
   todaySlots: { busy: number; total: number } | null;
   nextAvailableStart: string | null;
@@ -50,14 +50,10 @@ async function loadDoctorGlance(
     seesSchedule
       ? orNull(
           () =>
-            unwrap(
-              api.GET("/api/providers/{id}/patients", {
-                params: {
-                  path: { id: providerId },
-                  query: { Page: 1, PageSize: 1 },
-                },
-              }),
-            ).then((roster) => roster.totalCount),
+            getProviderPatientRoster(providerId, {
+              Page: 1,
+              PageSize: 1,
+            }).then((roster) => roster.totalCount),
           isForbidden,
         )
       : null,
@@ -86,7 +82,7 @@ export function useDoctorGlance(providerId: string, enabled: boolean) {
 
 async function loadAllergyPatientCount(allergyId: string) {
   const patients = await orNull(
-    () => unwrap(api.GET("/api/allergy-types/{id}/patients", byId(allergyId))),
+    () => getAllergyTypePatients(allergyId),
     isForbidden,
   );
   return patients && { patientCount: patients.length };

@@ -16,7 +16,7 @@ Other scripts:
 
 - `npm run build` / `npm start`: production build and server
 - `npm run lint` / `npm run format`: Biome checks and formatting
-- `npm run api:types`: regenerate API types from the spec (`api:update` fetches the spec first)
+- `npm run api:types`: regenerate the API client with Orval from the spec (`api:update` fetches the spec first)
 
 ## Configuration
 
@@ -58,9 +58,9 @@ src/
                  schemas.ts (zod schemas and enums), utils.ts, components/
   components/    shared UI, including the react-hook-form inputs in form.tsx
   hooks/         generic hooks (paged lists, clock)
-  lib/           API client (openapi-fetch), query client, auth session, dates
+  lib/           API client (Orval, in lib/api), query client, auth session, dates
 ```
 
-- API types come from `src/lib/api-schema.gen.ts`; refer to them as `Schemas["..."]`.
+- API hooks and functions are generated into `src/lib/api/gen` and types into `src/lib/api/model` (import types from `@/lib/api`); requests go through `src/lib/api/fetcher.ts`.
 - Each mutation lists the query keys it changes in `meta.invalidates`; only those refetch (see `src/lib/query-client.ts`).
 - Forms are `FormDialog` + a zod schema; server field errors land on the matching inputs.

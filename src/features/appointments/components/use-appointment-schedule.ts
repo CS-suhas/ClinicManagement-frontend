@@ -33,16 +33,16 @@ export function useAppointmentSchedule(
 
   const saveMutation = useMutation({
     meta: { invalidates: APPOINTMENT_CHANGES },
-    mutationFn: ({
+    mutationFn: async ({
       input,
       editing,
     }: {
       input: AppointmentInput;
       editing: AppointmentListItem | null;
-    }) =>
-      editing
-        ? updateAppointment(editing.id, input)
-        : createAppointment(newId(), input),
+    }) => {
+      if (editing) await updateAppointment(editing.id, input);
+      else await createAppointment(newId(), input);
+    },
   });
 
   const removeMutation = useMutation({

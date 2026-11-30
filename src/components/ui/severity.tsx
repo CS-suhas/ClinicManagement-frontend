@@ -1,8 +1,11 @@
 import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
-import { allergySeverityValues, type Schemas } from "@/lib/api";
+import {
+  type AllergySeverity as ApiAllergySeverity,
+  allergySeverityValues,
+} from "@/lib/api";
 import { isOneOf } from "@/lib/is-one-of";
 
-export type AllergySeverity = Schemas["AllergySeverity"];
+export type AllergySeverity = ApiAllergySeverity;
 export type SeverityLevel = AllergySeverity | "UNKNOWN";
 
 export function severityRank(severity: string | null | undefined) {

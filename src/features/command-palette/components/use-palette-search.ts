@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CurrentUser } from "@/features/auth/schemas";
 import { useGlobalSearch } from "@/features/command-palette/api";
-import type { Schemas } from "@/lib/api";
+import type { SearchResponse } from "@/lib/api";
 
 export const PALETTE_DEBOUNCE_MS = 200;
 const MIN_QUERY_LENGTH = 2;
@@ -22,9 +22,7 @@ export type PaletteRemoteResults = {
 
 const EMPTY: PaletteRemoteResults = { patients: [], doctors: [], clinics: [] };
 
-function toPaletteResults(
-  found: Schemas["SearchResponse"],
-): PaletteRemoteResults {
+function toPaletteResults(found: SearchResponse): PaletteRemoteResults {
   return {
     patients: found.patients.map((p) => ({
       id: p.id,

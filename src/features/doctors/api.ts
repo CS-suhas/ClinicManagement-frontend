@@ -1,25 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
-import { $api, api, byId, newId, orNull, unwrap } from "@/lib/api";
+import { newId, orNull } from "@/lib/api";
+import { useBookAppointment as useBookAppointmentMutation } from "@/lib/api/gen/appointments/appointments";
+import { useGetPatient } from "@/lib/api/gen/patients/patients";
+import {
+  getProviderBusySlots,
+  getProviderSummary,
+  useGetProviderBusySlots,
+  useSearchProviderDirectory,
+} from "@/lib/api/gen/providers/providers";
+import { getAppointmentSettings } from "@/lib/api/gen/reference-data/reference-data";
 import { addDays, toOffsetDateTime } from "@/lib/dates";
 import { APPOINTMENT_CHANGES, resourceKey } from "@/lib/query-client";
 import { freeSlotStarts, localDayOf, slotCount } from "./utils";
 
 const FREE_SLOT_SEARCH_DAYS = 7;
 
-export const fetchAppointmentSettings = () =>
-  unwrap(api.GET("/api/appointment-settings"));
+export const fetchAppointmentSettings = () => getAppointmentSettings();
 
 export const fetchProviderSummary = (providerId: string) =>
-  unwrap(api.GET("/api/providers/{id}/summary", byId(providerId)));
+  getProviderSummary(providerId);
 
 export async function fetchBusyStarts(providerId: string, date: string) {
-  const { busyStartTimes } = await unwrap(
-    api.GET("/api/providers/{id}/busy-slots", {
-      params: { path: { id: providerId }, query: { date } },
-    }),
-  );
+  const { busyStartTimes } = await getProviderBusySlots(providerId, { date });
   return busyStartTimes;
 }
 
@@ -68,18 +72,22 @@ async function fetchNextFreeSlot(providerId: string) {
 }
 
 export const useDirectory = (clinicId: string) =>
-  $api.useQuery("get", "/api/providers/directory", {
-    params: {
-      query: { clinicId: clinicId || undefined, Page: 1, PageSize: 100 },
-    },
+  useSearchProviderDirectory({
+    clinicId: clinicId || undefined,
+    Page: 1,
+    PageSize: 100,
   });
 
 export const useBusyStarts = (providerId: string | undefined, date: string) =>
-  $api.useQuery(
-    "get",
-    "/api/providers/{id}/busy-slots",
-    { params: { path: { id: providerId ?? "" }, query: { date } } },
-    { enabled: !!providerId && !!date, select: (r) => r.busyStartTimes },
+  useGetProviderBusySlots(
+    providerId ?? "",
+    { date },
+    {
+      query: {
+        enabled: !!providerId && !!date,
+        select: (r) => r.busyStartTimes,
+      },
+    },
   );
 
 export function useNextFreeSlot(providerId: string) {
@@ -90,13 +98,11 @@ export function useNextFreeSlot(providerId: string) {
 }
 
 export const usePatient = (id: string | undefined) =>
-  $api.useQuery("get", "/api/patients/{id}", byId(id ?? ""), {
-    enabled: !!id,
-  });
+  useGetPatient(id ?? "", { query: { enabled: !!id } });
 
 export function useBookAppointment() {
-  const book = $api.useMutation("post", "/api/appointments", {
-    meta: { invalidates: APPOINTMENT_CHANGES },
+  const book = useBookAppointmentMutation({
+    mutation: { meta: { invalidates: APPOINTMENT_CHANGES } },
   });
   return {
     isPending: book.isPending,
@@ -110,7 +116,7 @@ export function useBookAppointment() {
       reasonForVisit: string;
     }) =>
       book.mutateAsync({
-        body: {
+        data: {
           id: newId(),
           ...booking,
           appointmentDateTime: toOffsetDateTime(dateTime),

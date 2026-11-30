@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { api, byId, orNull, unwrap } from "@/lib/api";
+import { orNull } from "@/lib/api";
+import { getProvider } from "@/lib/api/gen/providers/providers";
 import { getErrorMessage } from "@/lib/errors";
 import { resourceKey } from "@/lib/query-client";
 import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
@@ -9,9 +10,7 @@ import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
 export async function findBookableDoctor(
   providerId: string,
 ): Promise<DoctorProfile | null> {
-  const provider = await orNull(() =>
-    unwrap(api.GET("/api/providers/{id}", byId(providerId))),
-  );
+  const provider = await orNull(() => getProvider(providerId));
   return provider?.verificationStatus === "VERIFIED"
     ? toDoctorProfile(provider, undefined)
     : null;

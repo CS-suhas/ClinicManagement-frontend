@@ -1,12 +1,12 @@
-import type { Schemas } from "@/lib/api";
+import type { MeResponse, ProviderVerificationStatus } from "@/lib/api";
 
 export const ROLES = ["patient", "doctor", "admin", "clinicadmin"] as const;
 export type Role = (typeof ROLES)[number];
 
-export type VerificationStatus = Schemas["ProviderVerificationStatus"];
+export type VerificationStatus = ProviderVerificationStatus;
 
 export type CurrentUser = Omit<
-  Schemas["MeResponse"],
+  MeResponse,
   "subject" | "roles" | "displayName"
 > & {
   subject: string;

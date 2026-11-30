@@ -1,5 +1,16 @@
 import { z } from "zod";
-import { allergySeverityValues, type Schemas } from "@/lib/api";
+import {
+  type AppointmentListResponse,
+  allergySeverityValues,
+  type PatientAllergyResponse,
+  type PatientListItemResponse,
+  type PatientResponse,
+  type PatientSummaryAllergy,
+  type PatientSummaryPatient,
+  type PatientVisitCounts,
+  type PatientVisitResponse,
+  type RosterVisit,
+} from "@/lib/api";
 import {
   pastDate,
   requiredEmail,
@@ -7,15 +18,17 @@ import {
   requiredText,
 } from "@/lib/validation";
 
-export type Patient = Schemas["PatientResponse"];
-export type PatientListItem = Schemas["PatientListItemResponse"];
-export type PatientAllergy = Schemas["PatientAllergyResponse"];
-export type PatientVisit = Schemas["RosterVisit"];
-export type AppointmentListItem = Schemas["AppointmentListResponse"];
-export type PatientSummaryPatient = Schemas["PatientSummaryPatient"];
-export type PatientSummaryAllergy = Schemas["PatientSummaryAllergy"];
-export type PatientVisitCounts = Schemas["PatientVisitCounts"];
-export type PatientRecentVisit = Schemas["PatientVisitResponse"];
+export type Patient = PatientResponse;
+export type PatientListItem = PatientListItemResponse;
+export type PatientAllergy = PatientAllergyResponse;
+export type PatientVisit = RosterVisit;
+export type AppointmentListItem = AppointmentListResponse;
+export type {
+  PatientSummaryAllergy,
+  PatientSummaryPatient,
+  PatientVisitCounts,
+};
+export type PatientRecentVisit = PatientVisitResponse;
 
 export type PatientRow = {
   patient: PatientListItem;

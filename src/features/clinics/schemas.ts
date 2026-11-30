@@ -1,8 +1,8 @@
 import { z } from "zod";
-import type { Schemas } from "@/lib/api";
+import type { ClinicListItemResponse } from "@/lib/api";
 import { optionalPhone, requiredText } from "@/lib/validation";
 
-export type Clinic = Schemas["ClinicListItemResponse"];
+export type Clinic = ClinicListItemResponse;
 
 export const clinicForm = z.object({
   name: requiredText("Name"),

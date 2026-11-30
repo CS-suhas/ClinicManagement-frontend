@@ -1,5 +1,9 @@
-import type { Schemas } from "@/lib/api";
+import type {
+  AppointmentListResponse,
+  MeDashboardResponse,
+  PatientRecentDecision,
+} from "@/lib/api";
 
-export type MeDashboard = Schemas["MeDashboardResponse"];
-export type Appointment = Schemas["AppointmentListResponse"];
-export type RecentDecision = Schemas["PatientRecentDecision"];
+export type MeDashboard = MeDashboardResponse;
+export type Appointment = AppointmentListResponse;
+export type RecentDecision = PatientRecentDecision;

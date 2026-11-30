@@ -15,7 +15,7 @@ import { StatusDot } from "@/components/ui/status-dot";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useNow } from "@/hooks/use-now";
 import { ageInYears } from "@/lib/age";
-import type { Schemas } from "@/lib/api";
+import type { PatientSummaryAllergy } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
 import { formatDayOnly } from "@/lib/relative-time";
 import { usePatientGlance } from "./api";
@@ -158,8 +158,9 @@ function PatientCard({
   const displayName = record ? fullName(record) : name;
   const age =
     now !== null && record ? ageInYears(record.dateOfBirth, now) : null;
-  const allergies: Schemas["PatientSummaryAllergy"][] | null | undefined =
-    summary ? summary.allergies : undefined;
+  const allergies: PatientSummaryAllergy[] | null | undefined = summary
+    ? summary.allergies
+    : undefined;
   const lastVisit = summary ? summary.lastVisit : (seed?.lastVisit ?? null);
   const nextVisit = summary ? summary.nextVisit : (seed?.nextVisit ?? null);
   const counts = summary?.counts ?? null;

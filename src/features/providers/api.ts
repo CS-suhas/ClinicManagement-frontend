@@ -7,7 +7,21 @@ import {
 } from "@/features/doctors/api";
 import { localDayOf } from "@/features/doctors/utils";
 import { pageQuery, usePagedList } from "@/hooks/use-paged-list";
-import { $api, api, byId, newId, orNull, unwrap } from "@/lib/api";
+import { newId, orNull } from "@/lib/api";
+import { useSearchAppointments } from "@/lib/api/gen/appointments/appointments";
+import {
+  getClinic,
+  useGetClinicProviders,
+} from "@/lib/api/gen/clinics/clinics";
+import {
+  getSearchProvidersQueryOptions,
+  rejectProvider,
+  useCreateProvider,
+  useDeleteProvider as useDeleteProviderMutation,
+  useSearchProviders,
+  useUpdateProvider,
+  verifyProvider,
+} from "@/lib/api/gen/providers/providers";
 import { toOffsetDateTime } from "@/lib/dates";
 import { PROVIDER_CHANGES, resourceKey } from "@/lib/query-client";
 import type { ProviderForm } from "./schemas";
@@ -19,9 +33,7 @@ export type Decision = "verify" | "reject";
 export function useProviderList(clinicFilter: string) {
   const clinicId = clinicFilter === ALL_CLINICS ? undefined : clinicFilter;
   return usePagedList((page) =>
-    $api.queryOptions("get", "/api/providers/search", {
-      params: { query: { ...pageQuery(page), clinicId } },
-    }),
+    getSearchProvidersQueryOptions({ ...pageQuery(page), clinicId }),
   );
 }
 
@@ -29,57 +41,51 @@ export const useProvidersByStatus = (
   status: VerificationStatus,
   search: string,
 ) =>
-  $api.useQuery(
-    "get",
-    "/api/providers/search",
+  useSearchProviders(
     {
-      params: {
-        query: {
-          verificationStatus: status,
-          Search: search || undefined,
-          Page: 1,
-          PageSize: 100,
-        },
-      },
+      verificationStatus: status,
+      Search: search || undefined,
+      Page: 1,
+      PageSize: 100,
     },
-    { select: (page) => page.items },
+    { query: { select: (page) => page.items } },
   );
 
 export const useClinicProviders = (clinicId: string | null) =>
-  $api.useQuery("get", "/api/clinics/{id}/providers", byId(clinicId ?? ""), {
-    enabled: clinicId !== null,
+  useGetClinicProviders(clinicId ?? "", {
+    query: { enabled: clinicId !== null },
   });
 
-export const fetchClinic = (id: string) =>
-  unwrap(api.GET("/api/clinics/{id}", byId(id)));
+export const fetchClinic = (id: string) => getClinic(id);
 
 export const decideProvider = (id: string, decision: Decision) =>
-  decision === "verify"
-    ? api.POST("/api/providers/{id}/verify", byId(id))
-    : api.POST("/api/providers/{id}/reject", byId(id));
+  decision === "verify" ? verifyProvider(id) : rejectProvider(id);
 
 export function useSaveProvider() {
-  const create = $api.useMutation("post", "/api/providers", {
-    meta: { invalidates: PROVIDER_CHANGES, success: "Provider added" },
+  const create = useCreateProvider({
+    mutation: {
+      meta: { invalidates: PROVIDER_CHANGES, success: "Provider added" },
+    },
   });
-  const update = $api.useMutation("put", "/api/providers/{id}", {
-    meta: { invalidates: PROVIDER_CHANGES, success: "Provider saved" },
+  const update = useUpdateProvider({
+    mutation: {
+      meta: { invalidates: PROVIDER_CHANGES, success: "Provider saved" },
+    },
   });
   return (id: string | undefined, values: ProviderForm) =>
     id
-      ? update.mutateAsync({
-          params: { path: { id } },
-          body: { id, ...values },
-        })
-      : create.mutateAsync({ body: { id: newId(), ...values } });
+      ? update.mutateAsync({ id, data: { id, ...values } })
+      : create.mutateAsync({ data: { id: newId(), ...values } });
 }
 
 export const useDeleteProvider = () =>
-  $api.useMutation("delete", "/api/providers/{id}", {
-    meta: {
-      invalidates: PROVIDER_CHANGES,
-      success: "Provider deleted",
-      error: "Could not delete provider",
+  useDeleteProviderMutation({
+    mutation: {
+      meta: {
+        invalidates: PROVIDER_CHANGES,
+        success: "Provider deleted",
+        error: "Could not delete provider",
+      },
     },
   });
 
@@ -109,18 +115,12 @@ export function useProviderPanel(providerId: string) {
 }
 
 export const useProviderUpcoming = (providerId: string, allowed: boolean) =>
-  $api.useQuery(
-    "get",
-    "/api/appointments/search",
+  useSearchAppointments(
     {
-      params: {
-        query: {
-          ProviderId: providerId,
-          From: toOffsetDateTime(`${localDayOf(Date.now())}T00:00`),
-          Page: 1,
-          PageSize: 5,
-        },
-      },
+      ProviderId: providerId,
+      From: toOffsetDateTime(`${localDayOf(Date.now())}T00:00`),
+      Page: 1,
+      PageSize: 5,
     },
-    { enabled: allowed, select: (page) => page.items },
+    { query: { enabled: allowed, select: (page) => page.items } },
   );

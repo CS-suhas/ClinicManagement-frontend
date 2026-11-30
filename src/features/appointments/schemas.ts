@@ -1,16 +1,22 @@
 import { z } from "zod";
-import type { Schemas } from "@/lib/api";
+import type {
+  AppointmentStatus as ApiAppointmentStatus,
+  AppointmentListResponse,
+  AppointmentRequest,
+  AppointmentSettingsResponse,
+  ProviderResponse,
+} from "@/lib/api";
 import { clockToMinutes, isWithinClinicHours } from "./utils";
 
-export type AppointmentListItem = Schemas["AppointmentListResponse"];
-export type AppointmentSettings = Schemas["AppointmentSettingsResponse"];
+export type AppointmentListItem = AppointmentListResponse;
+export type AppointmentSettings = AppointmentSettingsResponse;
 export type AppointmentInput = Pick<
-  Schemas["AppointmentRequest"],
+  AppointmentRequest,
   "patientId" | "providerId" | "appointmentDateTime" | "reasonForVisit"
 >;
-export type Provider = Schemas["ProviderResponse"];
+export type Provider = ProviderResponse;
 
-export type AppointmentStatus = Schemas["AppointmentStatus"];
+export type AppointmentStatus = ApiAppointmentStatus;
 
 export const APPOINTMENT_ACTIONS = [
   "confirm",

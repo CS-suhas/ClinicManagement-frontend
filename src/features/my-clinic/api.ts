@@ -1,6 +1,6 @@
-import { $api, byId } from "@/lib/api";
+import { useGetProvider } from "@/lib/api/gen/providers/providers";
 
 export const useMyProvider = (providerId: string | null) =>
-  $api.useQuery("get", "/api/providers/{id}", byId(providerId ?? ""), {
-    enabled: providerId !== null,
+  useGetProvider(providerId ?? "", {
+    query: { enabled: providerId !== null },
   });

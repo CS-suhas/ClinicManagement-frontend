@@ -1,6 +1,6 @@
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
-import { $api } from "@/lib/api";
+import { useSearchAppointments } from "@/lib/api/gen/appointments/appointments";
 
 export type PatientAccess =
   | { state: "checking" }
@@ -12,20 +12,14 @@ const useHasSeenPatient = (
   providerId: string,
   enabled: boolean,
 ) =>
-  $api.useQuery(
-    "get",
-    "/api/appointments/search",
+  useSearchAppointments(
     {
-      params: {
-        query: {
-          PatientId: patientId,
-          ProviderId: providerId,
-          Page: 1,
-          PageSize: 1,
-        },
-      },
+      PatientId: patientId,
+      ProviderId: providerId,
+      Page: 1,
+      PageSize: 1,
     },
-    { enabled, select: (page) => page.totalCount > 0 },
+    { query: { enabled, select: (page) => page.totalCount > 0 } },
   );
 
 export function usePatientAccess(patientId: string): PatientAccess {
@@ -49,25 +43,21 @@ export const usePatientAppointments = (
   patientId: string,
   scopeProviderId: string | null,
 ) =>
-  $api.useQuery(
-    "get",
-    "/api/appointments/search",
+  useSearchAppointments(
     {
-      params: {
-        query: {
-          PatientId: patientId,
-          ProviderId: scopeProviderId ?? undefined,
-          Page: 1,
-          PageSize: 50,
-        },
-      },
+      PatientId: patientId,
+      ProviderId: scopeProviderId ?? undefined,
+      Page: 1,
+      PageSize: 50,
     },
     {
-      select: ({ items }) =>
-        items.toSorted(
-          (a, b) =>
-            Date.parse(b.appointmentDateTime) -
-            Date.parse(a.appointmentDateTime),
-        ),
+      query: {
+        select: ({ items }) =>
+          items.toSorted(
+            (a, b) =>
+              Date.parse(b.appointmentDateTime) -
+              Date.parse(a.appointmentDateTime),
+          ),
+      },
     },
   );

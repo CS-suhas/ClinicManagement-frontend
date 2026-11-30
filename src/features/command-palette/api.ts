@@ -1,10 +1,8 @@
 import { keepPreviousData } from "@tanstack/react-query";
-import { $api } from "@/lib/api";
+import { useGlobalSearch as useGlobalSearchQuery } from "@/lib/api/gen/search/search";
 
 export const useGlobalSearch = (q: string, enabled: boolean) =>
-  $api.useQuery(
-    "get",
-    "/api/search",
-    { params: { query: { q, limit: "5" } } },
-    { enabled, placeholderData: keepPreviousData },
+  useGlobalSearchQuery(
+    { q, limit: "5" },
+    { query: { enabled, placeholderData: keepPreviousData } },
   );

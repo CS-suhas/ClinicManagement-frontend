@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "biome check",
     "format": "biome format --write",
-    "api:types": "node scripts/generate-api-types.mjs && biome format --write src/lib/api-schema.gen.ts",
-    "api:update": "node scripts/generate-api-types.mjs --fetch && biome format --write src/lib/api-schema.gen.ts"
+    "api:types": "orval && biome format --write src/lib/api/gen src/lib/api/model",
+    "api:update": "node scripts/fetch-api-spec.mjs && npm run api:types"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
@@ -20,8 +20,6 @@
     "date-fns": "^4.4.0",
     "next": "16.4.6",
     "oidc-client-ts": "^3.5.0",
-    "openapi-fetch": "^0.17.0",
-    "openapi-react-query": "^0.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
@@ -33,7 +31,7 @@
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.1",
     "@types/react-dom": "^19",
-    "openapi-typescript": "^7.13.0",
+    "orval": "^8.50.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5"
   }

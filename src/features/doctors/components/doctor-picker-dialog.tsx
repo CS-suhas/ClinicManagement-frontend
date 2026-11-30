@@ -7,7 +7,7 @@ import { SearchField } from "@/components/search-field";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { providerFullName } from "@/features/providers/utils";
 import { usePagedSearch } from "@/hooks/use-paged-search";
-import { $api } from "@/lib/api";
+import { useSearchProviderDirectory } from "@/lib/api/gen/providers/providers";
 import { getErrorMessage } from "@/lib/errors";
 import { formatFee } from "@/lib/format";
 import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
@@ -24,13 +24,9 @@ export function DoctorPickerDialog({
   onPick,
 }: DoctorPickerDialogProps) {
   const { query, search, setQueryNow } = usePagedSearch();
-  const directory = $api.useQuery(
-    "get",
-    "/api/providers/directory",
-    {
-      params: { query: { Search: search || undefined, Page: 1, PageSize: 50 } },
-    },
-    { enabled: open },
+  const directory = useSearchProviderDirectory(
+    { Search: search || undefined, Page: 1, PageSize: 50 },
+    { query: { enabled: open } },
   );
   const items = directory.data?.items ?? [];
   const loading = directory.isLoading;

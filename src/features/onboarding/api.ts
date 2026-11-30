@@ -1,4 +1,6 @@
-import { $api, newId, type Schemas } from "@/lib/api";
+import { type Gender, newId } from "@/lib/api";
+import { useCreateMyPatientProfile } from "@/lib/api/gen/me/me";
+import { useRegisterProvider as useRegisterProviderMutation } from "@/lib/api/gen/providers/providers";
 import { PROVIDER_CHANGES } from "@/lib/query-client";
 import type { PatientForm } from "./schemas";
 
@@ -8,24 +10,24 @@ export type ProviderRegistration = {
   lastName: string;
   specialty: string;
   fee: number | null;
-  gender: Schemas["Gender"] | null;
+  gender: Gender | null;
 };
 
 export function useCreatePatientProfile() {
-  const create = $api.useMutation("post", "/api/me/patient", {
-    meta: { invalidates: ["patients", "dashboard"] },
+  const create = useCreateMyPatientProfile({
+    mutation: { meta: { invalidates: ["patients", "dashboard"] } },
   });
   return (values: PatientForm) =>
-    create.mutateAsync({ body: { id: newId(), ...values } });
+    create.mutateAsync({ data: { id: newId(), ...values } });
 }
 
 export function useRegisterProvider() {
-  const register = $api.useMutation("post", "/api/providers/register", {
-    meta: { invalidates: PROVIDER_CHANGES },
+  const register = useRegisterProviderMutation({
+    mutation: { meta: { invalidates: PROVIDER_CHANGES } },
   });
   return ({ fee, gender, ...values }: ProviderRegistration) =>
     register.mutateAsync({
-      body: {
+      data: {
         id: newId(),
         ...values,
         fee: fee ?? undefined,

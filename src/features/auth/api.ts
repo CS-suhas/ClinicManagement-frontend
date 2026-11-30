@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, api, unwrap } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { getCurrentUser as fetchCurrentUser } from "@/lib/api/gen/me/me";
 import { session } from "@/lib/auth/session";
 import { isOneOf } from "@/lib/is-one-of";
 import { runtimeConfig } from "@/lib/runtime-config";
@@ -10,7 +11,7 @@ export const ME_KEY = ["me"];
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!(await session.hasSession())) return null;
   try {
-    const me = await unwrap(api.GET("/api/me"));
+    const me = await fetchCurrentUser();
     const subject = me.subject ?? "";
     return {
       ...me,

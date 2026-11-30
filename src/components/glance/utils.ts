@@ -1,7 +1,7 @@
-import type { Schemas } from "@/lib/api";
+import type { AppointmentSettingsResponse } from "@/lib/api";
 import { toOffsetDateTime } from "@/lib/dates";
 
-export type AppointmentSettings = Schemas["AppointmentSettingsResponse"];
+export type AppointmentSettings = AppointmentSettingsResponse;
 
 export const fullName = (person: { firstName: string; lastName: string }) =>
   `${person.firstName} ${person.lastName}`.trim();

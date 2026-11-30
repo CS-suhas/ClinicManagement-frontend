@@ -15,7 +15,6 @@ import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useAllClinics } from "@/features/clinics/api";
 import { PAGE_SIZE } from "@/hooks/use-paged-list";
-import { byId } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
 import { formatFee } from "@/lib/format";
 import { useDeleteProvider, useProviderList } from "../api";
@@ -282,7 +281,7 @@ export function ProviderList() {
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         onConfirm={() => {
-          if (deleting) remove.mutate(byId(deleting.id));
+          if (deleting) remove.mutate({ id: deleting.id });
           setDeleting(null);
         }}
         title="Delete provider?"

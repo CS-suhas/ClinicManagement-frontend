@@ -1,7 +1,24 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-provider";
 import { pageQuery, usePagedList } from "@/hooks/use-paged-list";
-import { $api, api, byId, newId, orNull, unwrap } from "@/lib/api";
+import { newId, orNull } from "@/lib/api";
+import { searchAppointments } from "@/lib/api/gen/appointments/appointments";
+import {
+  deletePatientAllergy,
+  deletePatient as deletePatientRecord,
+  getPatientAllergies,
+  getPatientSummary,
+  getSearchPatientsQueryOptions,
+  useAddPatientAllergy as useAddPatientAllergyMutation,
+  useCreatePatient,
+  useDeletePatientAllergy,
+  useGetPatientAllergyOptions,
+  useSearchPatientAllergies,
+  useUpdatePatient,
+  useUpdatePatientAllergy as useUpdatePatientAllergyMutation,
+} from "@/lib/api/gen/patients/patients";
+import { getGetProviderPatientRosterQueryOptions } from "@/lib/api/gen/providers/providers";
+import { useGetAllergySeverities } from "@/lib/api/gen/reference-data/reference-data";
 import { resourceKey } from "@/lib/query-client";
 import type {
   AppointmentListItem,
@@ -14,30 +31,24 @@ const APPOINTMENT_PAGE_SIZE = 200;
 const ALLERGY_PAGE = { Page: 1, PageSize: 100 };
 
 export function usePatientList() {
-  return usePagedList((page) =>
-    $api.queryOptions("get", "/api/patients/search", {
-      params: { query: pageQuery(page) },
-    }),
-  );
+  return usePagedList((page) => getSearchPatientsQueryOptions(pageQuery(page)));
 }
 
 export function useProviderRoster(providerId: string | null) {
-  return usePagedList((page) => ({
-    ...$api.queryOptions("get", "/api/providers/{id}/patients", {
-      params: { path: { id: providerId ?? "" }, query: pageQuery(page) },
+  return usePagedList((page) =>
+    getGetProviderPatientRosterQueryOptions(providerId ?? "", pageQuery(page), {
+      query: { enabled: providerId !== null },
     }),
-    enabled: providerId !== null,
-  }));
+  );
 }
 
 async function fetchAllAppointments(): Promise<AppointmentListItem[]> {
   const items: AppointmentListItem[] = [];
   for (let page = 1; ; page++) {
-    const result = await unwrap(
-      api.GET("/api/appointments/search", {
-        params: { query: { Page: page, PageSize: APPOINTMENT_PAGE_SIZE } },
-      }),
-    );
+    const result = await searchAppointments({
+      Page: page,
+      PageSize: APPOINTMENT_PAGE_SIZE,
+    });
     items.push(...result.items);
     if (result.items.length === 0 || items.length >= result.totalCount)
       return items;
@@ -57,48 +68,43 @@ export function usePatientVisits(patientIds: string[]) {
 const PATIENT_CHANGES = ["patients", "dashboard"] as const;
 
 export function useSavePatient() {
-  const create = $api.useMutation("post", "/api/patients", {
-    meta: {
-      invalidates: PATIENT_CHANGES,
-      success: "Patient added",
-      error: "Could not add patient",
+  const create = useCreatePatient({
+    mutation: {
+      meta: {
+        invalidates: PATIENT_CHANGES,
+        success: "Patient added",
+        error: "Could not add patient",
+      },
     },
   });
-  const update = $api.useMutation("put", "/api/patients/{id}", {
-    meta: {
-      invalidates: PATIENT_CHANGES,
-      success: "Patient saved",
-      error: "Could not update patient",
+  const update = useUpdatePatient({
+    mutation: {
+      meta: {
+        invalidates: PATIENT_CHANGES,
+        success: "Patient saved",
+        error: "Could not update patient",
+      },
     },
   });
   return (id: string | undefined, values: PatientForm) =>
     id
-      ? update.mutateAsync({
-          params: { path: { id } },
-          body: { id, ...values },
-        })
-      : create.mutateAsync({ body: { id: newId(), ...values } });
+      ? update.mutateAsync({ id, data: { id, ...values } })
+      : create.mutateAsync({ data: { id: newId(), ...values } });
 }
 
 async function deletePatient(id: string) {
-  const { totalCount } = await unwrap(
-    api.GET("/api/appointments/search", {
-      params: { query: { PatientId: id, Page: 1, PageSize: 1 } },
-    }),
-  );
+  const { totalCount } = await searchAppointments({
+    PatientId: id,
+    Page: 1,
+    PageSize: 1,
+  });
   if (totalCount > 0)
     throw new Error(`Cannot delete: patient has ${totalCount} appointment(s).`);
-  const allergies = await unwrap(
-    api.GET("/api/patients/{id}/allergies", { params: { path: { id } } }),
-  );
+  const allergies = await getPatientAllergies(id);
   await Promise.all(
-    allergies.map(({ allergyId }) =>
-      api.DELETE("/api/patients/{id}/allergies/{allergyId}", {
-        params: { path: { id, allergyId } },
-      }),
-    ),
+    allergies.map(({ allergyId }) => deletePatientAllergy(id, allergyId)),
   );
-  await api.DELETE("/api/patients/{id}", { params: { path: { id } } });
+  await deletePatientRecord(id);
 }
 
 export function useDeletePatient() {
@@ -124,9 +130,7 @@ export const hiddenPatientSummary: PatientSummary = {
 export async function loadPatientSummary(
   patientId: string,
 ): Promise<PatientSummary> {
-  const data = await orNull(() =>
-    unwrap(api.GET("/api/patients/{id}/summary", byId(patientId))),
-  );
+  const data = await orNull(() => getPatientSummary(patientId));
   return { ...hiddenPatientSummary, ...data };
 }
 
@@ -141,18 +145,15 @@ export function usePatientSummary(patientId: string, enabled = true) {
 }
 
 export function useAllergySeverities() {
-  return $api.useQuery("get", "/api/allergy-severities", undefined, {
-    staleTime: Number.POSITIVE_INFINITY,
+  return useGetAllergySeverities({
+    query: { staleTime: Number.POSITIVE_INFINITY },
   });
 }
 
 export function usePatientAllergyList(patientId: string, enabled: boolean) {
-  return $api.useQuery(
-    "get",
-    "/api/patients/{id}/allergies/search",
-    { params: { path: { id: patientId }, query: ALLERGY_PAGE } },
-    { enabled: enabled && !!patientId, select: (page) => page.items },
-  );
+  return useSearchPatientAllergies(patientId, ALLERGY_PAGE, {
+    query: { enabled: enabled && !!patientId, select: (page) => page.items },
+  });
 }
 
 export function usePatientAllergyOptions(
@@ -160,32 +161,32 @@ export function usePatientAllergyOptions(
   selectedAllergyId: string | undefined,
   enabled: boolean,
 ) {
-  return $api.useQuery(
-    "get",
-    "/api/patients/{id}/allergy-options",
-    {
-      params: {
-        path: { id: patientId },
-        query: { selectedAllergyId, ...ALLERGY_PAGE },
-      },
-    },
-    { enabled: enabled && !!patientId },
+  return useGetPatientAllergyOptions(
+    patientId,
+    { selectedAllergyId, ...ALLERGY_PAGE },
+    { query: { enabled: enabled && !!patientId } },
   );
 }
 
 const ALLERGY_CHANGES = ["patients", "allergy-types"] as const;
 
 export const useAddPatientAllergy = () =>
-  $api.useMutation("post", "/api/patients/{id}/allergies", {
-    meta: { invalidates: ALLERGY_CHANGES, error: "Could not add allergy" },
+  useAddPatientAllergyMutation({
+    mutation: {
+      meta: { invalidates: ALLERGY_CHANGES, error: "Could not add allergy" },
+    },
   });
 
 export const useUpdatePatientAllergy = () =>
-  $api.useMutation("put", "/api/patients/{id}/allergies/{allergyId}", {
-    meta: { invalidates: ALLERGY_CHANGES, error: "Could not update allergy" },
+  useUpdatePatientAllergyMutation({
+    mutation: {
+      meta: { invalidates: ALLERGY_CHANGES, error: "Could not update allergy" },
+    },
   });
 
 export const useRemovePatientAllergy = () =>
-  $api.useMutation("delete", "/api/patients/{id}/allergies/{allergyId}", {
-    meta: { invalidates: ALLERGY_CHANGES, error: "Could not remove allergy" },
+  useDeletePatientAllergy({
+    mutation: {
+      meta: { invalidates: ALLERGY_CHANGES, error: "Could not remove allergy" },
+    },
   });

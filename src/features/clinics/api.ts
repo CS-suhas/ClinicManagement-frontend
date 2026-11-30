@@ -3,14 +3,24 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
 import { pageQuery, usePagedList } from "@/hooks/use-paged-list";
 import {
-  $api,
-  api,
-  byId,
+  type ClinicResponse,
   newId,
   orNull,
-  type Schemas,
-  unwrap,
+  type ProviderResponse,
 } from "@/lib/api";
+import {
+  deleteClinic as deleteClinicById,
+  getClinicSummary,
+  getSearchClinicsQueryOptions,
+  useCreateClinic,
+  useGetClinics,
+  useSearchClinics,
+  useUpdateClinic,
+} from "@/lib/api/gen/clinics/clinics";
+import {
+  searchProviderDirectory,
+  searchProviders,
+} from "@/lib/api/gen/providers/providers";
 import { resourceKey } from "@/lib/query-client";
 import type { ClinicForm } from "./schemas";
 
@@ -20,7 +30,7 @@ const DIRECTORY_PAGE_SIZE = 100;
 const MAX_DIRECTORY_PAGES = 5;
 
 export type ClinicDoctorRef = Pick<
-  Schemas["ProviderResponse"],
+  ProviderResponse,
   "id" | "firstName" | "lastName" | "specialty"
 >;
 
@@ -30,7 +40,7 @@ export type ClinicDoctorPreview = {
 };
 
 export type ClinicSummary = {
-  clinic: Schemas["ClinicResponse"] | null;
+  clinic: ClinicResponse | null;
   providerCount: number;
   providers: ClinicDoctorRef[];
   topSpecialties: string[];
@@ -58,41 +68,34 @@ const toDoctorRef = ({
 });
 
 export function useClinicList() {
-  return usePagedList((page) =>
-    $api.queryOptions("get", "/api/clinics/search", {
-      params: { query: pageQuery(page) },
-    }),
-  );
+  return usePagedList((page) => getSearchClinicsQueryOptions(pageQuery(page)));
 }
 
 export function useSaveClinic() {
   const invalidates = ["clinics", "providers", "dashboard"] as const;
-  const create = $api.useMutation("post", "/api/clinics", {
-    meta: { invalidates, success: "Clinic added" },
+  const create = useCreateClinic({
+    mutation: { meta: { invalidates, success: "Clinic added" } },
   });
-  const update = $api.useMutation("put", "/api/clinics/{id}", {
-    meta: { invalidates, success: "Clinic saved" },
+  const update = useUpdateClinic({
+    mutation: { meta: { invalidates, success: "Clinic saved" } },
   });
   return (id: string | undefined, values: ClinicForm) =>
     id
-      ? update.mutateAsync({
-          params: { path: { id } },
-          body: { id, ...values },
-        })
-      : create.mutateAsync({ body: { id: newId(), ...values } });
+      ? update.mutateAsync({ id, data: { id, ...values } })
+      : create.mutateAsync({ data: { id: newId(), ...values } });
 }
 
 async function deleteClinic(id: string) {
-  const { totalCount } = await unwrap(
-    api.GET("/api/providers/search", {
-      params: { query: { clinicId: id, Page: 1, PageSize: 1 } },
-    }),
-  );
+  const { totalCount } = await searchProviders({
+    clinicId: id,
+    Page: 1,
+    PageSize: 1,
+  });
   if (totalCount > 0)
     throw new Error(
       `Cannot delete: ${totalCount} provider(s) still belong to this clinic.`,
     );
-  await api.DELETE("/api/clinics/{id}", byId(id));
+  await deleteClinicById(id);
 }
 
 export function useDeleteClinic() {
@@ -109,13 +112,12 @@ export function useDeleteClinic() {
 async function fetchDoctorPreviews(): Promise<
   Record<string, ClinicDoctorPreview>
 > {
-  const doctors: Schemas["ProviderResponse"][] = [];
+  const doctors: ProviderResponse[] = [];
   for (let page = 1; page <= MAX_DIRECTORY_PAGES; page++) {
-    const result = await unwrap(
-      api.GET("/api/providers/directory", {
-        params: { query: { Page: page, PageSize: DIRECTORY_PAGE_SIZE } },
-      }),
-    );
+    const result = await searchProviderDirectory({
+      Page: page,
+      PageSize: DIRECTORY_PAGE_SIZE,
+    });
     doctors.push(...result.items);
     if (doctors.length >= result.totalCount || result.items.length === 0) break;
   }
@@ -141,9 +143,7 @@ async function fetchClinicSummary(
   clinicId: string,
   staff: boolean,
 ): Promise<ClinicSummary> {
-  const data = await orNull(() =>
-    unwrap(api.GET("/api/clinics/{id}/summary", byId(clinicId))),
-  );
+  const data = await orNull(() => getClinicSummary(clinicId));
   if (!data) return EMPTY_SUMMARY;
   return {
     ...data,
@@ -168,9 +168,7 @@ export function useClinicSummary(clinicId: string | null, enabled = true) {
 }
 
 export const useClinicOptions = (search: string) =>
-  $api.useQuery("get", "/api/clinics/search", {
-    params: { query: { Search: search || undefined, Page: 1, PageSize: 100 } },
-  });
+  useSearchClinics({ Search: search || undefined, Page: 1, PageSize: 100 });
 
 export const useAllClinics = (enabled = true) =>
-  $api.useQuery("get", "/api/clinics", undefined, { enabled });
+  useGetClinics({ query: { enabled } });

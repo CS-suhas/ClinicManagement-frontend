@@ -1,9 +1,11 @@
-import { $api } from "@/lib/api";
+import { useGetMyDashboard } from "@/lib/api/gen/me/me";
 
 const REFRESH_MS = 60_000;
 
 export const useDashboard = (enabled = true) =>
-  $api.useQuery("get", "/api/me/dashboard", undefined, {
-    enabled,
-    refetchInterval: REFRESH_MS,
+  useGetMyDashboard({
+    query: {
+      enabled,
+      refetchInterval: REFRESH_MS,
+    },
   });

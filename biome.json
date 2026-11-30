@@ -63,8 +63,11 @@
       }
     },
     {
-      "includes": ["src/lib/api-schema.gen.ts"],
+      "includes": ["src/lib/api/gen/**", "src/lib/api/model/**"],
       "linter": {
+        "enabled": false
+      },
+      "assist": {
         "enabled": false
       }
     }
