@@ -11,22 +11,14 @@ export type AppointmentInput = Pick<
 export type Provider = Schemas["ProviderResponse"];
 
 export type AppointmentStatus = Schemas["AppointmentStatus"];
-export const APPOINTMENT_STATUSES = [
-  "REQUESTED",
-  "CONFIRMED",
-  "DECLINED",
-  "CANCELLED",
-  "COMPLETED",
-] as const satisfies readonly AppointmentStatus[];
-export const AppointmentStatus = z.enum(APPOINTMENT_STATUSES);
 
-export const AppointmentAction = z.enum([
+export const APPOINTMENT_ACTIONS = [
   "confirm",
   "decline",
   "complete",
   "cancel",
-]);
-export type AppointmentAction = z.infer<typeof AppointmentAction>;
+] as const;
+export type AppointmentAction = (typeof APPOINTMENT_ACTIONS)[number];
 
 const clockTime = z.string().refine((time) => clockToMinutes(time) !== null);
 

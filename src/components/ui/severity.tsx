@@ -1,30 +1,22 @@
 import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
-import { z } from "zod";
-import type { Schemas } from "@/lib/api";
+import { allergySeverityValues, type Schemas } from "@/lib/api";
+import { isOneOf } from "@/lib/is-one-of";
 
 export type AllergySeverity = Schemas["AllergySeverity"];
-
-export const ALLERGY_SEVERITIES = [
-  "MILD",
-  "MODERATE",
-  "SEVERE",
-] as const satisfies readonly AllergySeverity[];
-
-export const Severity = z.enum(ALLERGY_SEVERITIES);
 export type SeverityLevel = AllergySeverity | "UNKNOWN";
 
 export function severityRank(severity: string | null | undefined) {
-  const parsed = Severity.safeParse((severity ?? "").trim().toUpperCase());
-  return parsed.success ? Severity.options.indexOf(parsed.data) + 1 : 0;
+  const value = (severity ?? "").trim().toUpperCase();
+  return isOneOf(allergySeverityValues, value)
+    ? allergySeverityValues.indexOf(value) + 1
+    : 0;
 }
 
 export function severityLevel(
   severity: string | null | undefined,
 ): SeverityLevel {
   const value = (severity ?? "").trim().toUpperCase();
-  return Severity.safeParse(value).success
-    ? (value as SeverityLevel)
-    : "UNKNOWN";
+  return isOneOf(allergySeverityValues, value) ? value : "UNKNOWN";
 }
 
 export function severityWord(severity: string | null | undefined): string {

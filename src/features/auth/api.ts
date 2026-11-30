@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, api, unwrap } from "@/lib/api";
 import { session } from "@/lib/auth/session";
+import { isOneOf } from "@/lib/is-one-of";
 import { runtimeConfig } from "@/lib/runtime-config";
-import { type CurrentUser, Role } from "./schemas";
+import { type CurrentUser, ROLES } from "./schemas";
 
 export const ME_KEY = ["me"];
 
@@ -14,7 +15,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     return {
       ...me,
       subject,
-      roles: me.roles.filter((role) => Role.safeParse(role).success) as Role[],
+      roles: me.roles.filter((role) => isOneOf(ROLES, role)),
       displayName: me.displayName ?? subject,
       clinicAdminOf: me.clinicAdminOf ?? [],
     };

@@ -4946,3 +4946,25 @@ export interface operations {
     };
   };
 }
+type FlattenedDeepRequired<T> = {
+  [K in keyof T]-?: FlattenedDeepRequired<
+    T[K] extends unknown[] | undefined | null
+      ? Extract<T[K], unknown[]>[number]
+      : T[K]
+  >;
+};
+type ReadonlyArray<T> = [Exclude<T, undefined>] extends [unknown[]]
+  ? Readonly<Exclude<T, undefined>>
+  : Readonly<Exclude<T, undefined>[]>;
+export const allergySeverityValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AllergySeverity"]
+> = ["MILD", "MODERATE", "SEVERE"];
+export const appointmentStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AppointmentStatus"]
+> = ["REQUESTED", "CONFIRMED", "DECLINED", "CANCELLED", "COMPLETED"];
+export const genderValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Gender"]
+> = ["MALE", "FEMALE", "OTHER"];
+export const providerVerificationStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ProviderVerificationStatus"]
+> = ["PENDING", "VERIFIED", "REJECTED"];

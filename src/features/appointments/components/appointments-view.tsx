@@ -18,12 +18,10 @@ import type { DoctorProfile } from "@/features/doctors/components/doctor-profile
 import { findBookableDoctor } from "@/features/doctors/components/use-bookable-doctor";
 import { useBookingGate } from "@/features/doctors/components/use-booking-gate";
 import { useNow } from "@/hooks/use-now";
+import { appointmentStatusValues } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import {
-  type AppointmentAction,
-  type AppointmentListItem,
-  AppointmentStatus,
-} from "../schemas";
+import { isOneOf } from "@/lib/is-one-of";
+import type { AppointmentAction, AppointmentListItem } from "../schemas";
 import {
   type AppointmentScope,
   appointmentActionsFor,
@@ -116,9 +114,8 @@ export function AppointmentsView() {
   const urlView = searchParams.get("view");
   const urlDate = searchParams.get("date");
   const urlStatus = searchParams.get("status");
-  const parsedStatus = AppointmentStatus.safeParse(urlStatus);
-  const statusFilter: StatusFilter = parsedStatus.success
-    ? parsedStatus.data
+  const statusFilter: StatusFilter = isOneOf(appointmentStatusValues, urlStatus)
+    ? urlStatus
     : ALL_STATUSES;
 
   const updateParams = (changes: Record<string, string | null>) => {

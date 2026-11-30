@@ -4,6 +4,12 @@ import type { components, paths } from "./api-schema.gen";
 import { session } from "./auth/session";
 
 export type Schemas = components["schemas"];
+export {
+  allergySeverityValues,
+  appointmentStatusValues,
+  genderValues,
+  providerVerificationStatusValues,
+} from "./api-schema.gen";
 
 export class ApiError extends Error {
   status: number;

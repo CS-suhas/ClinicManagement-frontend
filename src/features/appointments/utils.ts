@@ -1,7 +1,8 @@
 import { hasRole } from "@/features/auth/permissions";
 import type { CurrentUser } from "@/features/auth/schemas";
 import {
-  AppointmentAction,
+  APPOINTMENT_ACTIONS,
+  type AppointmentAction,
   type AppointmentListItem,
   type AppointmentSettings,
   type AppointmentStatus,
@@ -89,7 +90,7 @@ export function appointmentActionsFor(
   appointment: ActionTarget & Pick<AppointmentListItem, "status">,
   user: ActingUser | null,
 ): AppointmentAction[] {
-  return AppointmentAction.options.filter(
+  return APPOINTMENT_ACTIONS.filter(
     (action) =>
       nextAppointmentStatus(appointment.status, action) !== null &&
       canActOnAppointment(appointment, action, user),

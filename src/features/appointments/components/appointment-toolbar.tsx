@@ -15,7 +15,8 @@ import type { ReactNode } from "react";
 import { statusPresentation } from "@/components/glance";
 import { SegmentedToggle } from "@/components/ui/segmented-toggle";
 import { Surface } from "@/components/ui/surface";
-import { AppointmentStatus } from "../schemas";
+import { appointmentStatusValues } from "@/lib/api";
+import type { AppointmentStatus } from "../schemas";
 import type { AppointmentView } from "./schedule-time";
 
 export const ALL_STATUSES = "all" as const;
@@ -164,7 +165,7 @@ export function AppointmentToolbar({
           <Select.Trigger aria-label="Filter by status" />
           <Select.Content>
             <Select.Item value={ALL_STATUSES}>All statuses</Select.Item>
-            {AppointmentStatus.options.map((value) => (
+            {appointmentStatusValues.map((value) => (
               <Select.Item key={value} value={value}>
                 {statusPresentation("appointment", value).label}
               </Select.Item>
