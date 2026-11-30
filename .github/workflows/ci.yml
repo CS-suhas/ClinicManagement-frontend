@@ -21,7 +21,7 @@ jobs:
       - name: API types up to date
         run: |
           npm run api:types
-          git diff --exit-code -- src/infrastructure/http/api-schema.gen.ts
+          git diff --exit-code -- src/lib/api-schema.gen.ts
       - name: Build (includes type check)
         run: npm run build
 
