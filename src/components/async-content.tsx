@@ -21,7 +21,7 @@ export function AsyncContent({
   skeleton?: ReactNode;
   onRetry?: () => void;
   children: ReactNode;
-}) {
+}): ReactNode {
   if (error) return <ErrorCallout message={error} onRetry={onRetry} />;
   if (loading && isEmpty)
     return (

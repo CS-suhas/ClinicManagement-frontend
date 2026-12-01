@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { FormDialog, TextInput } from "@/components/form";
 import { useSaveClinic } from "../api";
 import { type Clinic, clinicDefaults, clinicForm } from "../schemas";
@@ -12,7 +13,7 @@ export function ClinicFormDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   clinic: Clinic | null;
-}) {
+}): JSX.Element {
   const save = useSaveClinic();
 
   return (
@@ -23,7 +24,7 @@ export function ClinicFormDialog({
       entity={clinic}
       defaults={clinicDefaults}
       schema={clinicForm}
-      onSubmit={(values) => save(clinic?.id, values)}
+      onSubmit={(values): ReturnType<typeof save> => save(clinic?.id, values)}
     >
       <TextInput name="name" label="Name" />
       <TextInput name="address" label="Location (optional)" />

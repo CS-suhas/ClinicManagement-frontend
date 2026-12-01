@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Callout, Flex, Grid, Text } from "@radix-ui/themes";
-import { useEffect, useId } from "react";
+import { type JSX, useEffect, useId } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { ErrorCallout } from "@/components/error-callout";
 import { SearchSelectInput, setFormErrors, TextInput } from "@/components/form";
@@ -38,7 +38,7 @@ export function DoctorStep({
   values: DoctorForm;
   onDraftChange: (values: DoctorForm) => void;
   onBack: () => void;
-}) {
+}): JSX.Element {
   const { refresh } = useAuth();
   const registerProvider = useRegisterProvider();
   const specialtyListId = useId();
@@ -112,7 +112,7 @@ export function DoctorStep({
           {clinics.isError && (
             <ErrorCallout
               message={getErrorMessage(clinics.error)}
-              onRetry={() => void clinics.refetch()}
+              onRetry={(): void => void clinics.refetch()}
             />
           )}
           <SearchSelectInput
@@ -167,7 +167,7 @@ export function DoctorStep({
             <FormField label="Gender (optional)" error={errors.gender?.message}>
               <Controller
                 name="gender"
-                render={({ field }) => (
+                render={({ field }): JSX.Element => (
                   <SegmentedToggle
                     ariaLabel="Gender"
                     value={field.value}
@@ -196,7 +196,7 @@ export function DoctorStep({
             variant="soft"
             color="gray"
             disabled={isSubmitting}
-            onClick={() => {
+            onClick={(): void => {
               onDraftChange(form.getValues());
               onBack();
             }}

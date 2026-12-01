@@ -6,7 +6,9 @@
  */
 export const CLINIC_TIME_ZONE = "Asia/Colombo";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
 
 const partsFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: CLINIC_TIME_ZONE,
@@ -67,12 +69,12 @@ export function clinicWallClock(ms: number): string {
   return `${clinicDateKey(ms)}T${pad(w.hour)}:${pad(w.minute)}`;
 }
 
-const formatOffset = (offsetMs: number) => {
+function formatOffset(offsetMs: number): string {
   const minutes = Math.round(offsetMs / 60_000);
   const sign = minutes < 0 ? "-" : "+";
   const abs = Math.abs(minutes);
   return `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
-};
+}
 
 /**
  * ISO 8601 instant, with the clinic's offset, for a clinic wall-clock time

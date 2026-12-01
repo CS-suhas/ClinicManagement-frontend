@@ -3,7 +3,7 @@
 import { Button, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type JSX, useCallback, useEffect, useRef, useState } from "react";
 import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
 import { safeNext } from "@/lib/safe-next";
@@ -48,7 +48,7 @@ const TITLES: Record<OnboardingStep, { title: string; subtitle: string }> = {
   },
 };
 
-export function OnboardingFlow() {
+export function OnboardingFlow(): JSX.Element | null {
   const { user, refresh } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
@@ -104,21 +104,21 @@ export function OnboardingFlow() {
         </Text>
 
         {step === "role" && (
-          <RoleStep onContinue={(picked) => setChoice(picked)} />
+          <RoleStep onContinue={(picked): void => setChoice(picked)} />
         )}
         {step === "patient" && (
           <PatientStep
             values={patientDraft ?? patientDefaults(user)}
             onDraftChange={setPatientDraft}
-            onBack={() => setChoice(null)}
-            onDone={() => router.replace(destination)}
+            onBack={(): void => setChoice(null)}
+            onDone={(): void => router.replace(destination)}
           />
         )}
         {step === "doctor" && (
           <DoctorStep
             values={doctorDraft ?? doctorDefaults(user)}
             onDraftChange={setDoctorDraft}
-            onBack={() => setChoice(null)}
+            onBack={(): void => setChoice(null)}
           />
         )}
         {step === "status" &&

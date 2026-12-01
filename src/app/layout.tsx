@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { JSX } from "react";
 import "./globals.css";
 import "@radix-ui/themes/styles.css";
 import { Theme } from "@radix-ui/themes";
@@ -18,7 +19,9 @@ const COLOR_SCHEME_SCRIPT = `(() => {
   media.addEventListener("change", apply);
 })();`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: LayoutProps<"/">): JSX.Element {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

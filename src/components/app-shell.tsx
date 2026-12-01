@@ -8,7 +8,7 @@ import {
 import { Button, DropdownMenu, Spinner } from "@radix-ui/themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, Suspense, useEffect, useState } from "react";
+import { type JSX, type ReactNode, Suspense, useEffect, useState } from "react";
 import { IconCircle } from "@/components/ui/icon-circle";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { Surface } from "@/components/ui/surface";
@@ -33,11 +33,13 @@ import { notify } from "./notifications";
 
 const PAGE_BACKGROUND = "var(--mp-bg)";
 
-const isLoginPath = (pathname: string) =>
-  pathname === "/login" || pathname === "/login/callback";
+function isLoginPath(pathname: string): boolean {
+  return pathname === "/login" || pathname === "/login/callback";
+}
 
-const isDoctorsPath = (pathname: string) =>
-  pathname === "/doctors" || pathname.startsWith("/doctors/");
+function isDoctorsPath(pathname: string): boolean {
+  return pathname === "/doctors" || pathname.startsWith("/doctors/");
+}
 
 function hasOwnLayout(pathname: string): boolean {
   return pathname === "/" || isLoginPath(pathname) || isDoctorsPath(pathname);
@@ -69,7 +71,7 @@ function badgeCount(
   }
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children }: { children: ReactNode }): JSX.Element {
   return (
     <Suspense fallback={<LoadingScreen />}>
       <ShellFrame>{children}</ShellFrame>
@@ -77,13 +79,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function ShellFrame({ children }: { children: ReactNode }) {
+function ShellFrame({ children }: { children: ReactNode }): ReactNode {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { data: mine } = useMyDashboard(user?.subject ?? null);
-  const isActive = (href: string) => pathname.startsWith(href);
+  function isActive(href: string): boolean {
+    return pathname.startsWith(href);
+  }
   const publicAccess = usePublicAccess();
   const anonymousAllowed = allowsAnonymous(pathname, publicAccess);
   const ownLayout = hasOwnLayout(pathname);
@@ -114,7 +118,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     (item) => item.roles === null || hasRole(user, ...item.roles),
   );
 
-  async function handleSignOut() {
+  async function handleSignOut(): Promise<void> {
     try {
       await signOut();
       router.replace("/login");
@@ -187,7 +191,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <div className="flex items-center gap-1 py-3">
           <button
             type="button"
-            onClick={() => setPaletteOpen(true)}
+            onClick={(): void => setPaletteOpen(true)}
             aria-label="Search (Ctrl K)"
             className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-2 text-sm"
             style={{ color: "var(--mp-muted)" }}
@@ -225,7 +229,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
                 </div>
               </div>
               <DropdownMenu.Separator />
-              <DropdownMenu.Item onSelect={() => void handleSignOut()}>
+              <DropdownMenu.Item onSelect={(): void => void handleSignOut()}>
                 <ExitIcon />
                 Sign out
               </DropdownMenu.Item>
@@ -277,7 +281,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
   );
 }
 
-function LoadingScreen() {
+function LoadingScreen(): JSX.Element {
   return (
     <output
       aria-label="Loading"

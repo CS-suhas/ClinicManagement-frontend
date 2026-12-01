@@ -2,6 +2,7 @@
 
 import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { Chip } from "@/components/ui/chip";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
@@ -67,7 +68,7 @@ export function PatientChip({
   highestSeverity,
   showAllergyFlag = true,
   variant = "chip",
-}: PatientChipProps) {
+}: PatientChipProps): JSX.Element {
   const name = nameOf(patient);
   const severe =
     showAllergyFlag &&
@@ -89,7 +90,7 @@ export function PatientChip({
         </Chip>
       }
     >
-      {({ open }) => (
+      {({ open }): JSX.Element => (
         <PatientCard
           patientId={patient.id}
           name={name}
@@ -101,7 +102,7 @@ export function PatientChip({
   );
 }
 
-export function SevereMark() {
+export function SevereMark(): JSX.Element {
   return (
     <span
       className="absolute -right-1 -top-1 inline-flex rounded-full bg-[var(--mp-surface)]"
@@ -126,7 +127,7 @@ function VisitLine({
   label: string;
   visit: { appointmentDateTime: string } | null;
   emptyText: string;
-}) {
+}): JSX.Element {
   return (
     <div className="min-w-0">
       <Text as="p" size="1" style={{ color: "var(--mp-muted)" }}>
@@ -149,7 +150,7 @@ function PatientCard({
   name: string;
   seed?: PatientChipProps["seed"];
   open: boolean;
-}) {
+}): JSX.Element {
   const { user } = useAuth();
   const now = useNow();
   const summaryState = usePatientGlance(patientId, open);
@@ -250,7 +251,7 @@ function PatientCard({
         <GlanceSection>
           <GlanceError
             message={getErrorMessage(summaryState.error)}
-            onRetry={() => void summaryState.refetch()}
+            onRetry={(): void => void summaryState.refetch()}
           />
         </GlanceSection>
       )}

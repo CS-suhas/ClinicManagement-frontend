@@ -9,16 +9,25 @@ const BASE_PX_PER_MINUTE = 2.5;
 
 const MIN_BLOCK_PX = 64;
 
-export const calendarPxPerMinute = (duration: number) =>
-  Math.max(BASE_PX_PER_MINUTE, MIN_BLOCK_PX / Math.max(duration, 1));
+export function calendarPxPerMinute(duration: number): number {
+  return Math.max(BASE_PX_PER_MINUTE, MIN_BLOCK_PX / Math.max(duration, 1));
+}
 
-const pad = (n: number) => String(n).padStart(2, "0");
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
 
-export const toDateKey = (ms: number) => clinicDateKey(ms);
+export function toDateKey(ms: number): string {
+  return clinicDateKey(ms);
+}
 
-export const dateKeyOf = (iso: string) => toDateKey(Date.parse(iso));
+export function dateKeyOf(iso: string): string {
+  return toDateKey(Date.parse(iso));
+}
 
-export const minutesOfDay = (ms: number): number => clinicMinutesOfDay(ms);
+export function minutesOfDay(ms: number): number {
+  return clinicMinutesOfDay(ms);
+}
 
 export type ClinicWindow = {
   opening: number;
@@ -41,7 +50,9 @@ export function clock12(minutes: number): string {
   return `${hours % 12 || 12}:${pad(minutes % 60)} ${hours < 12 ? "am" : "pm"}`;
 }
 
-export const clockOf = (iso: string) => clock12(minutesOfDay(Date.parse(iso)));
+export function clockOf(iso: string): string {
+  return clock12(minutesOfDay(Date.parse(iso)));
+}
 
 export function dayLabel(dateKey: string): string {
   return parseISO(dateKey).toLocaleDateString(undefined, {

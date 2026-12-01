@@ -2,7 +2,7 @@
 
 import { Badge, Button, Flex, Select, Tabs, Text } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { type Column, DataTable } from "@/components/data-table";
 import { DoctorChip, StatusPill } from "@/components/glance";
@@ -44,7 +44,7 @@ const EMPTY_COPY: Record<
   },
 };
 
-export function ClinicDoctorsView() {
+export function ClinicDoctorsView(): JSX.Element {
   const { user } = useAuth();
   const clinicIds = user?.clinicAdminOf ?? [];
   const [selected, setSelected] = useState<string | null>(null);
@@ -106,7 +106,7 @@ export function ClinicDoctorsView() {
     },
   ];
 
-  const rowActions = (p: Provider) => {
+  function rowActions(p: Provider): JSX.Element | null {
     const name = providerFullName(p);
     const status = p.verificationStatus ?? "PENDING";
     if (status === "VERIFIED") return null;
@@ -117,7 +117,7 @@ export function ClinicDoctorsView() {
           color="teal"
           variant={status === "PENDING" ? "solid" : "soft"}
           aria-label={`Admit ${name}`}
-          onClick={() => roster.verify(p)}
+          onClick={(): void => roster.verify(p)}
         >
           Admit
         </Button>
@@ -127,14 +127,14 @@ export function ClinicDoctorsView() {
             variant="soft"
             color="red"
             aria-label={`Decline ${name}`}
-            onClick={() => roster.reject(p)}
+            onClick={(): void => roster.reject(p)}
           >
             Decline
           </Button>
         )}
       </Flex>
     );
-  };
+  }
 
   if (clinicIds.length === 0)
     return (
@@ -179,7 +179,7 @@ export function ClinicDoctorsView() {
 
       <Tabs.Root
         value={tab}
-        onValueChange={(value) => setTab(value as VerificationStatus)}
+        onValueChange={(value): void => setTab(value as VerificationStatus)}
       >
         <Flex justify="between" align="center" gap="3" wrap="wrap" mb="4">
           <Tabs.List aria-label="Doctor status">
@@ -218,7 +218,7 @@ export function ClinicDoctorsView() {
             loading={roster.loading}
             error={roster.error}
             isEmpty={rows.length === 0}
-            onRetry={() => void roster.reload()}
+            onRetry={(): void => void roster.reload()}
             skeleton={
               <TableSkeleton
                 columns={["chip", "text", "number", "short"]}
@@ -231,7 +231,7 @@ export function ClinicDoctorsView() {
                   variant="no-matches"
                   title="No doctors match your search"
                   description={`Nothing here matches "${search.trim()}".`}
-                  onClearFilters={() => setSearch("")}
+                  onClearFilters={(): void => setSearch("")}
                 />
               ) : (
                 <EmptyState
@@ -244,7 +244,7 @@ export function ClinicDoctorsView() {
             <DataTable
               columns={columns}
               rows={rows}
-              rowLabel={(p) => providerFullName(p)}
+              rowLabel={(p): string => providerFullName(p)}
               rowActions={rowActions}
               caption={TABS.find((t) => t.value === tab)?.label ?? ""}
             />

@@ -2,7 +2,7 @@
 
 import { Button, Flex, Spinner, Tabs, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -35,7 +35,7 @@ export function PatientDetailView({
 }: {
   patientId: string;
   initialTab?: PatientTab;
-}) {
+}): JSX.Element {
   const { user } = useAuth();
   const now = useNow();
   const access = usePatientAccess(patientId);
@@ -78,7 +78,7 @@ export function PatientDetailView({
     return (
       <ErrorCallout
         message={getErrorMessage(summary.error)}
-        onRetry={() => void summary.refetch()}
+        onRetry={(): void => void summary.refetch()}
       />
     );
 
@@ -163,7 +163,7 @@ export function PatientDetailView({
 
       <Tabs.Root
         value={tab}
-        onValueChange={(value) => {
+        onValueChange={(value): void => {
           setTab(value as PatientTab);
           window.history.replaceState(null, "", `?tab=${value}`);
         }}
@@ -193,7 +193,7 @@ export function PatientDetailView({
           <PatientAllergiesSection
             allergies={data.allergies}
             readOnly={readOnly}
-            onOpen={() => setAllergiesOpen(true)}
+            onOpen={(): void => setAllergiesOpen(true)}
           />
         </Tabs.Content>
       </Tabs.Root>

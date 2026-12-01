@@ -2,6 +2,7 @@
 
 import { DashboardIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
+import type { JSX } from "react";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { useAuth } from "@/features/auth/auth-provider";
 import { RoleBadges } from "@/features/auth/role-badges";
@@ -12,7 +13,7 @@ import { QuickLinkCard } from "./quick-link-card";
 
 const PADDING = { paddingInline: "clamp(1.25rem, 5vw, 4rem)" } as const;
 
-export function LandingWelcome() {
+export function LandingWelcome(): JSX.Element | null {
   const { user, loading } = useAuth();
   if (!loading && !user) return null;
 
@@ -31,7 +32,7 @@ export function LandingWelcome() {
   );
 }
 
-function SignedIn() {
+function SignedIn(): JSX.Element | null {
   const { user } = useAuth();
   const dashboard = useDashboard();
   if (!user) return null;

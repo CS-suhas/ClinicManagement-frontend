@@ -1,6 +1,7 @@
 "use client";
 
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import {
   GlanceError,
   GlanceSkeleton,
@@ -10,7 +11,11 @@ import { getErrorMessage } from "@/lib/errors";
 import { useAllergyPatients } from "../api";
 import type { AllergyType } from "../schemas";
 
-export function AllergyUsagePanel({ allergy }: { allergy: AllergyType }) {
+export function AllergyUsagePanel({
+  allergy,
+}: {
+  allergy: AllergyType;
+}): JSX.Element {
   const {
     data: patients,
     error,

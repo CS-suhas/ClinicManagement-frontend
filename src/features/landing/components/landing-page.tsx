@@ -1,6 +1,7 @@
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import Link from "next/link";
+import type { JSX } from "react";
 import {
   LandingHeaderAuth,
   SignedOutOnly,
@@ -17,7 +18,7 @@ const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
 const ECG_PATH =
   "M0,100 H240 C252,100 258,78 274,78 S296,100 308,100 H650 L670,108 L690,100 H710 L730,6 L752,196 L772,100 H830 C846,100 854,64 878,64 S906,100 922,100 H1000";
 
-export function LandingPage() {
+export function LandingPage(): JSX.Element {
   return (
     <div className={`lp-page ${display.variable} ${body.variable}`}>
       <header className="lp-header">

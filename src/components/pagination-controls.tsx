@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 
 export function PaginationControls({
   page,
@@ -12,7 +13,7 @@ export function PaginationControls({
   pageSize: number;
   totalCount: number;
   onPageChange: (page: number) => void;
-}) {
+}): JSX.Element {
   const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
   const firstItem = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
   const lastItem = Math.min(page * pageSize, totalCount);
@@ -26,14 +27,14 @@ export function PaginationControls({
         <Button
           variant="soft"
           disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
+          onClick={(): void => onPageChange(page - 1)}
         >
           Previous
         </Button>
         <Button
           variant="soft"
           disabled={page >= pageCount}
-          onClick={() => onPageChange(page + 1)}
+          onClick={(): void => onPageChange(page + 1)}
         >
           Next
         </Button>

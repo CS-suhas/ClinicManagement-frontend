@@ -1,6 +1,7 @@
 "use client";
 
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { AllergyChip, StatusChip } from "@/components/glance";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Surface } from "@/components/ui/surface";
@@ -10,7 +11,11 @@ import type {
 } from "@/features/patients/schemas";
 import { formatDateTime } from "@/lib/format";
 
-export function PatientOverview({ summary }: { summary: PatientSummary }) {
+export function PatientOverview({
+  summary,
+}: {
+  summary: PatientSummary;
+}): JSX.Element {
   const counts = summary.counts;
   const tiles: { label: string; value: number | null }[] = [
     { label: "Total visits", value: counts?.total ?? null },
@@ -135,7 +140,7 @@ export function VisitRow({
 }: {
   visit: PatientRecentVisit;
   showRelative?: boolean;
-}) {
+}): JSX.Element {
   return (
     <Flex gap="3" align="center" wrap="wrap">
       <Text size="2" style={{ color: "var(--mp-ink)" }}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertDialog, Button, Flex } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 export function ConfirmActionDialog({
   open,
@@ -21,11 +21,13 @@ export function ConfirmActionDialog({
   confirmColor?: "teal" | "red";
   busy?: boolean;
   onConfirm: () => void;
-}) {
+}): JSX.Element {
   return (
     <AlertDialog.Root
       open={open}
-      onOpenChange={(next) => !busy && onOpenChange(next)}
+      onOpenChange={(next: boolean): void => {
+        if (!busy) onOpenChange(next);
+      }}
     >
       <AlertDialog.Content maxWidth="480px">
         <AlertDialog.Title>{title}</AlertDialog.Title>

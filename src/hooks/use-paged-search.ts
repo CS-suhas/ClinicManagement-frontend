@@ -1,8 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
-export function usePagedSearch(delay = 300) {
+export type PagedSearch = {
+  query: string;
+  search: string;
+  page: number;
+  setQuery: Dispatch<SetStateAction<string>>;
+  setQueryNow: (value: string) => void;
+  setPage: (page: number) => void;
+};
+
+export function usePagedSearch(delay = 300): PagedSearch {
   const [query, setQuery] = useState("");
   const [criteria, setCriteria] = useState({ search: "", page: 1 });
 
@@ -11,7 +26,7 @@ export function usePagedSearch(delay = 300) {
       () => setCriteria({ search: query.trim(), page: 1 }),
       delay,
     );
-    return () => window.clearTimeout(timer);
+    return (): void => window.clearTimeout(timer);
   }, [delay, query]);
 
   const setQueryNow = useCallback((value: string) => {

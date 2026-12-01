@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { FormDialog, TextInput } from "@/components/form";
 import { useSaveAllergyType } from "../api";
 import {
@@ -16,7 +17,7 @@ export function AllergyTypeFormDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   allergyType: AllergyType | null;
-}) {
+}): JSX.Element {
   const save = useSaveAllergyType();
 
   return (
@@ -27,7 +28,7 @@ export function AllergyTypeFormDialog({
       entity={allergyType}
       defaults={allergyTypeDefaults}
       schema={allergyTypeForm}
-      onSubmit={(values) => save(allergyType?.id, values)}
+      onSubmit={(values): Promise<unknown> => save(allergyType?.id, values)}
     >
       <TextInput name="name" label="Allergy name" />
     </FormDialog>

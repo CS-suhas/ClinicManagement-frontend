@@ -1,6 +1,7 @@
 "use client";
 
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { Surface } from "@/components/ui/surface";
 import type { AppointmentListItem } from "../schemas";
 import { AppointmentCard } from "./appointment-parts";
@@ -26,7 +27,7 @@ export function DayAgenda({
   showProvider: boolean;
   providerOrder: string[];
   emptyText: string;
-}) {
+}): JSX.Element {
   const groups = days
     .map((day) => ({ day, items: itemsOn(items, day) }))
     .filter((group) => group.items.length > 0);

@@ -1,5 +1,6 @@
 import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
 import { Button, Callout, Flex } from "@radix-ui/themes";
+import type { JSX } from "react";
 
 export function ErrorCallout({
   message,
@@ -7,7 +8,7 @@ export function ErrorCallout({
 }: {
   message: string;
   onRetry?: () => void;
-}) {
+}): JSX.Element {
   return (
     <Callout.Root color="red" role="alert">
       <Callout.Icon>

@@ -2,6 +2,7 @@
 
 import { DotsVerticalIcon } from "@radix-ui/react-icons";
 import { DropdownMenu, IconButton } from "@radix-ui/themes";
+import type { JSX } from "react";
 
 export function PatientRowMenu({
   name,
@@ -13,7 +14,7 @@ export function PatientRowMenu({
   onEdit: () => void;
   onAllergies: () => void;
   onDelete: () => void;
-}) {
+}): JSX.Element {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger>

@@ -2,10 +2,10 @@
 
 import { ArrowRightIcon, DashboardIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { useAuth } from "@/features/auth/auth-provider";
 
-export function LandingHeaderAuth() {
+export function LandingHeaderAuth(): JSX.Element {
   const { user, loading } = useAuth();
   if (loading) return <span aria-hidden="true" className="lp-headerLink" />;
 
@@ -22,7 +22,11 @@ export function LandingHeaderAuth() {
   );
 }
 
-export function SignedOutOnly({ children }: { children: ReactNode }) {
+export function SignedOutOnly({
+  children,
+}: {
+  children: ReactNode;
+}): ReactNode {
   const { user, loading } = useAuth();
   return loading || user ? null : children;
 }

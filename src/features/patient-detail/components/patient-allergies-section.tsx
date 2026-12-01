@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { AllergyChip } from "@/components/glance";
 import { Surface } from "@/components/ui/surface";
 import type { PatientSummaryAllergy } from "@/features/patients/schemas";
@@ -13,7 +14,7 @@ export function PatientAllergiesSection({
   allergies: PatientSummaryAllergy[] | null;
   readOnly: boolean;
   onOpen: () => void;
-}) {
+}): JSX.Element {
   return (
     <Surface padding="lg">
       <Flex justify="between" align="center" gap="3" wrap="wrap" mb="3">

@@ -8,18 +8,37 @@ import {
 } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { getErrorMessage } from "@/lib/errors";
-import { usePagedSearch } from "./use-paged-search";
+import { type PagedSearch, usePagedSearch } from "./use-paged-search";
 
 export const PAGE_SIZE = 20;
 
 export type PageParams = { search?: string; page: number; pageSize: number };
 export type Page<T> = { items: T[]; totalCount: number };
+export type PageQuery = {
+  Search: string | undefined;
+  Page: number;
+  PageSize: number;
+};
 
-export const pageQuery = ({ search, page, pageSize }: PageParams) => ({
-  Search: search,
-  Page: page,
-  PageSize: pageSize,
-});
+export type PagedList<TData extends Page<unknown>> = {
+  query: string;
+  setQuery: PagedSearch["setQuery"];
+  page: number;
+  setPage: PagedSearch["setPage"];
+  data: TData | undefined;
+  rows: TData["items"];
+  loading: boolean;
+  error: string | null;
+  reload: () => void;
+};
+
+export function pageQuery({ search, page, pageSize }: PageParams): PageQuery {
+  return {
+    Search: search,
+    Page: page,
+    PageSize: pageSize,
+  };
+}
 
 export function usePagedList<
   TData extends Page<unknown>,
@@ -27,7 +46,7 @@ export function usePagedList<
   TKey extends QueryKey,
 >(
   options: (params: PageParams) => UseQueryOptions<TData, TError, TData, TKey>,
-) {
+): PagedList<TData> {
   const { query, search, page, setQuery, setPage } = usePagedSearch();
   const result = useQuery({
     ...options({ search: search || undefined, page, pageSize: PAGE_SIZE }),
@@ -49,6 +68,6 @@ export function usePagedList<
     rows: (data?.items ?? []) as TData["items"],
     loading: result.isLoading,
     error: result.error ? getErrorMessage(result.error) : null,
-    reload: () => void result.refetch(),
+    reload: (): void => void result.refetch(),
   };
 }

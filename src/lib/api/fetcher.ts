@@ -10,7 +10,7 @@ const DEFAULT_MESSAGES: Record<number, string> = {
   404: "That record was not found.",
 };
 
-function baseUrl() {
+function baseUrl(): string {
   if (typeof window !== "undefined") return "";
   const internal = process.env.API_INTERNAL_URL || "http://localhost:8080/api";
   return internal.replace(/\/api\/?$/, "");
@@ -38,7 +38,7 @@ function safeJson(text: string): unknown {
   }
 }
 
-function toApiError(response: Response, raw: unknown) {
+function toApiError(response: Response, raw: unknown): ApiError {
   const body = (raw && typeof raw === "object" ? raw : {}) as Record<
     string,
     unknown

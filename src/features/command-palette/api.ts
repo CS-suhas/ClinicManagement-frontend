@@ -1,8 +1,18 @@
-import { keepPreviousData } from "@tanstack/react-query";
-import { useGlobalSearch as useGlobalSearchQuery } from "@/lib/api/gen/search/search";
+import { keepPreviousData, type UseQueryResult } from "@tanstack/react-query";
+import {
+  type globalSearch,
+  useGlobalSearch as useGlobalSearchQuery,
+} from "@/lib/api/gen/search/search";
 
-export const useGlobalSearch = (q: string, enabled: boolean) =>
-  useGlobalSearchQuery(
+export function useGlobalSearch(
+  q: string,
+  enabled: boolean,
+): UseQueryResult<
+  Awaited<ReturnType<typeof globalSearch>> | undefined,
+  Error | null
+> {
+  return useGlobalSearchQuery(
     { q, limit: "5" },
     { query: { enabled, placeholderData: keepPreviousData } },
   );
+}

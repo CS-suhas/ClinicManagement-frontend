@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { JSX } from "react";
 import { DoctorChip, StatusChip } from "@/components/glance";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Surface } from "@/components/ui/surface";
@@ -10,7 +11,7 @@ export function NextAppointmentGlance({
   appointment,
 }: {
   appointment: Appointment | null;
-}) {
+}): JSX.Element {
   if (!appointment)
     return (
       <Surface

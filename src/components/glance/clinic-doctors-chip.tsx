@@ -2,6 +2,7 @@
 
 import { Text } from "@radix-ui/themes";
 import Link from "next/link";
+import type { JSX } from "react";
 import { AvatarStack } from "@/components/ui/avatar-stack";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import {
@@ -32,7 +33,7 @@ export function ClinicDoctorsChip({
   clinic,
   preview,
   max = 4,
-}: ClinicDoctorsChipProps) {
+}: ClinicDoctorsChipProps): JSX.Element {
   const { count, doctors } = preview;
   const noun = `doctor${count === 1 ? "" : "s"}`;
   return (
@@ -53,7 +54,7 @@ export function ClinicDoctorsChip({
         </span>
       }
     >
-      {() => (
+      {(): JSX.Element => (
         <>
           <GlanceHeader
             avatar={

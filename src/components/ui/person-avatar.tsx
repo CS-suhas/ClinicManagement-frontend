@@ -1,3 +1,5 @@
+import type { JSX } from "react";
+
 const TONES = [
   { background: "var(--mp-primary-tint)", color: "var(--mp-primary-dark)" },
   { background: "var(--mp-blue-bg)", color: "var(--mp-blue-ink)" },
@@ -29,7 +31,7 @@ export function PersonAvatar({
 }: {
   name: string;
   size?: number;
-}) {
+}): JSX.Element {
   const tone = TONES[hashOf(name) % TONES.length];
   return (
     <span

@@ -16,7 +16,14 @@ export async function findBookableDoctor(
     : null;
 }
 
-export function useBookableDoctor(providerId: string) {
+export type BookableDoctorResult = {
+  data: DoctorProfile | null | undefined;
+  loading: boolean;
+  error: string | null;
+  reload: () => void;
+};
+
+export function useBookableDoctor(providerId: string): BookableDoctorResult {
   const query = useQuery({
     queryKey: resourceKey("providers", providerId, "bookable"),
     queryFn: () => findBookableDoctor(providerId),
@@ -25,6 +32,6 @@ export function useBookableDoctor(providerId: string) {
     data: query.data,
     loading: query.isPending,
     error: query.error ? getErrorMessage(query.error) : null,
-    reload: () => void query.refetch(),
+    reload: (): void => void query.refetch(),
   };
 }

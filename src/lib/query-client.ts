@@ -40,29 +40,32 @@ export const PROVIDER_CHANGES: Resource[] = [
   "dashboard",
 ];
 
-export const resourceKey = (resource: Resource, ...parts: unknown[]) => [
-  resource,
-  ...parts,
-];
+export function resourceKey(
+  resource: Resource,
+  ...parts: unknown[]
+): unknown[] {
+  return [resource, ...parts];
+}
 
-const belongsTo = (key: QueryKey, resource: Resource) =>
-  key.some(
+function belongsTo(key: QueryKey, resource: Resource): boolean {
+  return key.some(
     (part) =>
       typeof part === "string" &&
       (part === resource || part.split("/").includes(resource)),
   );
+}
 
 export function invalidate(
   queryClient: QueryClient,
   resources: readonly Resource[],
-) {
+): Promise<void> | undefined {
   if (resources.length === 0) return;
   return queryClient.invalidateQueries({
     predicate: ({ queryKey }) => resources.some((r) => belongsTo(queryKey, r)),
   });
 }
 
-export function makeQueryClient() {
+export function makeQueryClient(): QueryClient {
   const queryClient: QueryClient = new QueryClient({
     mutationCache: new MutationCache({
       onSuccess: (_data, _variables, _context, { meta }) => {

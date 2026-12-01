@@ -1,6 +1,7 @@
 "use client";
 
 import { Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { Chip } from "@/components/ui/chip";
 import {
   SEVERITY_MEANING,
@@ -36,7 +37,7 @@ export function AllergyChip({
   patientId,
   variant = "chip",
   showDot = true,
-}: AllergyChipProps) {
+}: AllergyChipProps): JSX.Element {
   return (
     <GlancePopover
       label={`Allergy ${name}, ${severityWord(severity)} severity, show details`}
@@ -50,7 +51,7 @@ export function AllergyChip({
         </Chip>
       }
     >
-      {({ open }) => (
+      {({ open }): JSX.Element => (
         <AllergyCard
           name={name}
           severity={severity}
@@ -75,7 +76,7 @@ function AllergyCard({
   allergyId?: string;
   patientId?: string;
   open: boolean;
-}) {
+}): JSX.Element {
   const usage = useAllergyGlance(allergyId ?? "", open && !!allergyId);
   const level = severityLevel(severity);
   return (
@@ -94,7 +95,7 @@ function AllergyCard({
             {usage.isError ? (
               <GlanceError
                 message={getErrorMessage(usage.error)}
-                onRetry={() => void usage.refetch()}
+                onRetry={(): void => void usage.refetch()}
               />
             ) : usage.isLoading ? (
               <GlanceSkeleton rows={1} />

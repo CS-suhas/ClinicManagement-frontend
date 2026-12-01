@@ -4,7 +4,7 @@ import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Button } from "@radix-ui/themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment } from "react";
+import { Fragment, type JSX } from "react";
 import { Wordmark } from "@/components/ui/wordmark";
 import { useAuth } from "@/features/auth/auth-provider";
 
@@ -13,7 +13,7 @@ export type Crumb = {
   href?: string;
 };
 
-export function PublicNavbar({ crumbs }: { crumbs: Crumb[] }) {
+export function PublicNavbar({ crumbs }: { crumbs: Crumb[] }): JSX.Element {
   const { user, loading } = useAuth();
   const pathname = usePathname();
   const signedIn = !loading && user !== null;

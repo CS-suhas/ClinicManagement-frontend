@@ -11,7 +11,7 @@ import {
   Text,
   TextArea,
 } from "@radix-ui/themes";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type JSX, useEffect, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { formatDateTime } from "@/lib/format";
@@ -42,7 +42,7 @@ export function BookingDetailsDialog({
   onBack,
   onSubmit,
   onDone,
-}: BookingDetailsDialogProps) {
+}: BookingDetailsDialogProps): JSX.Element {
   const [reasonForVisit, setReasonForVisit] = useState("");
   const open = choice !== null;
 
@@ -50,13 +50,18 @@ export function BookingDetailsDialog({
     if (!open) setReasonForVisit("");
   }, [open]);
 
-  const submit = (e: FormEvent) => {
+  function submit(e: FormEvent): void {
     e.preventDefault();
     onSubmit({ reasonForVisit });
-  };
+  }
 
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => !next && onDone()}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next): void => {
+        if (!next) onDone();
+      }}
+    >
       <Dialog.Content maxWidth="560px" aria-describedby={undefined}>
         {choice && confirmed ? (
           <Flex direction="column" align="center" gap="3" py="4">
@@ -170,7 +175,7 @@ export function BookingDetailsDialog({
                   id="booking-reasonForVisit"
                   rows={3}
                   value={reasonForVisit}
-                  onChange={(e) => setReasonForVisit(e.target.value)}
+                  onChange={(e): void => setReasonForVisit(e.target.value)}
                 />
               </FormField>
 

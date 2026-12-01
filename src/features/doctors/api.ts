@@ -1,12 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
+import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
 import { newId, orNull } from "@/lib/api";
 import { useBookAppointment as useBookAppointmentMutation } from "@/lib/api/gen/appointments/appointments";
-import { useGetPatient } from "@/lib/api/gen/patients/patients";
+import {
+  type getPatient,
+  useGetPatient,
+} from "@/lib/api/gen/patients/patients";
 import {
   getProviderBusySlots,
   getProviderSummary,
+  type searchProviderDirectory,
   useGetProviderBusySlots,
   useSearchProviderDirectory,
 } from "@/lib/api/gen/providers/providers";
@@ -17,12 +21,22 @@ import { freeSlotStarts, localDayOf, slotCount } from "./utils";
 
 const FREE_SLOT_SEARCH_DAYS = 7;
 
-export const fetchAppointmentSettings = () => getAppointmentSettings();
+export function fetchAppointmentSettings(): ReturnType<
+  typeof getAppointmentSettings
+> {
+  return getAppointmentSettings();
+}
 
-export const fetchProviderSummary = (providerId: string) =>
-  getProviderSummary(providerId);
+export function fetchProviderSummary(
+  providerId: string,
+): ReturnType<typeof getProviderSummary> {
+  return getProviderSummary(providerId);
+}
 
-export async function fetchBusyStarts(providerId: string, date: string) {
+export async function fetchBusyStarts(
+  providerId: string,
+  date: string,
+): Promise<string[]> {
   const { busyStartTimes } = await getProviderBusySlots(providerId, { date });
   return busyStartTimes;
 }
@@ -30,7 +44,7 @@ export async function fetchBusyStarts(providerId: string, date: string) {
 export async function fetchProviderBusyCount(
   providerId: string,
   today: string,
-) {
+): Promise<{ busy: number; total: number } | null> {
   try {
     const settings = await fetchAppointmentSettings();
     const busy = await fetchBusyStarts(providerId, today);
@@ -61,7 +75,7 @@ export async function resolveNextFreeSlot(
   }
 }
 
-async function fetchNextFreeSlot(providerId: string) {
+async function fetchNextFreeSlot(providerId: string): Promise<string | null> {
   const summary = await orNull(() => fetchProviderSummary(providerId));
   if (!summary) return null;
   return resolveNextFreeSlot(
@@ -71,15 +85,24 @@ async function fetchNextFreeSlot(providerId: string) {
   );
 }
 
-export const useDirectory = (clinicId: string) =>
-  useSearchProviderDirectory({
+export function useDirectory(
+  clinicId: string,
+): UseQueryResult<
+  Awaited<ReturnType<typeof searchProviderDirectory>> | undefined,
+  Error | null
+> {
+  return useSearchProviderDirectory({
     clinicId: clinicId || undefined,
     Page: 1,
     PageSize: 100,
   });
+}
 
-export const useBusyStarts = (providerId: string | undefined, date: string) =>
-  useGetProviderBusySlots(
+export function useBusyStarts(
+  providerId: string | undefined,
+  date: string,
+): UseQueryResult<string[], Error | null> {
+  return useGetProviderBusySlots(
     providerId ?? "",
     { date },
     {
@@ -89,18 +112,39 @@ export const useBusyStarts = (providerId: string | undefined, date: string) =>
       },
     },
   );
+}
 
-export function useNextFreeSlot(providerId: string) {
+export function useNextFreeSlot(
+  providerId: string,
+): UseQueryResult<string | null, Error> {
   return useQuery({
     queryKey: resourceKey("providers", providerId, "next-free-slot"),
     queryFn: () => fetchNextFreeSlot(providerId),
   });
 }
 
-export const usePatient = (id: string | undefined) =>
-  useGetPatient(id ?? "", { query: { enabled: !!id } });
+export function usePatient(
+  id: string | undefined,
+): UseQueryResult<
+  Awaited<ReturnType<typeof getPatient>> | undefined,
+  Error | null
+> {
+  return useGetPatient(id ?? "", { query: { enabled: !!id } });
+}
 
-export function useBookAppointment() {
+type BookAppointmentMutation = ReturnType<typeof useBookAppointmentMutation>;
+
+export type BookAppointmentResult = {
+  isPending: boolean;
+  mutateAsync: (input: {
+    patientId: string;
+    providerId: string;
+    dateTime: string;
+    reasonForVisit: string;
+  }) => ReturnType<BookAppointmentMutation["mutateAsync"]>;
+};
+
+export function useBookAppointment(): BookAppointmentResult {
   const book = useBookAppointmentMutation({
     mutation: { meta: { invalidates: APPOINTMENT_CHANGES } },
   });
@@ -114,7 +158,7 @@ export function useBookAppointment() {
       providerId: string;
       dateTime: string;
       reasonForVisit: string;
-    }) =>
+    }): ReturnType<BookAppointmentMutation["mutateAsync"]> =>
       book.mutateAsync({
         data: {
           id: newId(),
@@ -125,7 +169,7 @@ export function useBookAppointment() {
   };
 }
 
-export function useCanViewProviderSchedule(providerId: string) {
+export function useCanViewProviderSchedule(providerId: string): boolean {
   const { user } = useAuth();
   return (
     hasRole(user, "admin") ||

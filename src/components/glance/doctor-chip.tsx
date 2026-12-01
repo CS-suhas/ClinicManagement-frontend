@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { Chip } from "@/components/ui/chip";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
@@ -38,7 +39,7 @@ export type DoctorChipProps = {
 export function doctorShortName(provider: {
   firstName: string;
   lastName: string;
-}) {
+}): string {
   const initial = provider.firstName.trim().charAt(0);
   return initial
     ? `Dr. ${initial}. ${provider.lastName.trim()}`
@@ -49,7 +50,7 @@ export function DoctorChip({
   provider,
   showSpecialty = false,
   variant = "chip",
-}: DoctorChipProps) {
+}: DoctorChipProps): JSX.Element {
   const short = doctorShortName(provider);
   const full = fullName(provider);
   const specialtySuffix =
@@ -68,7 +69,9 @@ export function DoctorChip({
         </Chip>
       }
     >
-      {({ open }) => <DoctorCard provider={provider} open={open} />}
+      {({ open }): JSX.Element => (
+        <DoctorCard provider={provider} open={open} />
+      )}
     </GlancePopover>
   );
 }
@@ -79,7 +82,7 @@ function DoctorCard({
 }: {
   provider: DoctorChipProps["provider"];
   open: boolean;
-}) {
+}): JSX.Element {
   const { user } = useAuth();
   const { decide, deciding } = useProviderDecisions();
   const summaryState = useDoctorGlance(provider.id, open);
@@ -124,7 +127,7 @@ function DoctorCard({
         <GlanceSection>
           <GlanceError
             message={getErrorMessage(summaryState.error)}
-            onRetry={() => void summaryState.refetch()}
+            onRetry={(): void => void summaryState.refetch()}
           />
         </GlanceSection>
       )}
@@ -201,7 +204,7 @@ function DoctorCard({
               size="2"
               color="teal"
               loading={deciding}
-              onClick={() => decide(provider, "verify")}
+              onClick={(): void => void decide(provider, "verify")}
             >
               Verify
             </Button>
@@ -210,7 +213,7 @@ function DoctorCard({
               color="red"
               variant="soft"
               disabled={deciding}
-              onClick={() => decide(provider, "reject")}
+              onClick={(): void => void decide(provider, "reject")}
             >
               Reject
             </Button>

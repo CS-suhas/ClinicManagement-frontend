@@ -1,6 +1,7 @@
 "use client";
 
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import {
   GlanceError,
   GlanceSkeleton,
@@ -15,7 +16,11 @@ import type { Provider } from "../schemas";
 
 const heading = "mb-2 text-[12px] font-semibold uppercase tracking-wide";
 
-export function ProviderDetails({ provider }: { provider: Provider }) {
+export function ProviderDetails({
+  provider,
+}: {
+  provider: Provider;
+}): JSX.Element {
   const canSeeUpcoming = useCanViewProviderSchedule(provider.id);
   const summary = useProviderPanel(provider.id);
   const upcoming = useProviderUpcoming(provider.id, canSeeUpcoming);
@@ -33,7 +38,7 @@ export function ProviderDetails({ provider }: { provider: Provider }) {
         {summaryError && (
           <GlanceError
             message={summaryError}
-            onRetry={() => void summary.refetch()}
+            onRetry={(): void => void summary.refetch()}
           />
         )}
         {!summaryError && summary.isPending && <GlanceSkeleton rows={2} />}
@@ -82,7 +87,7 @@ export function ProviderDetails({ provider }: { provider: Provider }) {
         {upcomingError && (
           <GlanceError
             message={upcomingError}
-            onRetry={() => void upcoming.refetch()}
+            onRetry={(): void => void upcoming.refetch()}
           />
         )}
         {!upcomingError && upcoming.isLoading && <GlanceSkeleton rows={3} />}

@@ -2,17 +2,17 @@
 
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type JSX, useState } from "react";
 
-export function LandingSearch() {
+export function LandingSearch(): JSX.Element {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const q = query.trim();
     router.push(q ? `/doctors?q=${encodeURIComponent(q)}` : "/doctors");
-  };
+  }
 
   return (
     <search className="contents">
@@ -32,7 +32,7 @@ export function LandingSearch() {
           type="search"
           name="q"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e): void => setQuery(e.target.value)}
           placeholder="Doctor, specialty or place"
           aria-label="Search doctors by name, specialty or place"
           autoComplete="off"

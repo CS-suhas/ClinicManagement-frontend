@@ -62,10 +62,15 @@ export function formatSpan(iso: string, now: number): string {
   return dateFormat.format(target);
 }
 
-export function startsSoon(iso: string, now: number, windowMs = 15 * MINUTE) {
+export function startsSoon(
+  iso: string,
+  now: number,
+  windowMs = 15 * MINUTE,
+): boolean {
   const diff = Date.parse(iso) - now;
   return diff >= 0 && diff <= windowMs;
 }
 
-export const formatDayOnly = (iso: string) =>
-  iso ? dateFormat.format(new Date(iso)) : "";
+export function formatDayOnly(iso: string): string {
+  return iso ? dateFormat.format(new Date(iso)) : "";
+}

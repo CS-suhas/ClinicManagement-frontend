@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "@radix-ui/react-icons";
 import { Button, Dialog, Flex, Grid, Text } from "@radix-ui/themes";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { AsyncContent } from "@/components/async-content";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
@@ -37,7 +37,7 @@ type DialogProps = {
   readOnly?: boolean;
 };
 
-export function PatientAllergiesDialog(props: DialogProps) {
+export function PatientAllergiesDialog(props: DialogProps): JSX.Element | null {
   const [openCount, setOpenCount] = useState(props.open ? 1 : 0);
   const [wasOpen, setWasOpen] = useState(props.open);
   if (props.open !== wasOpen) {
@@ -58,7 +58,7 @@ function AllergiesDialogContent({
   onOpenChange,
   patient,
   readOnly = false,
-}: DialogProps) {
+}: DialogProps): JSX.Element {
   const patientId = patient?.id ?? "";
   const active = open && patientId !== "";
   const records = usePatientAllergyList(patientId, active);
@@ -84,19 +84,22 @@ function AllergiesDialogContent({
     id: allergy.allergyId,
   }));
   const selectable = options.data?.items ?? [];
-  const typeName = (allergyId: string) =>
-    allergies.find((item) => item.allergyId === allergyId)?.name ??
-    selectable.find((item) => item.id === allergyId)?.name ??
-    allergyId;
+  function typeName(allergyId: string): string {
+    return (
+      allergies.find((item) => item.allergyId === allergyId)?.name ??
+      selectable.find((item) => item.id === allergyId)?.name ??
+      allergyId
+    );
+  }
   const allAllergiesRecorded =
     !editing && !records.isPending && options.data?.totalCount === 0;
 
-  const cancelEdit = () => {
+  function cancelEdit(): void {
     setEditing(null);
     form.reset(patientAllergyDefaults);
-  };
+  }
 
-  const startEdit = (allergy: PatientAllergy) => {
+  function startEdit(allergy: PatientAllergy): void {
     if (readOnly) return;
     setEditing(allergy);
     form.reset({
@@ -104,7 +107,7 @@ function AllergiesDialogContent({
       severity: allergy.severity,
       notes: allergy.notes ?? "",
     });
-  };
+  }
 
   const submit = form.handleSubmit(async (values) => {
     if (!patient || readOnly) return;
@@ -120,11 +123,11 @@ function AllergiesDialogContent({
     if (saved) cancelEdit();
   });
 
-  const confirmRemove = () => {
+  function confirmRemove(): void {
     if (!removing || !patient || readOnly) return;
     if (editing?.allergyId === removing.allergyId) cancelEdit();
     remove.mutate({ id: patient.id, allergyId: removing.allergyId });
-  };
+  }
 
   const columns: Column<(typeof allergies)[number]>[] = [
     { header: "Allergy", cell: (pa) => typeName(pa.allergyId) },
@@ -154,12 +157,12 @@ function AllergiesDialogContent({
               error={records.error ? getErrorMessage(records.error) : null}
               isEmpty={allergies.length === 0}
               emptyText="No allergies recorded."
-              onRetry={() => void records.refetch()}
+              onRetry={(): void => void records.refetch()}
             >
               <DataTable
                 columns={columns}
                 rows={allergies}
-                rowLabel={(pa) => typeName(pa.allergyId)}
+                rowLabel={(pa): string => typeName(pa.allergyId)}
                 onEdit={readOnly ? undefined : startEdit}
                 onDelete={readOnly ? undefined : setRemoving}
               />
@@ -175,7 +178,7 @@ function AllergiesDialogContent({
                     {options.error && (
                       <ErrorCallout
                         message={getErrorMessage(options.error)}
-                        onRetry={() => void options.refetch()}
+                        onRetry={(): void => void options.refetch()}
                       />
                     )}
                     <Grid columns="2" gap="3">
@@ -248,7 +251,9 @@ function AllergiesDialogContent({
 
       <ConfirmDeleteDialog
         open={removing !== null}
-        onOpenChange={(isOpen) => !isOpen && setRemoving(null)}
+        onOpenChange={(isOpen): void => {
+          if (!isOpen) setRemoving(null);
+        }}
         onConfirm={confirmRemove}
         title="Remove allergy?"
         description={`"${removing ? typeName(removing.allergyId) : ""}" will be removed from this patient's record.`}

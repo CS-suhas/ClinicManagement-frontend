@@ -1,6 +1,7 @@
 "use client";
 
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Surface } from "@/components/ui/surface";
@@ -28,7 +29,7 @@ export function PendingRequestsInbox({
   actionsFor: (item: AppointmentListItem) => AppointmentAction[];
   onAct: (item: AppointmentListItem, action: AppointmentAction) => void;
   duration: number;
-}) {
+}): JSX.Element {
   return (
     <Surface padding="md" aria-labelledby="pending-requests-title">
       <Flex align="center" justify="between" mb="3" gap="2" wrap="wrap">

@@ -8,7 +8,9 @@ export type ExportableRoster = {
   nextVisit?: PatientVisit | null;
 };
 
-const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
 
 export function rosterToCsv(rows: ExportableRoster[]): string {
   const header = [
@@ -38,7 +40,7 @@ export function downloadText(
   filename: string,
   text: string,
   type = "text/csv",
-) {
+): void {
   const url = URL.createObjectURL(
     new Blob([text], { type: `${type};charset=utf-8` }),
   );

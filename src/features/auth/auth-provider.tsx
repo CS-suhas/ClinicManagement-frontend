@@ -6,7 +6,19 @@ import { session } from "@/lib/auth/session";
 import { getCurrentUser, ME_KEY } from "./api";
 import type { CurrentUser, SignInOptions } from "./schemas";
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export type AuthState = {
+  user: CurrentUser | null;
+  loading: boolean;
+  signIn: (options?: SignInOptions) => Promise<never>;
+  completeSignIn: () => Promise<{
+    user: CurrentUser | null;
+    returnTo: string | null;
+  }>;
+  signOut: () => Promise<void>;
+  refresh: () => Promise<void>;
+};
+
+export function AuthProvider({ children }: { children: ReactNode }): ReactNode {
   const queryClient = useQueryClient();
   useEffect(
     () =>
@@ -16,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return children;
 }
 
-export function useAuth() {
+export function useAuth(): AuthState {
   const queryClient = useQueryClient();
   const { data, isPending, refetch } = useQuery({
     queryKey: ME_KEY,
@@ -27,7 +39,7 @@ export function useAuth() {
   return {
     user: data ?? null,
     loading: isPending,
-    signIn: async (options?: SignInOptions) => {
+    signIn: async (options?: SignInOptions): Promise<never> => {
       await session.signIn(options);
       return new Promise<never>(() => {});
     },
@@ -42,11 +54,11 @@ export function useAuth() {
       });
       return { user, returnTo };
     },
-    signOut: async () => {
+    signOut: async (): Promise<void> => {
       await session.signOut();
       queryClient.setQueryData(ME_KEY, null);
     },
-    refresh: async () => {
+    refresh: async (): Promise<void> => {
       await refetch();
     },
   };

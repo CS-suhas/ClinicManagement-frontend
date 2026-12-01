@@ -11,7 +11,7 @@ import {
   ViewHorizontalIcon,
 } from "@radix-ui/react-icons";
 import { Button, IconButton, Select, Text } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { statusPresentation } from "@/components/glance";
 import { SegmentedToggle } from "@/components/ui/segmented-toggle";
 import { Surface } from "@/components/ui/surface";
@@ -92,7 +92,7 @@ export function AppointmentToolbar({
   onCreate: () => void;
   canBook: boolean;
   onBook: () => void;
-}) {
+}): JSX.Element {
   return (
     <Surface padding="sm" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -160,7 +160,7 @@ export function AppointmentToolbar({
         )}
         <Select.Root
           value={status}
-          onValueChange={(value) => onStatusChange(value as StatusFilter)}
+          onValueChange={(value): void => onStatusChange(value as StatusFilter)}
         >
           <Select.Trigger aria-label="Filter by status" />
           <Select.Content>

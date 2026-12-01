@@ -15,7 +15,20 @@ import { PROVIDER_CHANGES } from "@/lib/query-client";
 
 export type ApprovalTab = VerificationStatus;
 
-export function useDoctorApprovals(tab: ApprovalTab, search: string) {
+export type DoctorApprovals = {
+  providers: Provider[];
+  loading: boolean;
+  error: string | null;
+  reload: () => void;
+  verify: (row: Provider) => void;
+  reject: (row: Provider) => void;
+  verifyMany: (rows: Provider[], clear: () => void) => Promise<void>;
+};
+
+export function useDoctorApprovals(
+  tab: ApprovalTab,
+  search: string,
+): DoctorApprovals {
   const query = useProvidersByStatus(tab, search);
 
   const decide = useMutation({
@@ -63,10 +76,10 @@ export function useDoctorApprovals(tab: ApprovalTab, search: string) {
     providers: query.data ?? [],
     loading: query.isPending,
     error: query.error ? getErrorMessage(query.error) : null,
-    reload: () => void query.refetch(),
-    verify: (row: Provider) => decide.mutate({ row, decision: "verify" }),
-    reject: (row: Provider) => decide.mutate({ row, decision: "reject" }),
-    verifyMany: async (rows: Provider[], clear: () => void) => {
+    reload: (): void => void query.refetch(),
+    verify: (row: Provider): void => decide.mutate({ row, decision: "verify" }),
+    reject: (row: Provider): void => decide.mutate({ row, decision: "reject" }),
+    verifyMany: async (rows: Provider[], clear: () => void): Promise<void> => {
       clear();
       await verifyAll.mutateAsync(rows);
     },

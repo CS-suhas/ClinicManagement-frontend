@@ -2,7 +2,13 @@
 
 import { IdCardIcon, MixIcon } from "@radix-ui/react-icons";
 import { Button, Flex, Text } from "@radix-ui/themes";
-import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import {
+  type JSX,
+  type KeyboardEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from "react";
 import { IconCircle } from "@/components/ui/icon-circle";
 import type { OnboardingChoice } from "../steps";
 
@@ -30,14 +36,14 @@ export function RoleStep({
   onContinue,
 }: {
   onContinue: (choice: OnboardingChoice) => void;
-}) {
+}): JSX.Element {
   const [selected, setSelected] = useState<OnboardingChoice | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const onKeyDown = (
+  function onKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
-  ) => {
+  ): void {
     const delta =
       event.key === "ArrowDown" || event.key === "ArrowRight"
         ? 1
@@ -49,7 +55,7 @@ export function RoleStep({
     const next = (index + delta + OPTIONS.length) % OPTIONS.length;
     setSelected(OPTIONS[next].value);
     buttons.current[next]?.focus();
-  };
+  }
 
   return (
     <Flex direction="column" gap="4">
@@ -64,15 +70,15 @@ export function RoleStep({
             // biome-ignore lint/a11y/useSemanticElements: styled card radios; arrow keys are handled below.
             <button
               key={option.value}
-              ref={(node) => {
+              ref={(node): void => {
                 buttons.current[index] = node;
               }}
               type="button"
               role="radio"
               aria-checked={checked}
               tabIndex={checked || (selected === null && index === 0) ? 0 : -1}
-              onClick={() => setSelected(option.value)}
-              onKeyDown={(event) => onKeyDown(event, index)}
+              onClick={(): void => setSelected(option.value)}
+              onKeyDown={(event): void => onKeyDown(event, index)}
               className="flex cursor-pointer flex-col items-start gap-3 rounded-2xl bg-[var(--mp-surface)] p-4 text-left transition-shadow hover:shadow-md"
               style={{
                 border: checked
@@ -99,7 +105,9 @@ export function RoleStep({
           type="button"
           color="teal"
           disabled={selected === null}
-          onClick={() => selected && onContinue(selected)}
+          onClick={(): void => {
+            if (selected) onContinue(selected);
+          }}
         >
           Continue
         </Button>

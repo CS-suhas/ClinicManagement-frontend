@@ -3,6 +3,7 @@
 import { EnvelopeClosedIcon, MobileIcon } from "@radix-ui/react-icons";
 import { Button, Flex, Text } from "@radix-ui/themes";
 import Link from "next/link";
+import type { JSX } from "react";
 import {
   GlanceError,
   GlanceSkeleton,
@@ -25,10 +26,12 @@ export function PatientExpansion({
   name: string;
   phone: string;
   email: string;
-}) {
+}): JSX.Element {
   const summary = usePatientSummary(patientId);
   const list = summary.data?.allergies ?? null;
-  const retry = () => void summary.refetch();
+  function retry(): void {
+    void summary.refetch();
+  }
 
   return (
     <Flex direction="column" gap="4">
@@ -120,7 +123,7 @@ export function PatientExpansion({
   );
 }
 
-function Heading({ children }: { children: string }) {
+function Heading({ children }: { children: string }): JSX.Element {
   return (
     <h3
       className="mb-2 text-[12px] font-semibold uppercase tracking-wide"

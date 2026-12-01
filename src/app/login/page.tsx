@@ -3,7 +3,7 @@
 import { Button, Flex, Heading, Spinner, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { type JSX, Suspense, useState } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { PublicNavbar } from "@/components/public-navbar";
 import { Surface } from "@/components/ui/surface";
@@ -12,7 +12,7 @@ import { RoleBadges } from "@/features/auth/role-badges";
 import { getErrorMessage } from "@/lib/errors";
 import { safeNext } from "@/lib/safe-next";
 
-function LoginContent() {
+function LoginContent(): JSX.Element {
   const searchParams = useSearchParams();
   const next = safeNext(searchParams.get("next"));
   const { loading } = useAuth();
@@ -26,12 +26,12 @@ function LoginContent() {
   return <KeycloakSignIn next={next} />;
 }
 
-function KeycloakSignIn({ next }: { next: string }) {
+function KeycloakSignIn({ next }: { next: string }): JSX.Element {
   const { user, signIn } = useAuth();
   const [pending, setPending] = useState<"signIn" | "register" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function redirect(mode: "signIn" | "register") {
+  async function redirect(mode: "signIn" | "register"): Promise<void> {
     setPending(mode);
     setError(null);
     try {
@@ -73,7 +73,7 @@ function KeycloakSignIn({ next }: { next: string }) {
             color="teal"
             size="3"
             disabled={pending !== null}
-            onClick={() => void redirect("signIn")}
+            onClick={(): void => void redirect("signIn")}
           >
             {pending === "signIn" ? "Redirecting..." : "Sign in"}
           </Button>
@@ -82,7 +82,7 @@ function KeycloakSignIn({ next }: { next: string }) {
             size="3"
             variant="outline"
             disabled={pending !== null}
-            onClick={() => void redirect("register")}
+            onClick={(): void => void redirect("register")}
           >
             {pending === "register" ? "Redirecting..." : "Create account"}
           </Button>
@@ -92,7 +92,7 @@ function KeycloakSignIn({ next }: { next: string }) {
   );
 }
 
-export default function LoginPage() {
+export default function LoginPage(): JSX.Element {
   return (
     <div
       className="flex min-h-screen flex-col"

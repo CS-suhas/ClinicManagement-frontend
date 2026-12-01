@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, JSX, ReactNode } from "react";
 
 export type SurfacePadding = "none" | "sm" | "md" | "lg";
 
@@ -25,7 +25,7 @@ export function Surface({
   style,
   children,
   ...rest
-}: SurfaceProps) {
+}: SurfaceProps): JSX.Element {
   const Tag = as;
   const merged: CSSProperties = {
     border: "1px solid var(--mp-paper-deep)",

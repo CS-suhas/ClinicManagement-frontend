@@ -2,7 +2,7 @@
 
 import { EnvelopeClosedIcon, MobileIcon } from "@radix-ui/react-icons";
 import { Button, Flex, Text } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { type Column, DataTable } from "@/components/data-table";
 import {
   GlanceError,
@@ -30,7 +30,13 @@ import { EMPTY_CELL, formatTime } from "./patient-roster-format";
 
 const muted = { color: "var(--mp-muted)" } as const;
 
-function AllergyCard({ patientId, name }: { patientId: string; name: string }) {
+function AllergyCard({
+  patientId,
+  name,
+}: {
+  patientId: string;
+  name: string;
+}): JSX.Element {
   const summary = usePatientSummary(patientId);
   const allergies = summary.data?.allergies;
   return (
@@ -43,7 +49,7 @@ function AllergyCard({ patientId, name }: { patientId: string; name: string }) {
         {summary.error && !summary.data ? (
           <GlanceError
             message={getErrorMessage(summary.error)}
-            onRetry={() => void summary.refetch()}
+            onRetry={(): void => void summary.refetch()}
           />
         ) : !summary.data ? (
           <GlanceSkeleton rows={2} />
@@ -73,7 +79,7 @@ function AllergyCard({ patientId, name }: { patientId: string; name: string }) {
   );
 }
 
-function AllergiesCell({ patient }: { patient: PatientListItem }) {
+function AllergiesCell({ patient }: { patient: PatientListItem }): JSX.Element {
   const name = patientFullName(patient);
   const count = patient.allergyCount;
   if (count === undefined)
@@ -101,7 +107,7 @@ function AllergiesCell({ patient }: { patient: PatientListItem }) {
         </span>
       }
     >
-      {() => <AllergyCard patientId={patient.id} name={name} />}
+      {(): JSX.Element => <AllergyCard patientId={patient.id} name={name} />}
     </GlancePopover>
   );
 }
@@ -112,7 +118,7 @@ function VisitCell({
 }: {
   visit: PatientVisit | null | undefined;
   style: "next" | "last";
-}) {
+}): JSX.Element {
   if (!visit)
     return (
       <Text size="2" style={muted}>
@@ -154,7 +160,7 @@ export function PatientRosterTable({
   showProvider?: boolean;
   rowMenu?: (row: PatientRow) => ReactNode;
   selectable?: boolean;
-}) {
+}): JSX.Element {
   const now = useNow();
 
   const columns: Column<PatientRow>[] = [
@@ -264,9 +270,9 @@ export function PatientRosterTable({
     <DataTable
       columns={columns}
       rows={rows.map((row) => ({ ...row, id: row.patient.id }))}
-      rowLabel={(row) => patientFullName(row.patient)}
+      rowLabel={(row): string => patientFullName(row.patient)}
       caption="Patients"
-      rowActions={(row) => {
+      rowActions={(row): JSX.Element => {
         const name = patientFullName(row.patient);
         return (
           <Flex gap="2" justify="end" align="center">
@@ -284,7 +290,7 @@ export function PatientRosterTable({
         );
       }}
       expandable={{
-        render: (row) => (
+        render: (row): JSX.Element => (
           <PatientExpansion
             patientId={row.patient.id}
             name={patientFullName(row.patient)}
@@ -296,7 +302,7 @@ export function PatientRosterTable({
       selection={
         selectable
           ? {
-              bulkActions: (selected) => {
+              bulkActions: (selected): JSX.Element => {
                 const emails = selected
                   .map((r) => r.patient.email)
                   .filter(Boolean);
@@ -306,7 +312,7 @@ export function PatientRosterTable({
                       size="1"
                       variant="soft"
                       color="teal"
-                      onClick={() =>
+                      onClick={(): void =>
                         downloadText(
                           `patients-${new Date().toISOString().slice(0, 10)}.csv`,
                           rosterToCsv(selected),

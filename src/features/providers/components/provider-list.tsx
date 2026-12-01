@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Flex, Text } from "@radix-ui/themes";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { type Column, DataTable } from "@/components/data-table";
@@ -29,7 +29,7 @@ const DECISION_TITLE_VERB: Record<Decision, string> = {
   reject: "Reject",
 };
 
-export function ProviderList() {
+export function ProviderList(): JSX.Element {
   const { user } = useAuth();
   const isAdmin = !!user?.roles.includes("admin");
   const [clinicFilter, setClinicFilter] = useState<string>(ALL_FILTER);
@@ -52,10 +52,10 @@ export function ProviderList() {
   const clinicItems = clinics.data ?? [];
   const clinicById = new Map(clinicItems.map((c) => [c.id, c]));
   const hasFilters = list.query !== "" || clinicFilter !== ALL_FILTER;
-  const clearClinicFilter = () => {
+  function clearClinicFilter(): void {
     setClinicFilter(ALL_FILTER);
     list.setPage(1);
-  };
+  }
 
   const columns: Column<Provider>[] = [
     {
@@ -140,7 +140,7 @@ export function ProviderList() {
     },
   ];
 
-  const confirmBulk = async () => {
+  async function confirmBulk(): Promise<void> {
     if (!bulk) return;
     await bulkDecision.mutateAsync({
       decision: bulk.decision,
@@ -148,7 +148,7 @@ export function ProviderList() {
     });
     setBulk(null);
     bulk.clear();
-  };
+  }
 
   const bulkCount = bulk?.targets.length ?? 0;
   const bulkPlural = bulkCount === 1 ? "" : "s";
@@ -162,7 +162,7 @@ export function ProviderList() {
         entityPlural="providers"
         list={list}
         pageSize={PAGE_SIZE}
-        onCreate={() => setFormState({ open: true, editing: null })}
+        onCreate={(): void => setFormState({ open: true, editing: null })}
         createDisabled={clinics.isPending || !clinics.data}
         emptyText={
           hasFilters
@@ -186,7 +186,7 @@ export function ProviderList() {
             <Flex mb="3">
               <ErrorCallout
                 message={getErrorMessage(clinics.error)}
-                onRetry={() => void clinics.refetch()}
+                onRetry={(): void => void clinics.refetch()}
               />
             </Flex>
           )
@@ -197,7 +197,7 @@ export function ProviderList() {
             allLabel="All clinics"
             value={clinicFilter}
             options={clinicItems.map((c) => ({ value: c.id, label: c.name }))}
-            onChange={(value) => {
+            onChange={(value): void => {
               setClinicFilter(value);
               list.setPage(1);
             }}
@@ -215,17 +215,19 @@ export function ProviderList() {
           columns={columns}
           rows={list.rows}
           rowLabel={providerFullName}
-          onEdit={(p) => setFormState({ open: true, editing: p })}
+          onEdit={(p): void => setFormState({ open: true, editing: p })}
           onDelete={setDeleting}
           expandable={
             isAdmin
-              ? { render: (p) => <ProviderDetails provider={p} /> }
+              ? {
+                  render: (p): JSX.Element => <ProviderDetails provider={p} />,
+                }
               : undefined
           }
           selection={
             isAdmin
               ? {
-                  bulkActions: (selected, clear) => {
+                  bulkActions: (selected, clear): JSX.Element => {
                     const pending = selected.filter(
                       (p) => p.verificationStatus === "PENDING",
                     );
@@ -235,7 +237,7 @@ export function ProviderList() {
                           size="1"
                           color="teal"
                           disabled={pending.length === 0}
-                          onClick={() =>
+                          onClick={(): void =>
                             setBulk({
                               decision: "verify",
                               targets: pending,
@@ -250,7 +252,7 @@ export function ProviderList() {
                           variant="soft"
                           color="red"
                           disabled={pending.length === 0}
-                          onClick={() =>
+                          onClick={(): void =>
                             setBulk({
                               decision: "reject",
                               targets: pending,
@@ -263,8 +265,10 @@ export function ProviderList() {
                       </Flex>
                     );
                   },
-                  isSelectable: (p) => p.verificationStatus === "PENDING",
-                  disabledReason: () => "Only pending doctors can be decided",
+                  isSelectable: (p): boolean =>
+                    p.verificationStatus === "PENDING",
+                  disabledReason: (): string =>
+                    "Only pending doctors can be decided",
                 }
               : undefined
           }
@@ -273,14 +277,16 @@ export function ProviderList() {
 
       <ProviderFormDialog
         open={formState.open}
-        onOpenChange={(open) => setFormState((s) => ({ ...s, open }))}
+        onOpenChange={(open): void => setFormState((s) => ({ ...s, open }))}
         provider={formState.editing}
         clinics={clinicItems}
       />
       <ConfirmDeleteDialog
         open={deleting !== null}
-        onOpenChange={(open) => !open && setDeleting(null)}
-        onConfirm={() => {
+        onOpenChange={(open): void => {
+          if (!open) setDeleting(null);
+        }}
+        onConfirm={(): void => {
           if (deleting) remove.mutate({ id: deleting.id });
           setDeleting(null);
         }}
@@ -289,9 +295,9 @@ export function ProviderList() {
       />
       <ConfirmActionDialog
         open={bulk !== null}
-        onOpenChange={(open) =>
-          !open && !bulkDecision.isPending && setBulk(null)
-        }
+        onOpenChange={(open): void => {
+          if (!open && !bulkDecision.isPending) setBulk(null);
+        }}
         busy={bulkDecision.isPending}
         title={`${DECISION_TITLE_VERB[bulk?.decision ?? "reject"]} ${bulkCount} doctor${bulkPlural}?`}
         description={
@@ -306,7 +312,7 @@ export function ProviderList() {
         }
         confirmLabel={bulk?.decision === "verify" ? "Verify" : "Reject"}
         confirmColor={bulk?.decision === "verify" ? "teal" : "red"}
-        onConfirm={() => void confirmBulk()}
+        onConfirm={(): void => void confirmBulk()}
       />
     </>
   );

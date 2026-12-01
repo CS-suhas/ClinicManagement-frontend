@@ -1,6 +1,12 @@
-import { useGetProvider } from "@/lib/api/gen/providers/providers";
+import {
+  type getProvider,
+  useGetProvider,
+} from "@/lib/api/gen/providers/providers";
 
-export const useMyProvider = (providerId: string | null) =>
-  useGetProvider(providerId ?? "", {
+export function useMyProvider(
+  providerId: string | null,
+): ReturnType<typeof useGetProvider<Awaited<ReturnType<typeof getProvider>>>> {
+  return useGetProvider(providerId ?? "", {
     query: { enabled: providerId !== null },
   });
+}

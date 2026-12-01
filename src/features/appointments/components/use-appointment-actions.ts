@@ -41,7 +41,9 @@ export type PendingAction = {
   action: AppointmentAction;
 };
 
-export function useAppointmentActions() {
+export function useAppointmentActions(): {
+  run: (item: AppointmentListItem, action: AppointmentAction) => void;
+} {
   const mutation = useMutation({
     meta: { invalidates: APPOINTMENT_CHANGES },
     mutationFn: ({ item, action }: PendingAction) =>
@@ -51,10 +53,10 @@ export function useAppointmentActions() {
       notify.error(`${FAILURE[action]}: ${getErrorMessage(e)}`),
   });
 
-  const run = (item: AppointmentListItem, action: AppointmentAction) => {
+  function run(item: AppointmentListItem, action: AppointmentAction): void {
     if (nextAppointmentStatus(item.status, action))
       mutation.mutate({ item, action });
-  };
+  }
 
   return { run };
 }

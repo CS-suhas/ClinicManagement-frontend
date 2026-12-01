@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { dayHeading } from "./appointment-range";
 
 export function WeekStrip({
@@ -12,7 +13,7 @@ export function WeekStrip({
   todayKey: string | null;
   selectedKey: string;
   onSelect: (dateKey: string) => void;
-}) {
+}): JSX.Element {
   return (
     <section aria-label="Week" className="grid grid-cols-7 gap-1">
       {days.map((day) => {
@@ -22,7 +23,7 @@ export function WeekStrip({
           <button
             key={day}
             type="button"
-            onClick={() => onSelect(day)}
+            onClick={(): void => onSelect(day)}
             aria-pressed={selected}
             aria-label={dayHeading(day)}
             className="flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-xl text-xs"

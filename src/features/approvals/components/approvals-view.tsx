@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Flex, Tabs, Text } from "@radix-ui/themes";
-import { useEffect, useState } from "react";
+import { type JSX, useEffect, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { type Column, DataTable } from "@/components/data-table";
@@ -38,7 +38,7 @@ const EMPTY_COPY: Record<ApprovalTab, { title: string; description: string }> =
     },
   };
 
-export function ApprovalsView() {
+export function ApprovalsView(): JSX.Element {
   const [tab, setTab] = useState<ApprovalTab>("PENDING");
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
@@ -50,7 +50,7 @@ export function ApprovalsView() {
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(searchText.trim()), 300);
-    return () => clearTimeout(timer);
+    return (): void => clearTimeout(timer);
   }, [searchText]);
 
   const queue = useDoctorApprovals(tab, search);
@@ -94,7 +94,7 @@ export function ApprovalsView() {
     },
   ];
 
-  const rowActions = (p: Provider) => {
+  function rowActions(p: Provider): JSX.Element | null {
     const name = providerFullName(p);
     if (p.verificationStatus === "PENDING")
       return (
@@ -103,7 +103,7 @@ export function ApprovalsView() {
             size="1"
             color="teal"
             aria-label={`Approve ${name}`}
-            onClick={() => queue.verify(p)}
+            onClick={(): void => queue.verify(p)}
           >
             Approve
           </Button>
@@ -112,7 +112,7 @@ export function ApprovalsView() {
             variant="soft"
             color="red"
             aria-label={`Reject ${name}`}
-            onClick={() => queue.reject(p)}
+            onClick={(): void => queue.reject(p)}
           >
             Reject
           </Button>
@@ -126,16 +126,16 @@ export function ApprovalsView() {
             variant="soft"
             color="teal"
             aria-label={`Verify anyway: ${name}`}
-            onClick={() => queue.verify(p)}
+            onClick={(): void => queue.verify(p)}
           >
             Verify anyway
           </Button>
         </Flex>
       );
     return null;
-  };
+  }
 
-  const confirmBulk = async () => {
+  async function confirmBulk(): Promise<void> {
     if (!bulk) return;
     setBulkBusy(true);
     try {
@@ -144,7 +144,7 @@ export function ApprovalsView() {
       setBulkBusy(false);
       setBulk(null);
     }
-  };
+  }
 
   const empty = EMPTY_COPY[tab];
 
@@ -157,7 +157,7 @@ export function ApprovalsView() {
 
       <Tabs.Root
         value={tab}
-        onValueChange={(value) => setTab(value as ApprovalTab)}
+        onValueChange={(value): void => setTab(value as ApprovalTab)}
       >
         <Flex justify="between" align="center" gap="3" wrap="wrap" mb="4">
           <Tabs.List aria-label="Application status">
@@ -182,7 +182,7 @@ export function ApprovalsView() {
             loading={queue.loading}
             error={queue.error}
             isEmpty={queue.providers.length === 0}
-            onRetry={() => void queue.reload()}
+            onRetry={(): void => void queue.reload()}
             skeleton={
               <TableSkeleton
                 columns={["chip", "text", "number", "short"]}
@@ -195,7 +195,7 @@ export function ApprovalsView() {
                   variant="no-matches"
                   title="No doctors match your search"
                   description={`Nothing in ${tab.toLowerCase()} matches "${search}".`}
-                  onClearFilters={() => setSearchText("")}
+                  onClearFilters={(): void => setSearchText("")}
                 />
               ) : (
                 <EmptyState
@@ -208,17 +208,19 @@ export function ApprovalsView() {
             <DataTable
               columns={columns}
               rows={queue.providers}
-              rowLabel={(p) => providerFullName(p)}
+              rowLabel={(p): string => providerFullName(p)}
               rowActions={rowActions}
               caption={`${TABS.find((t) => t.value === tab)?.label ?? ""} doctor applications`}
               selection={
                 isPending
                   ? {
-                      bulkActions: (selected, clear) => (
+                      bulkActions: (selected, clear): JSX.Element => (
                         <Button
                           size="1"
                           color="teal"
-                          onClick={() => setBulk({ rows: selected, clear })}
+                          onClick={(): void =>
+                            setBulk({ rows: selected, clear })
+                          }
                         >
                           Approve {selected.length}
                         </Button>
@@ -233,7 +235,9 @@ export function ApprovalsView() {
 
       <ConfirmActionDialog
         open={bulk !== null}
-        onOpenChange={(open) => !open && !bulkBusy && setBulk(null)}
+        onOpenChange={(open): void => {
+          if (!open && !bulkBusy) setBulk(null);
+        }}
         title={`Approve ${bulk?.rows.length ?? 0} doctors?`}
         description={
           <Text as="span" size="2">
@@ -243,7 +247,7 @@ export function ApprovalsView() {
         }
         confirmLabel="Approve"
         busy={bulkBusy}
-        onConfirm={() => void confirmBulk()}
+        onConfirm={(): void => void confirmBulk()}
       />
     </>
   );

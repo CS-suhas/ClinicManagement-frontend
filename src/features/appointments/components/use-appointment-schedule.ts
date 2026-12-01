@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { type Dispatch, type SetStateAction, useState } from "react";
 import { newId } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
 import { APPOINTMENT_CHANGES } from "@/lib/query-client";
@@ -13,14 +13,42 @@ import {
   useAppointmentSettings,
   useProviders,
 } from "../api";
-import type { AppointmentInput, AppointmentListItem } from "../schemas";
+import type {
+  AppointmentInput,
+  AppointmentListItem,
+  AppointmentSettings,
+  Provider,
+} from "../schemas";
 import type { AppointmentScope } from "../utils";
 import type { DateRange } from "./appointment-range";
+
+export type AppointmentSchedule = {
+  settings: AppointmentSettings | undefined;
+  providers: Provider[] | undefined;
+  items: AppointmentListItem[] | undefined;
+  error: string | null;
+  retry: () => void;
+  save: (
+    input: AppointmentInput,
+    editing: AppointmentListItem | null,
+  ) => Promise<void>;
+  remove: (item: AppointmentListItem) => void;
+  form: {
+    open: boolean;
+    editing: AppointmentListItem | null;
+    patientId: string | undefined;
+    openCreate: (patientId?: string) => void;
+    openEdit: (item: AppointmentListItem) => void;
+    onOpenChange: (open: boolean) => void;
+  };
+  deleting: AppointmentListItem | null;
+  setDeleting: Dispatch<SetStateAction<AppointmentListItem | null>>;
+};
 
 export function useAppointmentSchedule(
   range: DateRange | null,
   scope: AppointmentScope,
-) {
+): AppointmentSchedule {
   const settings = useAppointmentSettings();
   const providers = useProviders(scope.mode === "all");
   const items = useAppointmentRange(range, scope);
@@ -53,18 +81,24 @@ export function useAppointmentSchedule(
     mutationFn: (item: AppointmentListItem) => deleteAppointment(item.id),
   });
 
-  const save = (input: AppointmentInput, editing: AppointmentListItem | null) =>
-    saveMutation.mutateAsync({ input, editing });
+  function save(
+    input: AppointmentInput,
+    editing: AppointmentListItem | null,
+  ): Promise<void> {
+    return saveMutation.mutateAsync({ input, editing });
+  }
 
-  const remove = (item: AppointmentListItem) => removeMutation.mutate(item);
+  function remove(item: AppointmentListItem): void {
+    removeMutation.mutate(item);
+  }
 
   const failure = settings.error ?? providers.error ?? items.error;
 
-  const retry = () => {
+  function retry(): void {
     void settings.refetch();
     void providers.refetch();
     void items.refetch();
-  };
+  }
 
   return {
     settings: settings.data,
@@ -78,11 +112,11 @@ export function useAppointmentSchedule(
       open: form.open,
       editing: form.editing,
       patientId: form.patientId,
-      openCreate: (patientId?: string) =>
+      openCreate: (patientId?: string): void =>
         setForm({ open: true, editing: null, patientId }),
-      openEdit: (item: AppointmentListItem) =>
+      openEdit: (item: AppointmentListItem): void =>
         setForm({ open: true, editing: item }),
-      onOpenChange: (open: boolean) =>
+      onOpenChange: (open: boolean): void =>
         setForm((current) => ({ ...current, open })),
     },
     deleting,

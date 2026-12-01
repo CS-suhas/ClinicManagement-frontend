@@ -1,4 +1,5 @@
 import { Flex, Heading, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { DoctorCard } from "./doctor-card";
 import type { DoctorProfile } from "./doctor-profile";
 
@@ -8,7 +9,7 @@ export function DoctorList({
 }: {
   doctors: DoctorProfile[];
   onBook: (doctor: DoctorProfile) => void;
-}) {
+}): JSX.Element {
   return (
     <section aria-labelledby="doctor-count">
       <Heading id="doctor-count" as="h2" size="4" mb="4">

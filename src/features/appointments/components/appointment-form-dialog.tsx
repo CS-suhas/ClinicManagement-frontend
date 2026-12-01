@@ -2,7 +2,7 @@
 
 import { TrashIcon } from "@radix-ui/react-icons";
 import { Button, TextField } from "@radix-ui/themes";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type JSX, useEffect, useMemo, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { ErrorCallout } from "@/components/error-callout";
 import {
@@ -62,7 +62,7 @@ function AppointmentFields({
   onRetrySettings: () => void;
   lookups: { current: Lookups };
   onDelete?: (appointment: AppointmentListItem) => void;
-}) {
+}): JSX.Element {
   const [patientQuery, setPatientQuery] = useState(
     appointment?.patientName ?? "",
   );
@@ -80,7 +80,7 @@ function AppointmentFields({
       if (name === "clinicId" && type === "change")
         form.setValue("providerId", "");
     });
-    return () => subscription.unsubscribe();
+    return (): void => subscription.unsubscribe();
   }, [form]);
   const providerQuery =
     providerText.clinicId === clinicId ? providerText.text : "";
@@ -163,7 +163,7 @@ function AppointmentFields({
         name="providerId"
         label="Provider"
         query={providerQuery}
-        onQueryChange={(text) => setProviderText({ clinicId, text })}
+        onQueryChange={(text): void => setProviderText({ clinicId, text })}
         searchPlaceholder="Search providers…"
         placeholder="Select a provider…"
         disabled={!clinicId || providers.isPending}
@@ -203,7 +203,7 @@ function AppointmentFields({
           variant="soft"
           style={{ alignSelf: "flex-start" }}
           disabled={isSubmitting}
-          onClick={() => onDelete(appointment)}
+          onClick={(): void => onDelete(appointment)}
         >
           <TrashIcon />
           Delete appointment
@@ -232,7 +232,7 @@ export function AppointmentFormDialog({
   defaultDateTime?: string;
   defaultPatientId?: string;
   onDelete?: (appointment: AppointmentListItem) => void;
-}) {
+}): JSX.Element {
   const settingsQuery = useAppointmentSettings();
   const settings = settingsQuery.data;
   const lookups = useRef<Lookups>({ patients: [], clinics: [], providers: [] });
@@ -246,7 +246,7 @@ export function AppointmentFormDialog({
     [settings],
   );
 
-  const save = (values: AppointmentFormValues) => {
+  function save(values: AppointmentFormValues): Promise<unknown> {
     if (!settings)
       throw new Error("Appointment settings could not be loaded from the API.");
     const input: AppointmentInput = {
@@ -256,7 +256,7 @@ export function AppointmentFormDialog({
       reasonForVisit: values.reasonForVisit,
     };
     return onSave(input, appointment);
-  };
+  }
 
   return (
     <FormDialog
@@ -277,7 +277,7 @@ export function AppointmentFormDialog({
       schema={schema}
       onSubmit={save}
     >
-      {(form) => (
+      {(form): JSX.Element => (
         <AppointmentFields
           form={form}
           appointment={appointment}
@@ -286,7 +286,7 @@ export function AppointmentFormDialog({
           settingsError={
             settingsQuery.isError ? getErrorMessage(settingsQuery.error) : null
           }
-          onRetrySettings={() => void settingsQuery.refetch()}
+          onRetrySettings={(): void => void settingsQuery.refetch()}
           lookups={lookups}
           onDelete={onDelete}
         />

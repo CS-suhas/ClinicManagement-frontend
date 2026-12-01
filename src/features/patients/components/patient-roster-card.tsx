@@ -9,7 +9,7 @@ import {
   Text,
   Tooltip,
 } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { SearchField } from "@/components/search-field";
 import { Surface } from "@/components/ui/surface";
 
@@ -31,7 +31,7 @@ export function PatientRosterCard({
   onAdd?: () => void;
   children: ReactNode;
   footer?: ReactNode;
-}) {
+}): JSX.Element {
   return (
     <Surface padding="none" className="overflow-hidden">
       <Flex

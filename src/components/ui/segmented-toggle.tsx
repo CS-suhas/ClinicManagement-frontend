@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 export type SegmentedOption<T extends string> = {
   value: T;
@@ -18,7 +18,7 @@ export function SegmentedToggle<T extends string>({
   onChange: (value: T) => void;
   options: SegmentedOption<T>[];
   ariaLabel: string;
-}) {
+}): JSX.Element {
   return (
     <fieldset
       aria-label={ariaLabel}
@@ -32,7 +32,7 @@ export function SegmentedToggle<T extends string>({
             key={option.value}
             type="button"
             aria-pressed={selected}
-            onClick={() => onChange(option.value)}
+            onClick={(): void => onChange(option.value)}
             className="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               background: selected ? "var(--mp-primary)" : "transparent",

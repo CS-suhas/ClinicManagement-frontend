@@ -1,5 +1,5 @@
 import { Heading, Text } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 export function PageHeader({
   title,
@@ -9,7 +9,7 @@ export function PageHeader({
   title: string;
   subtitle?: string;
   actions?: ReactNode;
-}) {
+}): JSX.Element {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">

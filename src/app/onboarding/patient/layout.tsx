@@ -9,6 +9,6 @@ export default function PatientOnboardingLayout({
   children,
 }: {
   children: ReactNode;
-}) {
+}): ReactNode {
   return children;
 }

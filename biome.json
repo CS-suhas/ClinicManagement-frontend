@@ -38,6 +38,32 @@
           "options": {
             "style": "type"
           }
+        },
+        "useExportType": "error",
+        "noEnum": "error",
+        "noNonNullAssertion": "error",
+        "useDefaultParameterLast": "error"
+      },
+      "correctness": {
+        "noUnusedFunctionParameters": "error"
+      },
+      "suspicious": {
+        "useIterableCallbackReturn": "error"
+      },
+      "performance": {
+        "noAccumulatingSpread": "warn"
+      },
+      "nursery": {
+        "useExplicitReturnType": "error",
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useAwaitThenable": "error",
+        "useConsistentFunctionStyle": {
+          "level": "error",
+          "options": {
+            "style": "declaration",
+            "allowArrowFunctions": false
+          }
         }
       }
     },

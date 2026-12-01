@@ -2,7 +2,7 @@
 
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { IconCircle } from "@/components/ui/icon-circle";
 
 export type LinkTone = "default" | "attention" | "alert";
@@ -27,7 +27,7 @@ export function QuickLinkCard({
   hint?: string;
   count?: number | null;
   tone?: LinkTone;
-}) {
+}): JSX.Element {
   return (
     <Link
       href={href}

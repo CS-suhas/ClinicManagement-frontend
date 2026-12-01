@@ -2,10 +2,15 @@ import { clinicDateKey } from "@/lib/clinic-time";
 import { toOffsetDateTime } from "@/lib/dates";
 import type { AppointmentSettings, Patient } from "./schemas";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
 
-export const patientFullName = (p: Pick<Patient, "firstName" | "lastName">) =>
-  `${p.firstName} ${p.lastName}`.trim();
+export function patientFullName(
+  p: Pick<Patient, "firstName" | "lastName">,
+): string {
+  return `${p.firstName} ${p.lastName}`.trim();
+}
 
 export function clockToMinutes(time: string): number | null {
   const match = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(time);
@@ -44,7 +49,9 @@ export function overlapsBusyStart(
 }
 
 /** "YYYY-MM-DD" of the clinic day the instant falls on. */
-export const localDayOf = (ms: number) => clinicDateKey(ms);
+export function localDayOf(ms: number): string {
+  return clinicDateKey(ms);
+}
 
 export function slotCount(settings: AppointmentSettings): number {
   const opening = clockToMinutes(settings.clinicOpeningTime);

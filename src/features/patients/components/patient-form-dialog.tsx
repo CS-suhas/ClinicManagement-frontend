@@ -1,6 +1,7 @@
 "use client";
 
 import { Grid } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { FormDialog, TextInput } from "@/components/form";
 import { useSavePatient } from "../api";
 import { type Patient, patientDefaults, patientForm } from "../schemas";
@@ -13,7 +14,7 @@ export function PatientFormDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   patient: Patient | null;
-}) {
+}): JSX.Element {
   const save = useSavePatient();
 
   return (
@@ -24,7 +25,7 @@ export function PatientFormDialog({
       entity={patient}
       defaults={patientDefaults}
       schema={patientForm}
-      onSubmit={(values) => save(patient?.id, values)}
+      onSubmit={(values): ReturnType<typeof save> => save(patient?.id, values)}
     >
       <Grid columns="2" gap="3">
         <TextInput name="firstName" label="First name" />

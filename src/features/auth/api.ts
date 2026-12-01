@@ -29,7 +29,9 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   }
 }
 
-export function usePublicAccess() {
+export function usePublicAccess():
+  | Awaited<ReturnType<typeof runtimeConfig.publicAccess>>
+  | undefined {
   return useQuery({
     queryKey: ["public-access"],
     queryFn: () => runtimeConfig.publicAccess(),

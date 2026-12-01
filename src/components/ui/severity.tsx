@@ -1,4 +1,5 @@
 import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
+import type { JSX } from "react";
 import {
   type AllergySeverity as ApiAllergySeverity,
   allergySeverityValues,
@@ -8,7 +9,7 @@ import { isOneOf } from "@/lib/is-one-of";
 export type AllergySeverity = ApiAllergySeverity;
 export type SeverityLevel = AllergySeverity | "UNKNOWN";
 
-export function severityRank(severity: string | null | undefined) {
+export function severityRank(severity: string | null | undefined): number {
   const value = (severity ?? "").trim().toUpperCase();
   return isOneOf(allergySeverityValues, value)
     ? allergySeverityValues.indexOf(value) + 1
@@ -42,7 +43,10 @@ const SEVERITY_COLOR: Record<SeverityLevel, { dot: string; text: string }> = {
   UNKNOWN: { dot: "#7b8c90", text: "var(--mp-slate-ink)" },
 };
 
-export function severityColors(severity: string | null | undefined) {
+export function severityColors(severity: string | null | undefined): {
+  dot: string;
+  text: string;
+} {
   return SEVERITY_COLOR[severityLevel(severity)];
 }
 
@@ -54,7 +58,7 @@ export function SeverityDot({
   severity: string | null | undefined;
   size?: number;
   showWord?: boolean;
-}) {
+}): JSX.Element {
   const word = severityWord(severity);
   const colors = severityColors(severity);
   const level = severityLevel(severity);

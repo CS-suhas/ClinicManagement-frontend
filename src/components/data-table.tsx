@@ -7,7 +7,14 @@ import {
   ChevronRightIcon,
 } from "@radix-ui/react-icons";
 import { Button, Flex, Text } from "@radix-ui/themes";
-import { Fragment, type ReactNode, useEffect, useId, useState } from "react";
+import {
+  Fragment,
+  type JSX,
+  type ReactNode,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { Surface } from "@/components/ui/surface";
 import { RowActions } from "./row-actions";
 
@@ -54,19 +61,21 @@ type SortState = {
 const HEAD_CELL = "px-4 py-2.5 text-[13px] font-medium whitespace-nowrap";
 const BODY_CELL = "px-4 py-3 align-middle";
 
-const alignClass = (align: Column<unknown>["align"]) =>
-  align === "end"
+function alignClass(align: Column<unknown>["align"]): string {
+  return align === "end"
     ? "text-right"
     : align === "center"
       ? "text-center"
       : "text-left";
+}
 
-const hideClass = (hideBelow: Column<unknown>["hideBelow"]) =>
-  hideBelow === "sm"
+function hideClass(hideBelow: Column<unknown>["hideBelow"]): string {
+  return hideBelow === "sm"
     ? "max-sm:hidden"
     : hideBelow === "md"
       ? "max-md:hidden"
       : "";
+}
 
 const INTERACTIVE_SELECTOR =
   "button, a, input, select, textarea, label, [role='button'], [role='menuitem'], [role='dialog']";
@@ -77,7 +86,10 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
   );
 }
 
-function compareValues(a: string | number | null, b: string | number | null) {
+function compareValues(
+  a: string | number | null,
+  b: string | number | null,
+): number {
   if (a === null && b === null) return 0;
   if (a === null) return 1;
   if (b === null) return -1;
@@ -97,7 +109,7 @@ export function DataTable<T extends { id: string }>({
   expandable,
   selection,
   caption,
-}: DataTableProps<T>) {
+}: DataTableProps<T>): JSX.Element {
   const tableId = useId();
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -112,7 +124,9 @@ export function DataTable<T extends { id: string }>({
   }, [rows]);
 
   const hasActions = !!(onEdit || onDelete || rowActions || extraActions);
-  const isSelectable = (row: T) => selection?.isSelectable?.(row) ?? true;
+  function isSelectable(row: T): boolean {
+    return selection?.isSelectable?.(row) ?? true;
+  }
   const selectableRows = selection ? rows.filter(isSelectable) : [];
   const allSelected =
     selectableRows.length > 0 &&
@@ -120,7 +134,9 @@ export function DataTable<T extends { id: string }>({
   const someSelected =
     !allSelected && selectableRows.some((row) => selected.has(row.id));
   const selectedRows = rows.filter((row) => selected.has(row.id));
-  const clearSelection = () => setSelected(new Set());
+  function clearSelection(): void {
+    setSelected(new Set());
+  }
 
   const sortColumn = sort
     ? columns.find((c) => (c.id ?? c.header) === sort.columnId)
@@ -136,42 +152,42 @@ export function DataTable<T extends { id: string }>({
         })
       : rows;
 
-  const toggleSort = (column: Column<T>) => {
+  function toggleSort(column: Column<T>): void {
     const columnId = column.id ?? column.header;
     setSort((current) => {
       if (current?.columnId !== columnId) return { columnId, direction: "asc" };
       if (current.direction === "asc") return { columnId, direction: "desc" };
       return null;
     });
-  };
+  }
 
-  const toggleRow = (id: string) => {
+  function toggleRow(id: string): void {
     setSelected((current) => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  };
+  }
 
-  const toggleExpanded = (id: string) => {
+  function toggleExpanded(id: string): void {
     setExpanded((current) => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  };
+  }
 
-  const toggleAll = () => {
+  function toggleAll(): void {
     if (allSelected) {
       setSelected(new Set());
       return;
     }
     setSelected(new Set(selectableRows.map((row) => row.id)));
-  };
+  }
 
-  const actionsFor = (row: T) => {
+  function actionsFor(row: T): ReactNode {
     const extra = extraActions?.(row);
     if (rowActions)
       return (
@@ -184,13 +200,13 @@ export function DataTable<T extends { id: string }>({
       return (
         <RowActions
           label={rowLabel(row)}
-          onEdit={onEdit && (() => onEdit(row))}
-          onDelete={onDelete && (() => onDelete(row))}
+          onEdit={onEdit && ((): void => onEdit(row))}
+          onDelete={onDelete && ((): void => onDelete(row))}
           extra={extra}
         />
       );
     return extra ?? null;
-  };
+  }
 
   const columnCount =
     columns.length +
@@ -218,7 +234,7 @@ export function DataTable<T extends { id: string }>({
                     style={{ accentColor: "var(--mp-primary)" }}
                     disabled={selectableRows.length === 0}
                     checked={allSelected}
-                    ref={(el) => {
+                    ref={(el: HTMLInputElement | null): void => {
                       if (el) el.indeterminate = someSelected;
                     }}
                     onChange={toggleAll}
@@ -260,7 +276,7 @@ export function DataTable<T extends { id: string }>({
                     {column.sortValue ? (
                       <button
                         type="button"
-                        onClick={() => toggleSort(column)}
+                        onClick={(): void => toggleSort(column)}
                         className="inline-flex cursor-pointer items-center gap-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mp-ink)]"
                         style={{ color: "inherit" }}
                       >
@@ -304,7 +320,7 @@ export function DataTable<T extends { id: string }>({
                     className={onRowClick ? "cursor-pointer" : undefined}
                     onClick={
                       onRowClick
-                        ? (event) => {
+                        ? (event): void => {
                             if (!isInteractiveTarget(event.target))
                               onRowClick(row);
                           }
@@ -325,7 +341,7 @@ export function DataTable<T extends { id: string }>({
                               ? undefined
                               : selection.disabledReason?.(row)
                           }
-                          onChange={() => toggleRow(row.id)}
+                          onChange={(): void => toggleRow(row.id)}
                         />
                       </td>
                     )}
@@ -337,7 +353,7 @@ export function DataTable<T extends { id: string }>({
                           aria-controls={`${tableId}-${row.id}`}
                           aria-label={`${isOpen ? "Hide" : "Show"} details for ${label}`}
                           disabled={!canExpand}
-                          onClick={() => toggleExpanded(row.id)}
+                          onClick={(): void => toggleExpanded(row.id)}
                           className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full disabled:cursor-default disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mp-ink)]"
                           style={{ color: "var(--mp-muted)" }}
                         >

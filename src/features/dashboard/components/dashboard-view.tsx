@@ -10,7 +10,7 @@ import {
   PlusIcon,
 } from "@radix-ui/react-icons";
 import { Text } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { PatientChip, StatusChip } from "@/components/glance";
 import { PageHeader } from "@/components/ui/page-header";
@@ -29,7 +29,7 @@ import { NextAppointmentGlance } from "@/features/landing/components/next-appoin
 import { QuickLinkCard } from "@/features/landing/components/quick-link-card";
 import { getErrorMessage } from "@/lib/errors";
 
-export function DashboardView() {
+export function DashboardView(): JSX.Element {
   const { user } = useAuth();
   const dashboard = useDashboard();
 
@@ -47,7 +47,7 @@ export function DashboardView() {
             : null
         }
         isEmpty={!dashboard.data}
-        onRetry={() => void dashboard.refetch()}
+        onRetry={(): void => void dashboard.refetch()}
       >
         {user && dashboard.data && (
           <Sections user={user} data={dashboard.data} />
@@ -57,7 +57,13 @@ export function DashboardView() {
   );
 }
 
-function Sections({ user, data }: { user: CurrentUser; data: MeDashboard }) {
+function Sections({
+  user,
+  data,
+}: {
+  user: CurrentUser;
+  data: MeDashboard;
+}): JSX.Element {
   const sections: ReactNode[] = [];
 
   if (data.admin)
@@ -252,7 +258,7 @@ function Section({
   title: string;
   icon: ReactNode;
   children: ReactNode;
-}) {
+}): JSX.Element {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
       <h2
@@ -271,7 +277,11 @@ function Section({
   );
 }
 
-function NextVisit({ appointment }: { appointment: Appointment | null }) {
+function NextVisit({
+  appointment,
+}: {
+  appointment: Appointment | null;
+}): JSX.Element {
   return (
     <Surface
       padding="md"
@@ -308,7 +318,11 @@ function NextVisit({ appointment }: { appointment: Appointment | null }) {
   );
 }
 
-function RecentDecisions({ decisions }: { decisions: RecentDecision[] }) {
+function RecentDecisions({
+  decisions,
+}: {
+  decisions: RecentDecision[];
+}): JSX.Element | null {
   if (decisions.length === 0) return null;
   return (
     <Surface padding="md" className="sm:col-span-2 lg:col-span-3">

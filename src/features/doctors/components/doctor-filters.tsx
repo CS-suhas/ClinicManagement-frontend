@@ -7,7 +7,7 @@ import {
   Slider,
   Text,
 } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { formatFeeShort } from "@/lib/format";
 import type { Clinic } from "../schemas";
 
@@ -27,7 +27,13 @@ export const DEFAULT_FILTERS: DoctorFilterValues = {
 
 const ALL = "__all__";
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
+function Group({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}): JSX.Element {
   return (
     <Flex asChild direction="column" gap="2">
       <fieldset className="m-0 border-0 p-0">
@@ -54,11 +60,13 @@ export function DoctorFilters({
   specialties: string[];
   clinicId: string;
   onClinicChange: (clinicId: string) => void;
-}) {
-  const set = <K extends keyof DoctorFilterValues>(
+}): JSX.Element {
+  function set<K extends keyof DoctorFilterValues>(
     key: K,
     value: DoctorFilterValues[K],
-  ) => onChange({ ...values, [key]: value });
+  ): void {
+    onChange({ ...values, [key]: value });
+  }
 
   const specialtyOptions =
     values.specialty && !specialties.includes(values.specialty)
@@ -75,7 +83,7 @@ export function DoctorFilters({
           variant="ghost"
           color="gray"
           highContrast
-          onClick={() => {
+          onClick={(): void => {
             onChange(DEFAULT_FILTERS);
             if (clinicId) onClinicChange("");
           }}
@@ -88,7 +96,7 @@ export function DoctorFilters({
         <Group label="Clinic">
           <Select.Root
             value={clinicId || ALL}
-            onValueChange={(v) => onClinicChange(v === ALL ? "" : v)}
+            onValueChange={(v): void => onClinicChange(v === ALL ? "" : v)}
           >
             <Select.Trigger aria-label="Clinic" />
             <Select.Content>
@@ -105,7 +113,7 @@ export function DoctorFilters({
         <Group label="Specialty">
           <Select.Root
             value={values.specialty || ALL}
-            onValueChange={(v) => set("specialty", v === ALL ? "" : v)}
+            onValueChange={(v): void => set("specialty", v === ALL ? "" : v)}
           >
             <Select.Trigger aria-label="Specialty" />
             <Select.Content>
@@ -122,7 +130,7 @@ export function DoctorFilters({
         <Group label="Gender">
           <RadioGroup.Root
             value={values.gender}
-            onValueChange={(v) =>
+            onValueChange={(v): void =>
               set("gender", v as DoctorFilterValues["gender"])
             }
             color="teal"
@@ -145,7 +153,7 @@ export function DoctorFilters({
             step={FEE_RANGE.step}
             minStepsBetweenThumbs={1}
             value={values.fee}
-            onValueChange={(v) => set("fee", [v[0], v[1]])}
+            onValueChange={(v): void => set("fee", [v[0], v[1]])}
             color="teal"
             aria-label="Visiting fees"
           />

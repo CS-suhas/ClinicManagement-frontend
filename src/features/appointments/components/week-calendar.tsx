@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { Surface } from "@/components/ui/surface";
 import type { AppointmentListItem } from "../schemas";
 import { AppointmentBlock } from "./appointment-parts";
@@ -33,7 +34,7 @@ export function WeekCalendar({
   clinic: ClinicWindow;
   nowOffset: number | null;
   onPickDay: (dateKey: string) => void;
-}) {
+}): JSX.Element {
   const { opening, closing, duration } = clinic;
   const scale = calendarPxPerMinute(duration);
   const hour = 60 * scale;
@@ -64,7 +65,7 @@ export function WeekCalendar({
                 >
                   <button
                     type="button"
-                    onClick={() => onPickDay(day)}
+                    onClick={(): void => onPickDay(day)}
                     aria-label={`Open ${dayHeading(day)} in day view`}
                     className="flex w-full cursor-pointer flex-col items-start px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
                     style={{

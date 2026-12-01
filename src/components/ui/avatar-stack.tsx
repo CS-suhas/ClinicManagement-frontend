@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { PersonAvatar } from "./person-avatar";
 
 export function AvatarStack({
@@ -8,7 +9,7 @@ export function AvatarStack({
   people: { name: string }[];
   max?: number;
   size?: number;
-}) {
+}): JSX.Element {
   const shown = people.slice(0, max);
   const extra = people.length - shown.length;
   return (

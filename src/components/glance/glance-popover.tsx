@@ -4,6 +4,7 @@ import { Cross2Icon } from "@radix-ui/react-icons";
 import { Button, Dialog, IconButton, Popover, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import {
+  type JSX,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
@@ -41,7 +42,7 @@ export function GlancePopover({
   side = "bottom",
   width = 320,
   onOpen,
-}: GlancePopoverProps) {
+}: GlancePopoverProps): JSX.Element {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -62,10 +63,12 @@ export function GlancePopover({
 
   useEffect(() => {
     const query = window.matchMedia(SHEET_QUERY);
-    const update = () => setSheet(query.matches);
+    function update(): void {
+      setSheet(query.matches);
+    }
     update();
     query.addEventListener("change", update);
-    return () => {
+    return (): void => {
       query.removeEventListener("change", update);
       clearTimeout(openTimer.current);
       clearTimeout(closeTimer.current);
@@ -73,42 +76,42 @@ export function GlancePopover({
     };
   }, [id]);
 
-  const clearTimers = () => {
+  function clearTimers(): void {
     clearTimeout(openTimer.current);
     clearTimeout(closeTimer.current);
-  };
+  }
 
-  const close = (reason: "escape" | "other" = "other") => {
+  function close(reason: "escape" | "other" = "other"): void {
     clearTimers();
     escaped.current = reason === "escape";
     isOpen.current = false;
     pinned.current = false;
     setOpen(false);
     if (activeGlance?.id === id) activeGlance = null;
-  };
+  }
 
-  const show = (pin: boolean, byHover: boolean) => {
+  function show(pin: boolean, byHover: boolean): void {
     clearTimers();
     if (!isOpen.current) {
       if (activeGlance && activeGlance.id !== id) activeGlance.close();
-      activeGlance = { id, close: () => close("other") };
+      activeGlance = { id, close: (): void => close("other") };
       isOpen.current = true;
       openedByHover.current = byHover;
       setOpen(true);
       onOpenRef.current?.();
     }
     if (pin) pinned.current = true;
-  };
+  }
 
-  const scheduleClose = () => {
+  function scheduleClose(): void {
     if (pinned.current || !isOpen.current) return;
     clearTimeout(closeTimer.current);
     closeTimer.current = setTimeout(() => {
       if (!hovering.current && !pinned.current) close("other");
     }, CLOSE_DELAY_MS);
-  };
+  }
 
-  const enterMouse = (e: PointerEvent) => {
+  function enterMouse(e: PointerEvent): void {
     if (e.pointerType !== "mouse") return;
     hovering.current = true;
     clearTimeout(closeTimer.current);
@@ -116,16 +119,16 @@ export function GlancePopover({
       clearTimeout(openTimer.current);
       openTimer.current = setTimeout(() => show(false, true), OPEN_DELAY_MS);
     }
-  };
+  }
 
-  const leaveMouse = (e: PointerEvent) => {
+  function leaveMouse(e: PointerEvent): void {
     if (e.pointerType !== "mouse") return;
     hovering.current = false;
     clearTimeout(openTimer.current);
     scheduleClose();
-  };
+  }
 
-  const onTriggerClick = (e: MouseEvent) => {
+  function onTriggerClick(e: MouseEvent): void {
     e.preventDefault();
     e.stopPropagation();
     if (isOpen.current && pinned.current) {
@@ -134,9 +137,11 @@ export function GlancePopover({
       return;
     }
     show(true, false);
-  };
+  }
 
-  const stop = (e: MouseEvent) => e.stopPropagation();
+  function stop(e: MouseEvent): void {
+    e.stopPropagation();
+  }
 
   const triggerButton = (
     <button
@@ -151,13 +156,13 @@ export function GlancePopover({
     </button>
   );
 
-  const body = <>{children({ open, close: () => close("other") })}</>;
+  const body = <>{children({ open, close: (): void => close("other") })}</>;
 
   if (sheet) {
     return (
       <Dialog.Root
         open={open}
-        onOpenChange={(next) => {
+        onOpenChange={(next): void => {
           if (!next) close("other");
         }}
       >
@@ -209,7 +214,7 @@ export function GlancePopover({
   return (
     <Popover.Root
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next): void => {
         if (!next) close(escaped.current ? "escape" : "other");
       }}
     >
@@ -224,13 +229,13 @@ export function GlancePopover({
         onClick={stop}
         onPointerEnter={enterMouse}
         onPointerLeave={leaveMouse}
-        onEscapeKeyDown={() => {
+        onEscapeKeyDown={(): void => {
           escaped.current = true;
         }}
-        onOpenAutoFocus={(e) => {
+        onOpenAutoFocus={(e): void => {
           if (openedByHover.current) e.preventDefault();
         }}
-        onCloseAutoFocus={(e) => {
+        onCloseAutoFocus={(e): void => {
           if (!escaped.current) e.preventDefault();
           escaped.current = false;
         }}
@@ -258,7 +263,7 @@ export function GlanceHeader({
   avatar: ReactNode;
   title: string;
   subtitle?: ReactNode;
-}) {
+}): JSX.Element {
   return (
     <div className="flex min-w-0 items-center gap-3 pr-2">
       <div className="shrink-0">{avatar}</div>
@@ -293,7 +298,7 @@ export function GlanceSection({
 }: {
   title?: string;
   children: ReactNode;
-}) {
+}): JSX.Element {
   return (
     <section className="mt-3 first:mt-0">
       {title && (
@@ -309,7 +314,11 @@ export function GlanceSection({
   );
 }
 
-export function GlanceFooter({ children }: { children: ReactNode }) {
+export function GlanceFooter({
+  children,
+}: {
+  children: ReactNode;
+}): JSX.Element {
   return (
     <div
       className="mt-4 flex flex-wrap gap-2 border-t pt-3"
@@ -320,7 +329,7 @@ export function GlanceFooter({ children }: { children: ReactNode }) {
   );
 }
 
-export function GlanceSkeleton({ rows = 3 }: { rows?: number }) {
+export function GlanceSkeleton({ rows = 3 }: { rows?: number }): JSX.Element {
   return (
     <div className="flex flex-col gap-2.5" aria-busy="true">
       <output className="sr-only">Loading details…</output>
@@ -345,7 +354,7 @@ export function GlanceError({
 }: {
   message: string;
   onRetry: () => void;
-}) {
+}): JSX.Element {
   return (
     <div className="flex items-center justify-between gap-3">
       <Text size="2" style={{ color: "var(--mp-red-ink)" }}>
@@ -372,7 +381,7 @@ export function GlanceAction({
   primary?: boolean;
   external?: boolean;
   disabledReason?: string;
-}) {
+}): JSX.Element {
   const variant = primary ? "solid" : "soft";
   if (!href)
     return (

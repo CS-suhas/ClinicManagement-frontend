@@ -8,6 +8,7 @@ import {
 } from "@radix-ui/react-icons";
 import { Callout, Flex, IconButton } from "@radix-ui/themes";
 import {
+  type JSX,
   type ReactNode,
   useCallback,
   useEffect,
@@ -30,9 +31,9 @@ type Notification = {
 let push: ((tone: Tone, message: string) => void) | null = null;
 
 export const notify = {
-  error: (message: string) => push?.("error", message),
-  success: (message: string) => push?.("success", message),
-  info: (message: string) => push?.("info", message),
+  error: (message: string): void => push?.("error", message),
+  success: (message: string): void => push?.("success", message),
+  info: (message: string): void => push?.("info", message),
 };
 
 const TONE_COLOR: Record<Tone, "red" | "teal" | "blue"> = {
@@ -41,7 +42,11 @@ const TONE_COLOR: Record<Tone, "red" | "teal" | "blue"> = {
   info: "blue",
 };
 
-export function NotificationProvider({ children }: { children: ReactNode }) {
+export function NotificationProvider({
+  children,
+}: {
+  children: ReactNode;
+}): JSX.Element {
   const [items, setItems] = useState<Notification[]>([]);
   const nextId = useRef(0);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
@@ -69,7 +74,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     push = show;
-    return () => {
+    return (): void => {
       push = null;
     };
   }, [show]);
@@ -111,7 +116,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
               color={TONE_COLOR[n.tone]}
               aria-label="Dismiss notification"
               style={{ marginLeft: "auto", flexShrink: 0 }}
-              onClick={() => dismiss(n.id)}
+              onClick={(): void => dismiss(n.id)}
             >
               <Cross2Icon />
             </IconButton>

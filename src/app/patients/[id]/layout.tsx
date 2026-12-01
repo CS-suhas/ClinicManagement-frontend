@@ -7,6 +7,6 @@ export default function PatientDetailLayout({
   children,
 }: {
   children: ReactNode;
-}) {
+}): ReactNode {
   return children;
 }

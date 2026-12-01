@@ -1,5 +1,7 @@
 import type { Provider } from "./schemas";
 
-export const providerFullName = (
+export function providerFullName(
   provider: Pick<Provider, "firstName" | "lastName">,
-) => `${provider.firstName} ${provider.lastName}`.trim();
+): string {
+  return `${provider.firstName} ${provider.lastName}`.trim();
+}

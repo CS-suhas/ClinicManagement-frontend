@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertDialog, Button, Flex } from "@radix-ui/themes";
+import type { JSX } from "react";
 
 export function ConfirmDeleteDialog({
   open,
@@ -14,7 +15,7 @@ export function ConfirmDeleteDialog({
   title?: string;
   description: string;
   onConfirm: () => void;
-}) {
+}): JSX.Element {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Content maxWidth="450px">

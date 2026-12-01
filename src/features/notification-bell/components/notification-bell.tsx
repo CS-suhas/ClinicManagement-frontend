@@ -3,7 +3,7 @@
 import { BellIcon } from "@radix-ui/react-icons";
 import { Button, Popover, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { type JSX, useEffect, useMemo, useState } from "react";
 import { RelativeTime } from "@/components/ui/relative-time";
 import type { CurrentUser } from "@/features/auth/schemas";
 import type { MeDashboard } from "@/features/dashboard/schemas";
@@ -19,7 +19,7 @@ export function NotificationBell({
 }: {
   mine: MeDashboard | null;
   user: CurrentUser;
-}) {
+}): JSX.Element {
   const items = useMemo(() => notificationItems(mine, user), [mine, user]);
   const [seen, setSeen] = useState<string[] | null>(null);
   const [open, setOpen] = useState(false);
@@ -33,11 +33,11 @@ export function NotificationBell({
     seen === null ? 0 : items.filter((i) => !seenSet.has(i.id)).length;
   const countLabel = unread > 99 ? "99+" : String(unread);
 
-  const markAllRead = () => {
+  function markAllRead(): void {
     const next = [...new Set([...(seen ?? []), ...items.map((i) => i.id)])];
     setSeen(next);
     writeSeenIds(next);
-  };
+  }
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -85,7 +85,7 @@ export function NotificationBell({
                 <li key={item.id}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
+                    onClick={(): void => setOpen(false)}
                     className="flex items-start gap-3 rounded-lg px-2 py-2 no-underline hover:bg-[var(--mp-primary-tint)]"
                   >
                     <span

@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { PaginationControls } from "@/components/pagination-controls";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,7 +14,7 @@ export function DoctorPatientsView({
   providerId,
 }: {
   providerId: string | null;
-}) {
+}): JSX.Element {
   const roster = useProviderRoster(providerId);
   const search = roster.query.trim();
 
@@ -53,7 +54,7 @@ export function DoctorPatientsView({
                 variant="no-matches"
                 title="No patients match"
                 description="Try a different name."
-                onClearFilters={() => roster.setQuery("")}
+                onClearFilters={(): void => roster.setQuery("")}
               />
             ) : (
               <EmptyState

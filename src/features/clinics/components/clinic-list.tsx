@@ -1,7 +1,7 @@
 "use client";
 
 import { Text } from "@radix-ui/themes";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { type Column, DataTable } from "@/components/data-table";
 import { ClinicChip, ClinicDoctorsChip } from "@/components/glance";
@@ -9,7 +9,12 @@ import { ListPage } from "@/components/list-page";
 import { RowActions } from "@/components/row-actions";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { PAGE_SIZE } from "@/hooks/use-paged-list";
-import { useClinicDoctorPreview, useClinicList, useDeleteClinic } from "../api";
+import {
+  type ClinicDoctorPreview,
+  useClinicDoctorPreview,
+  useClinicList,
+  useDeleteClinic,
+} from "../api";
 import type { Clinic } from "../schemas";
 import { mapsSearchUrl } from "../utils";
 import { ClinicDetails } from "./clinic-details";
@@ -17,19 +22,21 @@ import { ClinicFormDialog } from "./clinic-form-dialog";
 
 const muted = { color: "var(--mp-muted)" } as const;
 
-export function ClinicList() {
+export function ClinicList(): JSX.Element {
   const list = useClinicList();
   const preview = useClinicDoctorPreview();
   const remove = useDeleteClinic();
-  const previewFor = (id: string) => preview.data?.[id];
+  function previewFor(id: string): ClinicDoctorPreview | undefined {
+    return preview.data?.[id];
+  }
   const [editing, setEditing] = useState<Clinic | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [deleting, setDeleting] = useState<Clinic | null>(null);
 
-  const openForm = (clinic: Clinic | null) => {
+  function openForm(clinic: Clinic | null): void {
     setEditing(clinic);
     setFormOpen(true);
-  };
+  }
 
   const columns: Column<Clinic>[] = [
     {
@@ -109,7 +116,7 @@ export function ClinicList() {
         entityPlural="clinics"
         list={list}
         pageSize={PAGE_SIZE}
-        onCreate={() => openForm(null)}
+        onCreate={(): void => openForm(null)}
         skeleton={
           <TableSkeleton
             columns={["chip", "text", "text", "chip"]}
@@ -120,15 +127,17 @@ export function ClinicList() {
         <DataTable
           columns={columns}
           rows={list.rows}
-          rowLabel={(c) => c.name}
-          expandable={{ render: (c) => <ClinicDetails clinic={c} /> }}
-          rowActions={(c) => {
+          rowLabel={(c): string => c.name}
+          expandable={{
+            render: (c): JSX.Element => <ClinicDetails clinic={c} />,
+          }}
+          rowActions={(c): JSX.Element => {
             const doctors = previewFor(c.id)?.count ?? 0;
             return (
               <RowActions
                 label={c.name}
-                onEdit={() => openForm(c)}
-                onDelete={() => setDeleting(c)}
+                onEdit={(): void => openForm(c)}
+                onDelete={(): void => setDeleting(c)}
                 deleteDisabledReason={
                   doctors > 0
                     ? `In use by ${doctors} doctor${doctors === 1 ? "" : "s"}. Move them first.`
@@ -147,8 +156,12 @@ export function ClinicList() {
       />
       <ConfirmDeleteDialog
         open={deleting !== null}
-        onOpenChange={(open) => !open && setDeleting(null)}
-        onConfirm={() => deleting && remove.mutate(deleting.id)}
+        onOpenChange={(open): void => {
+          if (!open) setDeleting(null);
+        }}
+        onConfirm={(): void => {
+          if (deleting) remove.mutate(deleting.id);
+        }}
         title="Delete clinic?"
         description={`"${deleting?.name}" will be permanently removed.`}
       />

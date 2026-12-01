@@ -2,7 +2,14 @@
 
 import { Button, Flex, Spinner, Text } from "@radix-ui/themes";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type JSX,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { ErrorCallout } from "@/components/error-callout";
@@ -76,7 +83,7 @@ import { WeekStrip } from "./week-strip";
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const BOOK_RETURN = "/appointments?book=1";
 
-export function AppointmentsView() {
+export function AppointmentsView(): JSX.Element {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -118,7 +125,7 @@ export function AppointmentsView() {
     ? urlStatus
     : ALL_STATUSES;
 
-  const updateParams = (changes: Record<string, string | null>) => {
+  function updateParams(changes: Record<string, string | null>): void {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, value] of Object.entries(changes)) {
       if (value === null || value === "") params.delete(key);
@@ -128,7 +135,7 @@ export function AppointmentsView() {
     router.replace(query ? `/appointments?${query}` : "/appointments", {
       scroll: false,
     });
-  };
+  }
 
   const options = viewOptions(role);
   const defaultView: AppointmentView = isPatient ? "month" : "day";
@@ -198,10 +205,12 @@ export function AppointmentsView() {
 
   const actions = useAppointmentActions();
   const [pending, setPending] = useState<PendingAction | null>(null);
-  const actionsFor = (item: AppointmentListItem) =>
-    appointmentActionsFor(item, user);
-  const onAct = (item: AppointmentListItem, action: AppointmentAction) =>
+  function actionsFor(item: AppointmentListItem): AppointmentAction[] {
+    return appointmentActionsFor(item, user);
+  }
+  function onAct(item: AppointmentListItem, action: AppointmentAction): void {
     setPending({ item, action });
+  }
   const showAllergy = !isPatient;
   const common = {
     scope,
@@ -214,15 +223,15 @@ export function AppointmentsView() {
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [bookingDate, setBookingDate] = useState<string | null>(null);
-  const openBooking = (dateKey: string | null) => {
+  function openBooking(dateKey: string | null): void {
     setBookingDate(dateKey);
     setPickerOpen(true);
-  };
-  const pickDoctor = (doctor: DoctorProfile) => {
+  }
+  function pickDoctor(doctor: DoctorProfile): void {
     setPickerOpen(false);
     gate.requestBooking(doctor, BOOK_RETURN);
     if (bookingDate) gate.booking.setDateKey(bookingDate);
-  };
+  }
 
   const bookParam = searchParams.get("book") === "1";
   const providerParam = searchParams.get("providerId");
@@ -269,7 +278,9 @@ export function AppointmentsView() {
           ? weekLabel(selectedDate)
           : dayLabel(selectedDate);
 
-  const selectDay = (dateKey: string) => updateParams({ date: dateKey });
+  function selectDay(dateKey: string): void {
+    updateParams({ date: dateKey });
+  }
   const emptyText = "No appointments in this period.";
 
   let body: ReactNode;
@@ -328,7 +339,7 @@ export function AppointmentsView() {
               <Button
                 size="1"
                 color="teal"
-                onClick={() => openBooking(selectedDate)}
+                onClick={(): void => openBooking(selectedDate)}
               >
                 Book on this day
               </Button>
@@ -356,7 +367,9 @@ export function AppointmentsView() {
         items={visibleItems}
         clinic={clinic}
         nowOffset={todayOffset}
-        onPickDay={(dateKey) => updateParams({ date: dateKey, view: "day" })}
+        onPickDay={(dateKey): void =>
+          updateParams({ date: dateKey, view: "day" })
+        }
       />
     );
   else if (view === "day")
@@ -414,20 +427,20 @@ export function AppointmentsView() {
       <AppointmentToolbar
         ready={selectedDate !== null}
         navLabel={navLabel}
-        onToday={() => updateParams({ date: null })}
-        onPrevious={() =>
-          selectedDate &&
-          updateParams({ date: shiftDate(navMode, selectedDate, -1) })
-        }
-        onNext={() =>
-          selectedDate &&
-          updateParams({ date: shiftDate(navMode, selectedDate, 1) })
-        }
+        onToday={(): void => updateParams({ date: null })}
+        onPrevious={(): void => {
+          if (selectedDate)
+            updateParams({ date: shiftDate(navMode, selectedDate, -1) });
+        }}
+        onNext={(): void => {
+          if (selectedDate)
+            updateParams({ date: shiftDate(navMode, selectedDate, 1) });
+        }}
         view={view}
         options={narrow ? [] : options}
-        onViewChange={(next) => updateParams({ view: next })}
+        onViewChange={(next): void => updateParams({ view: next })}
         status={statusFilter}
-        onStatusChange={(next) =>
+        onStatusChange={(next): void =>
           updateParams({ status: next === ALL_STATUSES ? null : next })
         }
         provider={
@@ -458,9 +471,9 @@ export function AppointmentsView() {
             : undefined
         }
         canWrite={canWrite}
-        onCreate={() => schedule.form.openCreate()}
+        onCreate={(): void => schedule.form.openCreate()}
         canBook={canBook}
-        onBook={() => openBooking(null)}
+        onBook={(): void => openBooking(null)}
       />
 
       {narrow && !isPatient && selectedDate && (
@@ -489,21 +502,23 @@ export function AppointmentsView() {
                 : undefined
             }
             defaultPatientId={schedule.form.patientId}
-            onDelete={(appointment) => {
+            onDelete={(appointment): void => {
               schedule.form.onOpenChange(false);
               schedule.setDeleting(appointment);
             }}
           />
           <ConfirmDeleteDialog
             open={schedule.deleting !== null}
-            onOpenChange={(open) => !open && schedule.setDeleting(null)}
+            onOpenChange={(open): void => {
+              if (!open) schedule.setDeleting(null);
+            }}
             title="Delete appointment?"
             description={
               schedule.deleting
                 ? `The appointment for ${schedule.deleting.patientName} on ${formatDateTime(schedule.deleting.appointmentDateTime)} will be permanently removed. This cannot be undone.`
                 : ""
             }
-            onConfirm={() => {
+            onConfirm={(): void => {
               if (schedule.deleting) schedule.remove(schedule.deleting);
             }}
           />
@@ -523,7 +538,9 @@ export function AppointmentsView() {
 
       <ConfirmActionDialog
         open={pending !== null}
-        onOpenChange={(open) => !open && setPending(null)}
+        onOpenChange={(open): void => {
+          if (!open) setPending(null);
+        }}
         title={pending ? ACTION_QUESTION[pending.action] : ""}
         description={
           pending ? (
@@ -556,7 +573,7 @@ export function AppointmentsView() {
             ? "red"
             : "teal"
         }
-        onConfirm={() => {
+        onConfirm={(): void => {
           if (pending) actions.run(pending.item, pending.action);
           setPending(null);
         }}

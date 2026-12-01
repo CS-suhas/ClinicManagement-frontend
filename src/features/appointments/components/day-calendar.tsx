@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { Surface } from "@/components/ui/surface";
 import type { AppointmentAction, AppointmentListItem } from "../schemas";
 import type { AppointmentScope } from "../utils";
@@ -42,7 +43,7 @@ export function DayCalendar({
   clinic: ClinicWindow;
   nowOffset: number | null;
   toneOrder: string[];
-}) {
+}): JSX.Element {
   const { opening, closing, duration } = clinic;
   const scale = calendarPxPerMinute(duration);
   const hour = 60 * scale;

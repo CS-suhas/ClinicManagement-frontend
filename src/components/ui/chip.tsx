@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 export function Chip({
   leading,
@@ -10,7 +10,7 @@ export function Chip({
   children: ReactNode;
   variant?: "chip" | "inline";
   className?: string;
-}) {
+}): JSX.Element {
   return (
     <span
       className={`inline-flex h-6 max-w-full items-center gap-1.5 rounded-full text-[13px] font-medium ${

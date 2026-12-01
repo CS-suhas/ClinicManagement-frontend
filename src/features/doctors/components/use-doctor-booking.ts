@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 import { notify } from "@/components/notifications";
 import { useAppointmentSettings } from "@/features/appointments/api";
 import { useAuth } from "@/features/auth/auth-provider";
@@ -25,7 +25,27 @@ export type BookingChoice = {
   dateTime: string;
 };
 
-export function useDoctorBooking() {
+export type DoctorBookingResult = {
+  slotDoctor: DoctorProfile | null;
+  startBooking: (chosen: DoctorProfile) => void;
+  cancelSlotPicking: () => void;
+  settings: ReturnType<typeof useAppointmentSettings>["data"];
+  dateKey: string;
+  setDateKey: Dispatch<SetStateAction<string>>;
+  bookedStarts: string[];
+  choice: BookingChoice | null;
+  chooseSlot: (chosen: DoctorProfile, dateTime: string) => void;
+  backToSlots: () => void;
+  patient: ReturnType<typeof usePatient>["data"];
+  patientError: string | null;
+  confirmed: boolean;
+  confirm: (details: BookingDetails) => Promise<void>;
+  finish: () => void;
+  submitting: boolean;
+  formError: string | null;
+};
+
+export function useDoctorBooking(): DoctorBookingResult {
   const { user } = useAuth();
   const book = useBookAppointment();
 
@@ -52,7 +72,7 @@ export function useDoctorBooking() {
 
   const busyStarts = busy.data ?? [];
 
-  const confirm = async (details: BookingDetails) => {
+  async function confirm(details: BookingDetails): Promise<void> {
     if (!choice || !ownPatientId) return;
     setFormError(null);
     try {
@@ -89,34 +109,34 @@ export function useDoctorBooking() {
     } catch (e) {
       setFormError(getErrorMessage(e));
     }
-  };
+  }
 
-  const finish = () => {
+  function finish(): void {
     setChoice(null);
     setDoctor(null);
     setDateKey("");
     setConfirmed(false);
     setFormError(null);
-  };
+  }
 
   return {
     slotDoctor: doctor,
-    startBooking: (chosen: DoctorProfile) => {
+    startBooking: (chosen: DoctorProfile): void => {
       setDateKey(clinicDateKey(Date.now()));
       setDoctor(chosen);
     },
-    cancelSlotPicking: () => setDoctor(null),
+    cancelSlotPicking: (): void => setDoctor(null),
     settings: settings.data,
     dateKey,
     setDateKey,
     bookedStarts: busyStarts,
     choice,
-    chooseSlot: (chosen: DoctorProfile, dateTime: string) => {
+    chooseSlot: (chosen: DoctorProfile, dateTime: string): void => {
       setFormError(null);
       setChoice({ doctor: chosen, dateTime });
       setDoctor(null);
     },
-    backToSlots: () => {
+    backToSlots: (): void => {
       if (choice) setDoctor(choice.doctor);
       setChoice(null);
       setFormError(null);

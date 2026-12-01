@@ -6,14 +6,20 @@ import {
 } from "@radix-ui/react-icons";
 import { Badge, Button, Flex, Heading, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { IconCircle } from "@/components/ui/icon-circle";
 import { Surface } from "@/components/ui/surface";
 import { formatFee } from "@/lib/format";
 import { DoctorAvatar } from "./doctor-avatar";
 import type { DoctorProfile } from "./doctor-profile";
 
-function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+function Fact({
+  icon,
+  children,
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+}): JSX.Element {
   return (
     <Flex align="center" gap="2">
       <IconCircle>{icon}</IconCircle>
@@ -28,7 +34,7 @@ export function DoctorCard({
 }: {
   doctor: DoctorProfile;
   onBook: (doctor: DoctorProfile) => void;
-}) {
+}): JSX.Element {
   const { rating, experienceYears, consultationFee, location, phone } = doctor;
 
   return (
@@ -117,7 +123,7 @@ export function DoctorCard({
           )}
           <button
             type="button"
-            onClick={() => onBook(doctor)}
+            onClick={(): void => onBook(doctor)}
             className="flex-1 cursor-pointer rounded-md px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--mp-primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               background: "var(--mp-primary)",

@@ -2,8 +2,9 @@ import type { DoctorFilterValues } from "./doctor-filters";
 import { FEE_RANGE } from "./doctor-filters";
 import type { DoctorProfile } from "./doctor-profile";
 
-const feeFilterActive = (fee: DoctorFilterValues["fee"]) =>
-  fee[0] > FEE_RANGE.min || fee[1] < FEE_RANGE.max;
+function feeFilterActive(fee: DoctorFilterValues["fee"]): boolean {
+  return fee[0] > FEE_RANGE.min || fee[1] < FEE_RANGE.max;
+}
 
 export function specialtyOptions(doctors: DoctorProfile[]): string[] {
   const byKey = new Map<string, string>();

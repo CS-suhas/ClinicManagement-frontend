@@ -17,7 +17,9 @@ export function clockToMinutes(time: string): number | null {
 }
 
 export function minutesToClock(minutes: number): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
+  function pad(n: number): string {
+    return String(n).padStart(2, "0");
+  }
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }
 
@@ -34,7 +36,7 @@ export function isWithinClinicHours(
 
 export function appointmentTimeBounds(
   settings: AppointmentSettings | undefined,
-) {
+): { opening: string | undefined; latestStart: string | undefined } {
   if (!settings) return { opening: undefined, latestStart: undefined };
   const opening = clockToMinutes(settings.clinicOpeningTime);
   const closing = clockToMinutes(settings.clinicClosingTime);
@@ -125,8 +127,9 @@ export function appointmentScopeFor(
   return { mode: "none" };
 }
 
-export const canManageAppointments = (scope: AppointmentScope) =>
-  scope.mode === "all" && scope.canWrite;
+export function canManageAppointments(scope: AppointmentScope): boolean {
+  return scope.mode === "all" && scope.canWrite;
+}
 
 export function scopeFilter(scope: AppointmentScope): {
   clinicId?: string;
@@ -147,5 +150,9 @@ export function scopeFilter(scope: AppointmentScope): {
   }
 }
 
-export const fullName = (person: { firstName: string; lastName: string }) =>
-  `${person.firstName} ${person.lastName}`.trim();
+export function fullName(person: {
+  firstName: string;
+  lastName: string;
+}): string {
+  return `${person.firstName} ${person.lastName}`.trim();
+}

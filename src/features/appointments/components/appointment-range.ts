@@ -17,20 +17,32 @@ export type DateRange = {
 };
 
 const MONDAY = { weekStartsOn: 1 } as const;
-const toKey = (date: Date) => format(date, "yyyy-MM-dd");
-const consecutiveDays = (start: string, count: number) =>
-  Array.from({ length: count }, (_, i) => addDays(start, i));
+function toKey(date: Date): string {
+  return format(date, "yyyy-MM-dd");
+}
 
-export const monthKeyOf = (dateKey: string) => dateKey.slice(0, 7);
+function consecutiveDays(start: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => addDays(start, i));
+}
 
-export const weekStartOf = (dateKey: string) =>
-  toKey(startOfWeek(parseISO(dateKey), MONDAY));
+export function monthKeyOf(dateKey: string): string {
+  return dateKey.slice(0, 7);
+}
 
-export const weekDays = (dateKey: string) =>
-  consecutiveDays(weekStartOf(dateKey), 7);
+export function weekStartOf(dateKey: string): string {
+  return toKey(startOfWeek(parseISO(dateKey), MONDAY));
+}
 
-export const monthGridDays = (dateKey: string) =>
-  consecutiveDays(weekStartOf(toKey(startOfMonth(parseISO(dateKey)))), 42);
+export function weekDays(dateKey: string): string[] {
+  return consecutiveDays(weekStartOf(dateKey), 7);
+}
+
+export function monthGridDays(dateKey: string): string[] {
+  return consecutiveDays(
+    weekStartOf(toKey(startOfMonth(parseISO(dateKey)))),
+    42,
+  );
+}
 
 export function rangeFor(mode: RangeMode, dateKey: string): DateRange {
   const days =
@@ -56,11 +68,12 @@ export function shiftDate(
   return addDays(dateKey, steps * (mode === "week" ? 7 : 1));
 }
 
-export const monthLabel = (dateKey: string) =>
-  parseISO(dateKey).toLocaleDateString(undefined, {
+export function monthLabel(dateKey: string): string {
+  return parseISO(dateKey).toLocaleDateString(undefined, {
     month: "long",
     year: "numeric",
   });
+}
 
 export function weekLabel(dateKey: string): string {
   const days = weekDays(dateKey);
@@ -76,9 +89,10 @@ export function weekLabel(dateKey: string): string {
   return `${left} – ${right}, ${last.getFullYear()}`;
 }
 
-export const dayHeading = (dateKey: string) =>
-  parseISO(dateKey).toLocaleDateString(undefined, {
+export function dayHeading(dateKey: string): string {
+  return parseISO(dateKey).toLocaleDateString(undefined, {
     weekday: "short",
     day: "numeric",
     month: "short",
   });
+}

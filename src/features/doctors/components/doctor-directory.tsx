@@ -3,7 +3,7 @@
 import { Heading, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { type JSX, Suspense, useEffect, useMemo, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { PublicNavbar } from "@/components/public-navbar";
 import { SearchField } from "@/components/search-field";
@@ -21,7 +21,11 @@ import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
 import { filterDoctors, specialtyOptions } from "./filter-doctors";
 import { useBookingGate } from "./use-booking-gate";
 
-function directoryHref(clinicId: string, query: string, specialty: string) {
+function directoryHref(
+  clinicId: string,
+  query: string,
+  specialty: string,
+): string {
   const params = new URLSearchParams();
   if (clinicId) params.set("clinicId", clinicId);
   if (query.trim()) params.set("q", query.trim());
@@ -30,7 +34,7 @@ function directoryHref(clinicId: string, query: string, specialty: string) {
   return search ? `/doctors?${search}` : "/doctors";
 }
 
-export function DoctorDirectoryPage() {
+export function DoctorDirectoryPage(): JSX.Element {
   return (
     <Suspense fallback={null}>
       <DoctorDirectory />
@@ -38,7 +42,7 @@ export function DoctorDirectoryPage() {
   );
 }
 
-function DoctorDirectory() {
+function DoctorDirectory(): JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
   const clinicId = searchParams.get("clinicId") ?? "";
@@ -75,10 +79,11 @@ function DoctorDirectory() {
         }
       : undefined;
 
-  const setClinicId = (id: string) =>
+  function setClinicId(id: string): void {
     router.replace(directoryHref(id, query, filters.specialty), {
       scroll: false,
     });
+  }
 
   const doctors = useMemo(
     () => filterDoctors(data?.doctors ?? [], filters, query),
@@ -135,14 +140,14 @@ function DoctorDirectory() {
             loading={directory.isPending || clinics.isPending}
             error={loadError ? getErrorMessage(loadError) : null}
             isEmpty={!data}
-            onRetry={() => {
+            onRetry={(): void => {
               void directory.refetch();
               void clinics.refetch();
             }}
           >
             <DoctorList
               doctors={doctors}
-              onBook={(doctor: DoctorProfile) =>
+              onBook={(doctor: DoctorProfile): void =>
                 gate.requestBooking(doctor, returnTo)
               }
             />

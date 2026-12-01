@@ -1,4 +1,12 @@
-export function NowLine({ top, left }: { top: number; left: number }) {
+import type { JSX } from "react";
+
+export function NowLine({
+  top,
+  left,
+}: {
+  top: number;
+  left: number;
+}): JSX.Element {
   return (
     <div
       aria-hidden="true"

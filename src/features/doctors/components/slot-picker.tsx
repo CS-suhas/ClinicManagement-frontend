@@ -2,12 +2,12 @@
 
 import { ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import { Flex, Heading, IconButton, Text } from "@radix-ui/themes";
-import { useRef } from "react";
+import { type JSX, useRef } from "react";
 import { type SlotPeriod, type TimeSlot, toDateKey } from "./time-slots";
 
 const PERIODS: SlotPeriod[] = ["Morning", "Afternoon", "Evening"];
 
-function dayLabel(day: Date, today: Date) {
+function dayLabel(day: Date, today: Date): string {
   const diff = Math.round(
     (new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime() -
       new Date(
@@ -32,7 +32,7 @@ function LegendSwatch({
 }: {
   kind: "booked" | "available" | "selected";
   children: string;
-}) {
+}): JSX.Element {
   const style = {
     booked: {
       background: "var(--mp-paper-deep)",
@@ -75,11 +75,12 @@ export function SlotPicker({
   slots: TimeSlot[];
   selected: string;
   onSelect: (value: string) => void;
-}) {
+}): JSX.Element {
   const strip = useRef<HTMLDivElement>(null);
   const today = days[0] ?? new Date();
-  const scroll = (direction: -1 | 1) =>
+  function scroll(direction: -1 | 1): void {
     strip.current?.scrollBy({ left: direction * 240, behavior: "smooth" });
+  }
 
   const groups = PERIODS.map((period) => ({
     period,
@@ -101,7 +102,7 @@ export function SlotPicker({
           variant="ghost"
           color="gray"
           aria-label="Earlier dates"
-          onClick={() => scroll(-1)}
+          onClick={(): void => scroll(-1)}
         >
           <ChevronLeftIcon />
         </IconButton>
@@ -121,7 +122,7 @@ export function SlotPicker({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => onDateChange(key)}
+                onClick={(): void => onDateChange(key)}
                 className="shrink-0 cursor-pointer whitespace-nowrap bg-transparent px-3 py-2 text-sm"
                 style={{
                   color: active ? "var(--mp-primary)" : "var(--mp-ink)",
@@ -138,7 +139,7 @@ export function SlotPicker({
           variant="ghost"
           color="gray"
           aria-label="Later dates"
-          onClick={() => scroll(1)}
+          onClick={(): void => scroll(1)}
         >
           <ChevronRightIcon />
         </IconButton>
@@ -170,7 +171,7 @@ export function SlotPicker({
                       type="button"
                       disabled={slot.unavailable}
                       aria-pressed={isSelected}
-                      onClick={() => onSelect(slot.value)}
+                      onClick={(): void => onSelect(slot.value)}
                       className="min-w-24 cursor-pointer rounded-md px-4 py-2 text-sm disabled:cursor-not-allowed"
                       style={{
                         color: slot.unavailable

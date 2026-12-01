@@ -1,11 +1,12 @@
 "use client";
 
+import type { JSX } from "react";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
 import { AdminPatientsView } from "./admin-patients-view";
 import { DoctorPatientsView } from "./doctor-patients-view";
 
-export function PatientsPage() {
+export function PatientsPage(): JSX.Element | null {
   const { user, loading } = useAuth();
   if (loading || !user) return null;
   if (hasRole(user, "admin")) return <AdminPatientsView />;

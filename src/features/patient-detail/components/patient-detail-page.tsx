@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { PatientDetailView, type PatientTab } from "./patient-detail-view";
 
 const TABS: PatientTab[] = ["overview", "appointments", "allergies"];
@@ -8,7 +9,7 @@ export function PatientDetailPage({
 }: {
   patientId: string;
   tab?: string | string[];
-}) {
+}): JSX.Element {
   const initialTab = TABS.find((value) => value === tab) ?? "overview";
   return <PatientDetailView patientId={patientId} initialTab={initialTab} />;
 }

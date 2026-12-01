@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Callout, Flex, Grid } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { setFormErrors, TextInput } from "@/components/form";
 import { notify } from "@/components/notifications";
@@ -19,7 +20,7 @@ export function PatientStep({
   onDraftChange: (values: PatientForm) => void;
   onBack: () => void;
   onDone: () => void;
-}) {
+}): JSX.Element {
   const { refresh } = useAuth();
   const createProfile = useCreatePatientProfile();
   const form = useForm<PatientForm>({
@@ -96,7 +97,7 @@ export function PatientStep({
             variant="soft"
             color="gray"
             disabled={isSubmitting}
-            onClick={() => {
+            onClick={(): void => {
               onDraftChange(form.getValues());
               onBack();
             }}

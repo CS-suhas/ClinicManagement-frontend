@@ -17,10 +17,10 @@ export const providerVerificationStatusValues = Object.values(
   ProviderVerificationStatus,
 );
 
-const isStatus =
-  (...statuses: number[]) =>
-  (e: unknown) =>
+function isStatus(...statuses: number[]): (e: unknown) => boolean {
+  return (e: unknown): boolean =>
     e instanceof ApiError && statuses.includes(e.status);
+}
 
 export const isForbidden = isStatus(403);
 export const isDenied = isStatus(403, 404);
@@ -37,4 +37,6 @@ export async function orNull<T>(
   }
 }
 
-export const newId = () => crypto.randomUUID();
+export function newId(): string {
+  return crypto.randomUUID();
+}

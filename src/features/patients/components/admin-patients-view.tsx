@@ -2,7 +2,7 @@
 
 import { PlusIcon } from "@radix-ui/react-icons";
 import { Button } from "@radix-ui/themes";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { PaginationControls } from "@/components/pagination-controls";
@@ -18,7 +18,7 @@ import { PatientRosterCard } from "./patient-roster-card";
 import { PatientRosterTable } from "./patient-roster-table";
 import { PatientRowMenu } from "./patient-row-menu";
 
-export function AdminPatientsView() {
+export function AdminPatientsView(): JSX.Element {
   const list = usePatientList();
   const remove = useDeletePatient();
   const visits = usePatientVisits(list.rows.map((patient) => patient.id));
@@ -29,18 +29,18 @@ export function AdminPatientsView() {
   const [allergiesOpen, setAllergiesOpen] = useState(false);
   const [allergyPatient, setAllergyPatient] = useState<Patient | null>(null);
 
-  const openCreate = () => {
+  function openCreate(): void {
     setEditing(null);
     setFormOpen(true);
-  };
-  const openEdit = (patient: Patient) => {
+  }
+  function openEdit(patient: Patient): void {
     setEditing(patient);
     setFormOpen(true);
-  };
-  const openAllergies = (patient: Patient) => {
+  }
+  function openAllergies(patient: Patient): void {
     setAllergyPatient(patient);
     setAllergiesOpen(true);
-  };
+  }
 
   const rows = list.rows.map((patient) =>
     toPatientRow(patient, visits.data?.get(patient.id)),
@@ -84,7 +84,7 @@ export function AdminPatientsView() {
                   variant="no-matches"
                   title="No patients match"
                   description="Try a different name, email or phone number."
-                  onClearFilters={() => list.setQuery("")}
+                  onClearFilters={(): void => list.setQuery("")}
                 />
               ) : (
                 <EmptyState
@@ -104,12 +104,12 @@ export function AdminPatientsView() {
           <PatientRosterTable
             rows={rows}
             showProvider
-            rowMenu={(row) => (
+            rowMenu={(row): JSX.Element => (
               <PatientRowMenu
                 name={patientFullName(row.patient)}
-                onEdit={() => openEdit(row.patient)}
-                onAllergies={() => openAllergies(row.patient)}
-                onDelete={() => setDeleting(row.patient)}
+                onEdit={(): void => openEdit(row.patient)}
+                onAllergies={(): void => openAllergies(row.patient)}
+                onDelete={(): void => setDeleting(row.patient)}
               />
             )}
           />
@@ -128,8 +128,12 @@ export function AdminPatientsView() {
       />
       <ConfirmDeleteDialog
         open={deleting !== null}
-        onOpenChange={(open) => !open && setDeleting(null)}
-        onConfirm={() => deleting && remove.mutate(deleting.id)}
+        onOpenChange={(open): void => {
+          if (!open) setDeleting(null);
+        }}
+        onConfirm={(): void => {
+          if (deleting) remove.mutate(deleting.id);
+        }}
         title="Delete patient?"
         description={`"${deleting ? patientFullName(deleting) : ""}" and their allergy records will be permanently removed.`}
       />

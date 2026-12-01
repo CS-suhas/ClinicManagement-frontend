@@ -1,7 +1,7 @@
 "use client";
 
 import { IconButton } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 export function ContactButton({
   href,
@@ -13,7 +13,7 @@ export function ContactButton({
   label: string;
   icon: ReactNode;
   solid?: boolean;
-}) {
+}): JSX.Element {
   const variant = solid ? "solid" : "soft";
   if (!href)
     return (

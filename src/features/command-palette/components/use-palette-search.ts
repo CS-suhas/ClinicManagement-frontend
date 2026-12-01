@@ -43,11 +43,17 @@ function toPaletteResults(found: SearchResponse): PaletteRemoteResults {
   };
 }
 
+export type PaletteSearchResult = {
+  results: PaletteRemoteResults;
+  loading: boolean;
+  searching: boolean;
+};
+
 export function usePaletteSearch(
   query: string,
   user: CurrentUser | null,
   enabled: boolean,
-) {
+): PaletteSearchResult {
   const [debounced, setDebounced] = useState("");
 
   useEffect(() => {
@@ -55,7 +61,7 @@ export function usePaletteSearch(
       () => setDebounced(query.trim()),
       PALETTE_DEBOUNCE_MS,
     );
-    return () => clearTimeout(timer);
+    return (): void => clearTimeout(timer);
   }, [query]);
 
   const active =

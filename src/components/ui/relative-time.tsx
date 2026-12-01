@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { useNow } from "@/hooks/use-now";
 import {
   formatAbsolute,
@@ -19,7 +20,7 @@ export function RelativeTime({
   style?: "short" | "long";
   showAbsolute?: boolean;
   className?: string;
-}) {
+}): JSX.Element {
   const clock = useNow();
   const current = now !== undefined ? now : clock;
   const absolute = formatAbsolute(iso);

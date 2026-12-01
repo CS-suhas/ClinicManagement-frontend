@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { notify } from "@/components/notifications";
 import { getErrorMessage } from "@/lib/errors";
 import { PROVIDER_CHANGES } from "@/lib/query-client";
@@ -17,7 +17,17 @@ const DECISION_VERB: Record<Decision, string> = {
 
 type DecisionTarget = Pick<Provider, "id" | "firstName" | "lastName">;
 
-export function useProviderDecisions() {
+export type ProviderDecisions = {
+  decide: (provider: DecisionTarget, decision: Decision) => void;
+  deciding: boolean;
+  bulk: UseMutationResult<
+    { decision: Decision; done: number; failed: number },
+    Error,
+    { decision: Decision; targets: Provider[] }
+  >;
+};
+
+export function useProviderDecisions(): ProviderDecisions {
   const single = useMutation({
     meta: { invalidates: PROVIDER_CHANGES },
     mutationFn: ({
@@ -45,7 +55,7 @@ export function useProviderDecisions() {
     }: {
       decision: Decision;
       targets: Provider[];
-    }) => {
+    }): Promise<{ decision: Decision; done: number; failed: number }> => {
       let failed = 0;
       for (const provider of targets) {
         try {
@@ -63,8 +73,9 @@ export function useProviderDecisions() {
     },
   });
 
-  const decide = (provider: DecisionTarget, decision: Decision) =>
+  function decide(provider: DecisionTarget, decision: Decision): void {
     single.mutate({ provider, decision });
+  }
 
   return { decide, deciding: single.isPending, bulk };
 }

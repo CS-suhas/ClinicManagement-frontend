@@ -34,7 +34,9 @@ export function buildLandingCards(
   mine: MeDashboard | null,
 ): LinkCard[] {
   const cards: LinkCard[] = [];
-  const has = (role: CurrentUser["roles"][number]) => user.roles.includes(role);
+  function has(role: CurrentUser["roles"][number]): boolean {
+    return user.roles.includes(role);
+  }
 
   if (needsSetup(user)) {
     cards.push({

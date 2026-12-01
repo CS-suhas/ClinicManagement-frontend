@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 export function IconCircle({
   children,
@@ -6,7 +6,7 @@ export function IconCircle({
 }: {
   children: ReactNode;
   size?: number;
-}) {
+}): JSX.Element {
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-full"

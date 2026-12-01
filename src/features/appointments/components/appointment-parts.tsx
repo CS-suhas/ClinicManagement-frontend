@@ -3,7 +3,7 @@
 import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
 import { Button, Flex, Text } from "@radix-ui/themes";
 import { addMinutes, parseISO } from "date-fns";
-import type { CSSProperties } from "react";
+import type { CSSProperties, JSX } from "react";
 import {
   DoctorChip,
   PatientChip,
@@ -25,21 +25,25 @@ import { ACTION_LABEL } from "./use-appointment-actions";
 const AMBER = "var(--mp-warn)";
 const RED = "var(--mp-danger)";
 
-export const isMuted = (status: AppointmentStatus) =>
-  status === "DECLINED" || status === "CANCELLED";
+export function isMuted(status: AppointmentStatus): boolean {
+  return status === "DECLINED" || status === "CANCELLED";
+}
 
-export function isSoon(item: AppointmentListItem, now: number | null) {
+export function isSoon(item: AppointmentListItem, now: number | null): boolean {
   if (now === null) return false;
   if (item.status !== "REQUESTED" && item.status !== "CONFIRMED") return false;
   return startsSoon(item.appointmentDateTime, now);
 }
 
-export function timeSpan(iso: string, duration: number) {
+export function timeSpan(iso: string, duration: number): string {
   const end = addMinutes(parseISO(iso), duration).toISOString();
   return `${clockOf(iso)} – ${clockOf(end)}`;
 }
 
-export function splitName(full: string) {
+export function splitName(full: string): {
+  firstName: string;
+  lastName: string;
+} {
   const at = full.indexOf(" ");
   return at < 0
     ? { firstName: full, lastName: "" }
@@ -52,7 +56,7 @@ export function AllergyFlag({
 }: {
   count: number | undefined;
   severity: string | null | undefined;
-}) {
+}): JSX.Element | null {
   if (!count) return null;
   const severe = severityLevel(severity) === "SEVERE";
   const label = `${count} recorded allerg${count === 1 ? "y" : "ies"}${severe ? ", includes a severe one" : ""}`;
@@ -81,7 +85,7 @@ export function Party({
   item: AppointmentListItem;
   scope: AppointmentScope;
   variant?: "chip" | "inline";
-}) {
+}): JSX.Element {
   if (scope.mode === "patient")
     return (
       <DoctorChip
@@ -114,7 +118,7 @@ export function StatusDetails({
 }: {
   item: AppointmentListItem;
   showAllergy: boolean;
-}) {
+}): JSX.Element {
   const count = item.patientAllergyCount ?? 0;
   return (
     <Flex direction="column" gap="1">
@@ -160,7 +164,7 @@ export function ActionButtons({
   onAct: (item: AppointmentListItem, action: AppointmentAction) => void;
   onEdit?: (item: AppointmentListItem) => void;
   size?: "1" | "2";
-}) {
+}): JSX.Element | null {
   if (actions.length === 0 && !onEdit) return null;
   return (
     <Flex wrap="wrap" gap="2">
@@ -174,7 +178,7 @@ export function ActionButtons({
           color={
             action === "decline" ? "red" : action === "cancel" ? "gray" : "teal"
           }
-          onClick={() => onAct(item, action)}
+          onClick={(): void => onAct(item, action)}
         >
           {ACTION_LABEL[action]}
         </Button>
@@ -184,7 +188,7 @@ export function ActionButtons({
           size={size}
           variant="soft"
           color="gray"
-          onClick={() => onEdit(item)}
+          onClick={(): void => onEdit(item)}
         >
           Edit
         </Button>
@@ -203,7 +207,9 @@ export type AppointmentViewProps = {
   showAllergy: boolean;
 };
 
-export function AppointmentStatusChip(props: AppointmentViewProps) {
+export function AppointmentStatusChip(
+  props: AppointmentViewProps,
+): JSX.Element {
   const { item, actions, onAct, onEdit, showAllergy } = props;
   return (
     <StatusChip
@@ -237,7 +243,7 @@ export function AppointmentBlock({
   accent: string;
   duration: number;
   tall: boolean;
-}) {
+}): JSX.Element {
   const { item, now, scope, showAllergy } = view;
   const muted = isMuted(item.status);
   const soon = isSoon(item, now);
@@ -310,7 +316,7 @@ export function AppointmentCard({
   duration: number;
   showProvider: boolean;
   accent: string;
-}) {
+}): JSX.Element {
   const { item, scope, now, showAllergy } = view;
   const soon = isSoon(item, now);
   return (
@@ -376,5 +382,9 @@ const PILL_COLORS: Record<string, { background: string; color: string }> = {
   blue: { background: "var(--mp-blue-bg)", color: "var(--mp-blue-ink)" },
 };
 
-export const pillColorsFor = (status: string) =>
-  PILL_COLORS[statusPresentation("appointment", status).tone];
+export function pillColorsFor(status: string): {
+  background: string;
+  color: string;
+} {
+  return PILL_COLORS[statusPresentation("appointment", status).tone];
+}

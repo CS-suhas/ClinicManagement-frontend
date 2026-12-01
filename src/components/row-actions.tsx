@@ -2,7 +2,7 @@
 
 import { Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
 import { Flex, IconButton, Tooltip } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 export function RowActions({
   label,
@@ -16,7 +16,7 @@ export function RowActions({
   onDelete?: () => void;
   deleteDisabledReason?: string;
   extra?: ReactNode;
-}) {
+}): JSX.Element {
   return (
     <Flex gap="2" justify="end">
       {extra}

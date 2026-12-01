@@ -20,7 +20,9 @@ export type OidcClientSettings = {
 
 type Env = Record<string, string | undefined>;
 
-const trimmed = (value: string | undefined) => value?.trim() || undefined;
+function trimmed(value: string | undefined): string | undefined {
+  return value?.trim() || undefined;
+}
 
 export function oidcRuntimeConfigFromEnv(env: Env): OidcRuntimeConfig {
   return {
@@ -30,8 +32,9 @@ export function oidcRuntimeConfigFromEnv(env: Env): OidcRuntimeConfig {
   };
 }
 
-const stringOr = (value: unknown, fallback: string) =>
-  typeof value === "string" && value.trim() ? value.trim() : fallback;
+function stringOr(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() ? value.trim() : fallback;
+}
 
 export function resolveOidcClientSettings(
   config: unknown,

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { type JSX, Suspense } from "react";
 import { BookingAccessDialog } from "./booking-access-dialog";
 import { BookingDetailsDialog } from "./booking-details-dialog";
 import { BookingDialog } from "./booking-dialog";
@@ -12,7 +12,7 @@ export function DoctorBookingDialogs({
 }: {
   gate: BookingGate;
   returnTo?: string;
-}) {
+}): JSX.Element {
   const { booking, accessOpen, setAccessOpen, user } = gate;
   return (
     <>
@@ -23,7 +23,9 @@ export function DoctorBookingDialogs({
           dateKey={booking.dateKey}
           onDateChange={booking.setDateKey}
           bookedStarts={booking.bookedStarts}
-          onOpenChange={(open) => !open && booking.cancelSlotPicking()}
+          onOpenChange={(open): void => {
+            if (!open) booking.cancelSlotPicking();
+          }}
           onContinue={booking.chooseSlot}
         />
       </Suspense>

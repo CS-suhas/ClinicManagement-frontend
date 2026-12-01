@@ -9,7 +9,13 @@ import {
   TextArea,
   TextField,
 } from "@radix-ui/themes";
-import { type ComponentProps, type ReactNode, useEffect, useId } from "react";
+import {
+  type ComponentProps,
+  type JSX,
+  type ReactNode,
+  useEffect,
+  useId,
+} from "react";
 import {
   Controller,
   type DefaultValues,
@@ -68,7 +74,7 @@ export function FormDialog<
     | ((
         form: UseFormReturn<z.input<TSchema>, unknown, z.output<TSchema>>,
       ) => ReactNode);
-}) {
+}): JSX.Element {
   const defaultValues = fillDefaults(defaults, entity) as DefaultValues<
     z.input<TSchema>
   >;
@@ -133,7 +139,7 @@ export function FormDialog<
 export function setFormErrors<T extends FieldValues>(
   form: UseFormReturn<T, unknown, unknown>,
   error: unknown,
-) {
+): void {
   if (error instanceof ApiError && error.fieldErrors) {
     for (const [name, message] of Object.entries(error.fieldErrors))
       form.setError(name as Path<T>, { message });
@@ -142,7 +148,7 @@ export function setFormErrors<T extends FieldValues>(
   form.setError("root", { message: getErrorMessage(error) });
 }
 
-function useFieldError(name: string) {
+function useFieldError(name: string): string | undefined {
   const { formState, getFieldState } = useFormContext();
   return getFieldState(name, formState).error?.message;
 }
@@ -156,7 +162,7 @@ export function TextInput({
   name: string;
   label: string;
   slot?: string;
-}) {
+}): JSX.Element {
   const generatedId = useId();
   const id = inputProps.id ?? generatedId;
   const { register } = useFormContext();
@@ -179,13 +185,13 @@ export function NumberInput({
   label: string;
   min?: number;
   step?: number;
-}) {
+}): JSX.Element {
   const id = useId();
   return (
     <FormField label={label} htmlFor={id} error={useFieldError(name)}>
       <Controller
         name={name}
-        render={({ field }) => (
+        render={({ field }): JSX.Element => (
           <TextField.Root
             id={id}
             type="number"
@@ -193,7 +199,7 @@ export function NumberInput({
             step={step}
             value={field.value ?? ""}
             onBlur={field.onBlur}
-            onChange={(e) =>
+            onChange={(e): void =>
               field.onChange(
                 e.target.value === "" ? null : Number(e.target.value),
               )
@@ -211,7 +217,7 @@ export function TextAreaInput({
 }: {
   name: string;
   label: string;
-}) {
+}): JSX.Element {
   const id = useId();
   const { register } = useFormContext();
   return (
@@ -223,8 +229,9 @@ export function TextAreaInput({
 
 export type Option = { value: string; label: string };
 
-export const optionsFrom = (labels: Record<string, string>): Option[] =>
-  Object.entries(labels).map(([value, label]) => ({ value, label }));
+export function optionsFrom(labels: Record<string, string>): Option[] {
+  return Object.entries(labels).map(([value, label]) => ({ value, label }));
+}
 
 const NONE = "__none__";
 
@@ -244,12 +251,12 @@ function OptionSelect({
   placeholder?: string;
   noneLabel?: string;
   disabled?: boolean;
-}) {
+}): JSX.Element {
   return (
     <Select.Root
       value={value ?? (noneLabel ? NONE : undefined)}
       disabled={disabled}
-      onValueChange={(v) => onChange(v === NONE ? null : v)}
+      onValueChange={(v): void => onChange(v === NONE ? null : v)}
     >
       <Select.Trigger
         id={id}
@@ -282,13 +289,13 @@ export function SelectInput({
   placeholder?: string;
   noneLabel?: string;
   disabled?: boolean;
-}) {
+}): JSX.Element {
   const id = useId();
   return (
     <FormField label={label} htmlFor={id} error={useFieldError(name)}>
       <Controller
         name={name}
-        render={({ field }) => (
+        render={({ field }): JSX.Element => (
           <OptionSelect
             id={id}
             value={field.value}
@@ -322,7 +329,7 @@ export function SearchSelectInput({
   searchPlaceholder: string;
   placeholder?: string;
   disabled?: boolean;
-}) {
+}): JSX.Element {
   const id = useId();
   return (
     <FormField label={label} htmlFor={id} error={useFieldError(name)}>
@@ -333,7 +340,7 @@ export function SearchSelectInput({
       />
       <Controller
         name={name}
-        render={({ field }) => (
+        render={({ field }): JSX.Element => (
           <OptionSelect
             id={id}
             value={field.value}

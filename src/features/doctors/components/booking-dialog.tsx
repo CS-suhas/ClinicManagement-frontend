@@ -2,7 +2,7 @@
 
 import { Cross2Icon, HomeIcon } from "@radix-ui/react-icons";
 import { Button, Dialog, Flex, IconButton, Text } from "@radix-ui/themes";
-import { useMemo, useState } from "react";
+import { type JSX, useMemo, useState } from "react";
 import type { AppointmentSettings } from "../schemas";
 import { DoctorAvatar } from "./doctor-avatar";
 import type { DoctorProfile } from "./doctor-profile";
@@ -29,14 +29,16 @@ export function BookingDialog({
   bookedStarts,
   onOpenChange,
   onContinue,
-}: BookingDialogProps) {
+}: BookingDialogProps): JSX.Element {
   const days = useMemo(() => upcomingDays(DAYS_AHEAD), []);
   const doctorId = doctor?.id;
   const [picked, setPicked] = useState<{ doctorId?: string; value: string }>({
     value: "",
   });
   const slot = picked.doctorId === doctorId ? picked.value : "";
-  const setSlot = (value: string) => setPicked({ doctorId, value });
+  function setSlot(value: string): void {
+    setPicked({ doctorId, value });
+  }
 
   const slots = useMemo(
     () => (settings ? buildSlots(dateKey, settings, bookedStarts) : []),
@@ -88,7 +90,7 @@ export function BookingDialog({
           <SlotPicker
             days={days}
             dateKey={dateKey}
-            onDateChange={(key) => {
+            onDateChange={(key): void => {
               onDateChange(key);
               setSlot("");
             }}
@@ -111,7 +113,9 @@ export function BookingDialog({
           <Button
             color="teal"
             disabled={!slot || !doctor}
-            onClick={() => doctor && onContinue(doctor, slot)}
+            onClick={(): void => {
+              if (doctor) onContinue(doctor, slot);
+            }}
           >
             Continue
           </Button>

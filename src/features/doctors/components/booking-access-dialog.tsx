@@ -2,6 +2,7 @@
 
 import { Button, Dialog, Flex } from "@radix-ui/themes";
 import Link from "next/link";
+import type { JSX } from "react";
 
 export type BookingAccessDialogProps = {
   open: boolean;
@@ -17,7 +18,7 @@ export function BookingAccessDialog({
   displayName,
   canCreateProfile,
   returnTo = "/doctors",
-}: BookingAccessDialogProps) {
+}: BookingAccessDialogProps): JSX.Element {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Content maxWidth="480px">

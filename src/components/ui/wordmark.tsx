@@ -1,6 +1,7 @@
 import Link from "next/link";
+import type { JSX } from "react";
 
-export function Wordmark({ href = "/" }: { href?: string }) {
+export function Wordmark({ href = "/" }: { href?: string }): JSX.Element {
   return (
     <Link
       href={href}

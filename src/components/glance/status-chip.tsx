@@ -1,7 +1,7 @@
 "use client";
 
 import { Flex, Text } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { RelativeTime } from "@/components/ui/relative-time";
 import type { AppointmentStatus, ProviderVerificationStatus } from "@/lib/api";
 import {
@@ -83,7 +83,7 @@ export function StatusPill({
   kind: StatusKind;
   status: string;
   className?: string;
-}) {
+}): JSX.Element {
   const presentation = statusPresentation(kind, status);
   const palette = PALETTE[presentation.tone];
   return (
@@ -104,7 +104,7 @@ const STEP_INDEX: Partial<Record<string, number>> = {
   COMPLETED: 2,
 };
 
-function AppointmentStepper({ status }: { status: string }) {
+function AppointmentStepper({ status }: { status: string }): JSX.Element {
   const current = STEP_INDEX[status];
   const branch =
     status === "DECLINED" || status === "CANCELLED"
@@ -186,7 +186,7 @@ export function StatusChip({
   interactive?: boolean;
   label?: string;
   onOpen?: () => void;
-}) {
+}): JSX.Element {
   if (!interactive) return <StatusPill kind={kind} status={status} />;
   const presentation = statusPresentation(kind, status);
   const terminalNote = note ?? defaultNote(kind, status);
@@ -199,7 +199,7 @@ export function StatusChip({
       width={300}
       trigger={<StatusPill kind={kind} status={status} />}
     >
-      {() => (
+      {(): JSX.Element => (
         <>
           <GlanceHeader
             avatar={

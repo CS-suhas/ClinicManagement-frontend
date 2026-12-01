@@ -7,6 +7,6 @@ export default function AppointmentsLayout({
   children,
 }: {
   children: ReactNode;
-}) {
+}): ReactNode {
   return children;
 }

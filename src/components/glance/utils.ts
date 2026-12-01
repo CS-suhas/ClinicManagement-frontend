@@ -4,13 +4,21 @@ import { toOffsetDateTime } from "@/lib/dates";
 
 export type AppointmentSettings = AppointmentSettingsResponse;
 
-export const fullName = (person: { firstName: string; lastName: string }) =>
-  `${person.firstName} ${person.lastName}`.trim();
+export function fullName(person: {
+  firstName: string;
+  lastName: string;
+}): string {
+  return `${person.firstName} ${person.lastName}`.trim();
+}
 
-const pad = (n: number) => String(n).padStart(2, "0");
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
 
 /** "YYYY-MM-DD" of the clinic day the instant falls on. */
-export const localDayOf = (ms: number) => clinicDateKey(ms);
+export function localDayOf(ms: number): string {
+  return clinicDateKey(ms);
+}
 
 export function clockToMinutes(time: string): number | null {
   const match = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(time);
@@ -20,8 +28,9 @@ export function clockToMinutes(time: string): number | null {
   return hours <= 23 && minutes <= 59 ? hours * 60 + minutes : null;
 }
 
-export const minutesToClock = (minutes: number) =>
-  `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+export function minutesToClock(minutes: number): string {
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
 
 function isWithinClinicHours(
   startMinutes: number,

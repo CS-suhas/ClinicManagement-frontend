@@ -3,7 +3,7 @@
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { Dialog, Text } from "@radix-ui/themes";
 import { useRouter } from "next/navigation";
-import { type KeyboardEvent, useEffect, useState } from "react";
+import { type JSX, type KeyboardEvent, useEffect, useState } from "react";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { canAccessRoute, NAV_ITEMS } from "@/features/auth/permissions";
 import type { CurrentUser } from "@/features/auth/schemas";
@@ -32,10 +32,13 @@ const GROUP_ORDER: Group[] = [
   "Clinics",
 ];
 const LIST_ID = "command-palette-list";
-const optionId = (index: number) => `command-palette-option-${index}`;
+function optionId(index: number): string {
+  return `command-palette-option-${index}`;
+}
 
-const matches = (query: string, field: string) =>
-  field.toLowerCase().includes(query.toLowerCase());
+function matches(query: string, field: string): boolean {
+  return field.toLowerCase().includes(query.toLowerCase());
+}
 
 export function CommandPalette({
   open,
@@ -45,7 +48,7 @@ export function CommandPalette({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user: CurrentUser;
-}) {
+}): JSX.Element {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -53,7 +56,7 @@ export function CommandPalette({
   const { results, loading, searching } = usePaletteSearch(query, user, open);
 
   useEffect(() => {
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+    function onKeyDown(event: globalThis.KeyboardEvent): void {
       if (
         (event.ctrlKey || event.metaKey) &&
         !event.altKey &&
@@ -63,9 +66,9 @@ export function CommandPalette({
         event.preventDefault();
         onOpenChange(!open);
       }
-    };
+    }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return (): void => window.removeEventListener("keydown", onKeyDown);
   }, [open, onOpenChange]);
 
   useEffect(() => {
@@ -120,14 +123,14 @@ export function CommandPalette({
 
   const current = Math.min(active, Math.max(options.length - 1, 0));
 
-  const choose = (option: PaletteOption | undefined) => {
+  function choose(option: PaletteOption | undefined): void {
     if (!option) return;
     rememberRecent({ href: option.href, label: option.label });
     onOpenChange(false);
     router.push(option.href);
-  };
+  }
 
-  const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (options.length === 0) return;
@@ -137,7 +140,7 @@ export function CommandPalette({
       event.preventDefault();
       choose(options[current]);
     }
-  };
+  }
 
   const showNoMatches = searching && !loading && options.length === 0;
 
@@ -176,7 +179,7 @@ export function CommandPalette({
             aria-label="Search pages, patients, doctors and clinics"
             placeholder="Search pages, patients, doctors, clinics"
             value={query}
-            onChange={(event) => {
+            onChange={(event): void => {
               setQuery(event.target.value);
               setActive(0);
             }}
@@ -218,8 +221,8 @@ export function CommandPalette({
                               role="option"
                               aria-selected={selected}
                               tabIndex={-1}
-                              onMouseMove={() => setActive(index)}
-                              onClick={() => choose(option)}
+                              onMouseMove={(): void => setActive(index)}
+                              onClick={(): void => choose(option)}
                               className="flex w-full cursor-pointer items-center gap-3 rounded-lg border-0 px-2 py-2 text-left"
                               style={{
                                 background: selected

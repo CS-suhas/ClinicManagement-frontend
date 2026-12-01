@@ -1,6 +1,7 @@
 "use client";
 
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import {
   GlanceFooter,
   GlanceHeader,
@@ -26,7 +27,10 @@ import { clockOf, dateKeyOf } from "./schedule-time";
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const PILLS_PER_DAY = 2;
 
-export function itemsOn(items: AppointmentListItem[], dateKey: string) {
+export function itemsOn(
+  items: AppointmentListItem[],
+  dateKey: string,
+): AppointmentListItem[] {
   return items
     .filter((item) => dateKeyOf(item.appointmentDateTime) === dateKey)
     .sort(
@@ -56,7 +60,7 @@ export function MonthCalendar({
   canBook: boolean;
   onSelectDay: (dateKey: string) => void;
   onBookDay: (dateKey: string) => void;
-}) {
+}): JSX.Element {
   const month = monthKeyOf(monthDate);
 
   return (
@@ -105,7 +109,9 @@ export function MonthCalendar({
             >
               <button
                 type="button"
-                onClick={() => (bookable ? onBookDay(day) : onSelectDay(day))}
+                onClick={(): void =>
+                  bookable ? onBookDay(day) : onSelectDay(day)
+                }
                 aria-label={
                   bookable
                     ? `Book on ${day}`
@@ -165,7 +171,7 @@ export function MonthCalendar({
   );
 }
 
-function monthNameOf(dateKey: string) {
+function monthNameOf(dateKey: string): string {
   const [y, m] = dateKey.split("-").map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString(undefined, {
     month: "long",
@@ -176,7 +182,7 @@ function monthNameOf(dateKey: string) {
 function MonthPill({
   item,
   ...common
-}: { item: AppointmentListItem } & GridCommon) {
+}: { item: AppointmentListItem } & GridCommon): JSX.Element {
   const view = viewFor(item, common);
   const colors = pillColorsFor(item.status);
   const name =
@@ -195,7 +201,7 @@ function MonthPill({
         </span>
       }
     >
-      {() => (
+      {(): JSX.Element => (
         <>
           <GlanceHeader
             avatar={<PersonAvatar name={name} size={44} />}

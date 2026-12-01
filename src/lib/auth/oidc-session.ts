@@ -10,8 +10,11 @@ const REFRESH_MARGIN_SECONDS = 30;
 
 const REFRESH_LOCK = "oidc-token-refresh";
 
-const isExpiring = (user: User) =>
-  user.expires_in !== undefined && user.expires_in <= REFRESH_MARGIN_SECONDS;
+function isExpiring(user: User): boolean {
+  return (
+    user.expires_in !== undefined && user.expires_in <= REFRESH_MARGIN_SECONDS
+  );
+}
 
 function withRefreshLock<T>(fn: () => Promise<T>): Promise<T> {
   const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
@@ -22,7 +25,9 @@ type SignInState = {
   returnTo?: string;
 };
 
-const isBrowser = () => typeof window !== "undefined";
+function isBrowser(): boolean {
+  return typeof window !== "undefined";
+}
 
 export class OidcSession {
   private managerPromise: Promise<{
@@ -40,7 +45,10 @@ export class OidcSession {
     return (await this.managerAndSettings()).manager;
   }
 
-  private managerAndSettings() {
+  private managerAndSettings(): Promise<{
+    manager: UserManager;
+    settings: UserManagerSettings;
+  }> {
     if (!this.managerPromise) {
       this.managerPromise = this.createManager();
       this.managerPromise.catch(() => {
@@ -50,7 +58,10 @@ export class OidcSession {
     return this.managerPromise;
   }
 
-  private async createManager() {
+  private async createManager(): Promise<{
+    manager: UserManager;
+    settings: UserManagerSettings;
+  }> {
     const client = resolveOidcClientSettings(
       await this.loadConfig(),
       window.location.origin,
@@ -72,7 +83,7 @@ export class OidcSession {
     return { manager, settings };
   }
 
-  private watchOtherTabs(settings: UserManagerSettings) {
+  private watchOtherTabs(settings: UserManagerSettings): void {
     if (this.watchingOtherTabs) return;
     this.watchingOtherTabs = true;
     const key = `oidc.user:${settings.authority}:${settings.client_id}`;
@@ -83,7 +94,7 @@ export class OidcSession {
     });
   }
 
-  private notifyExpired() {
+  private notifyExpired(): void {
     for (const listener of this.expiredListeners) listener();
   }
 
@@ -126,7 +137,9 @@ export class OidcSession {
     }
   }
 
-  async signIn(options: { returnTo?: string; register?: boolean } = {}) {
+  async signIn(
+    options: { returnTo?: string; register?: boolean } = {},
+  ): Promise<void> {
     const { manager, settings } = await this.managerAndSettings();
     const state: SignInState = { returnTo: options.returnTo };
     if (!options.register) {
@@ -171,7 +184,7 @@ export class OidcSession {
 
   onSessionExpired(listener: () => void): () => void {
     this.expiredListeners.add(listener);
-    return () => {
+    return (): void => {
       this.expiredListeners.delete(listener);
     };
   }

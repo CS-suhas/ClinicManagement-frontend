@@ -1,6 +1,7 @@
 "use client";
 
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { DoctorChip } from "@/components/glance/doctor-chip";
 import {
   GlanceError,
@@ -10,14 +11,14 @@ import { getErrorMessage } from "@/lib/errors";
 import { useClinicSummary } from "../api";
 import type { Clinic } from "../schemas";
 
-export function ClinicDetails({ clinic }: { clinic: Clinic }) {
+export function ClinicDetails({ clinic }: { clinic: Clinic }): JSX.Element {
   const summary = useClinicSummary(clinic.id);
 
   if (summary.error)
     return (
       <GlanceError
         message={getErrorMessage(summary.error)}
-        onRetry={() => void summary.refetch()}
+        onRetry={(): void => void summary.refetch()}
       />
     );
   if (!summary.data) return <GlanceSkeleton rows={2} />;

@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Surface } from "./surface";
 
 export type SkeletonCell = "chip" | "text" | "short" | "number" | "actions";
@@ -5,7 +6,7 @@ export type SkeletonCell = "chip" | "text" | "short" | "number" | "actions";
 const BAR = "h-3 rounded-full motion-safe:animate-pulse";
 const BAR_BG = { background: "var(--mp-paper-deep)" } as const;
 
-function SkeletonCellContent({ shape }: { shape: SkeletonCell }) {
+function SkeletonCellContent({ shape }: { shape: SkeletonCell }): JSX.Element {
   if (shape === "chip")
     return (
       <span className="flex items-center gap-2">
@@ -48,7 +49,7 @@ export function TableSkeleton({
   rows?: number;
   selectable?: boolean;
   expandable?: boolean;
-}) {
+}): JSX.Element {
   const cellClass = "px-4 py-3 align-middle";
   return (
     <Surface padding="none" className="overflow-hidden" aria-busy="true">

@@ -10,13 +10,16 @@ export type PatientVisits = {
   nextVisit?: AppointmentListItem;
 };
 
-export const patientFullName = (patient: {
+export function patientFullName(patient: {
   firstName: string;
   lastName: string;
-}) => `${patient.firstName} ${patient.lastName}`.trim();
+}): string {
+  return `${patient.firstName} ${patient.lastName}`.trim();
+}
 
-const timeOf = (appointment: AppointmentListItem) =>
-  Date.parse(appointment.appointmentDateTime);
+function timeOf(appointment: AppointmentListItem): number {
+  return Date.parse(appointment.appointmentDateTime);
+}
 
 export function summarizeVisits(
   appointments: AppointmentListItem[],

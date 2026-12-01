@@ -3,7 +3,7 @@
 import { Button, Flex, Heading, Spinner, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type JSX, useEffect, useState } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { PublicNavbar } from "@/components/public-navbar";
 import { Surface } from "@/components/ui/surface";
@@ -12,7 +12,7 @@ import { needsOnboarding } from "@/features/auth/permissions";
 import { getErrorMessage } from "@/lib/errors";
 import { safeNext } from "@/lib/safe-next";
 
-export default function LoginCallbackPage() {
+export default function LoginCallbackPage(): JSX.Element {
   const router = useRouter();
   const { completeSignIn } = useAuth();
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export default function LoginCallbackPage() {
       .catch((e: unknown) => {
         if (active) setError(getErrorMessage(e));
       });
-    return () => {
+    return (): void => {
       active = false;
     };
   }, []);

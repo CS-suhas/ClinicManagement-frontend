@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
 import type { CurrentUser } from "@/features/auth/schemas";
@@ -71,7 +71,10 @@ async function loadDoctorGlance(
   };
 }
 
-export function useDoctorGlance(providerId: string, enabled: boolean) {
+export function useDoctorGlance(
+  providerId: string,
+  enabled: boolean,
+): UseQueryResult<DoctorGlance, Error> {
   const { user } = useAuth();
   return useQuery({
     queryKey: resourceKey("providers", providerId, "glance", user?.subject),
@@ -80,7 +83,9 @@ export function useDoctorGlance(providerId: string, enabled: boolean) {
   });
 }
 
-async function loadAllergyPatientCount(allergyId: string) {
+async function loadAllergyPatientCount(
+  allergyId: string,
+): Promise<{ patientCount: number } | null> {
   const patients = await orNull(
     () => getAllergyTypePatients(allergyId),
     isForbidden,
@@ -88,7 +93,10 @@ async function loadAllergyPatientCount(allergyId: string) {
   return patients && { patientCount: patients.length };
 }
 
-export function useAllergyGlance(allergyId: string, enabled: boolean) {
+export function useAllergyGlance(
+  allergyId: string,
+  enabled: boolean,
+): UseQueryResult<Awaited<ReturnType<typeof loadAllergyPatientCount>>, Error> {
   const { user } = useAuth();
   const allowed = hasRole(user, "admin", "clinicadmin", "doctor");
   return useQuery({

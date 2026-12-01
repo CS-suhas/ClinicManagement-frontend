@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import {
   FormDialog,
   NumberInput,
@@ -27,7 +28,7 @@ export function ProviderFormDialog({
   onOpenChange: (open: boolean) => void;
   provider: Provider | null;
   clinics: { id: string; name: string }[];
-}) {
+}): JSX.Element {
   const save = useSaveProvider();
 
   return (
@@ -38,7 +39,7 @@ export function ProviderFormDialog({
       entity={provider}
       defaults={providerDefaults}
       schema={providerForm}
-      onSubmit={(values) => save(provider?.id, values)}
+      onSubmit={(values): ReturnType<typeof save> => save(provider?.id, values)}
     >
       <TextInput name="firstName" label="First name" />
       <TextInput name="lastName" label="Last name" />

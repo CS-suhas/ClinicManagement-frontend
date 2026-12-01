@@ -3,7 +3,7 @@
 import { Button, Flex, Heading, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+import { type JSX, Suspense, useEffect, useRef } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ClinicChip } from "@/components/glance";
 import { PublicNavbar } from "@/components/public-navbar";
@@ -17,7 +17,11 @@ import { DoctorBookingDialogs } from "./doctor-booking-dialogs";
 import { useBookableDoctor } from "./use-bookable-doctor";
 import { useBookingGate } from "./use-booking-gate";
 
-export function DoctorDetailView({ providerId }: { providerId: string }) {
+export function DoctorDetailView({
+  providerId,
+}: {
+  providerId: string;
+}): JSX.Element {
   return (
     <Suspense fallback={null}>
       <DoctorDetail providerId={providerId} />
@@ -25,7 +29,7 @@ export function DoctorDetailView({ providerId }: { providerId: string }) {
   );
 }
 
-function DoctorDetail({ providerId }: { providerId: string }) {
+function DoctorDetail({ providerId }: { providerId: string }): JSX.Element {
   const searchParams = useSearchParams();
   const wantsBooking = searchParams.get("book") === "1";
   const { loading: authLoading } = useAuth();
@@ -168,7 +172,7 @@ function DoctorDetail({ providerId }: { providerId: string }) {
                     size="3"
                     color="teal"
                     disabled={authLoading}
-                    onClick={() =>
+                    onClick={(): void =>
                       gate.requestBooking(
                         doctor.data as NonNullable<typeof doctor.data>,
                         bookReturnTo,

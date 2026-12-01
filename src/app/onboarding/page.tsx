@@ -1,10 +1,10 @@
 "use client";
 
 import { Flex, Spinner } from "@radix-ui/themes";
-import { Suspense } from "react";
+import { type JSX, Suspense } from "react";
 import { OnboardingFlow } from "@/features/onboarding/components/onboarding-flow";
 
-export default function OnboardingPage() {
+export default function OnboardingPage(): JSX.Element {
   return (
     <Suspense
       fallback={

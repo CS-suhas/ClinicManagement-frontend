@@ -1,4 +1,5 @@
 import { Select } from "@radix-ui/themes";
+import type { JSX } from "react";
 
 export const ALL_FILTER = "all";
 
@@ -14,7 +15,7 @@ export function FilterSelect({
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
-}) {
+}): JSX.Element {
   return (
     <Select.Root value={value} onValueChange={onChange}>
       <Select.Trigger aria-label={label} />

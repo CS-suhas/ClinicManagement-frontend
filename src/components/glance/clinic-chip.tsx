@@ -2,6 +2,7 @@
 
 import { HomeIcon } from "@radix-ui/react-icons";
 import { Flex, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { AvatarStack } from "@/components/ui/avatar-stack";
 import { Chip } from "@/components/ui/chip";
 import { IconCircle } from "@/components/ui/icon-circle";
@@ -22,7 +23,10 @@ export type ClinicChipProps = {
   variant?: "chip" | "inline";
 };
 
-export function ClinicChip({ clinic, variant = "chip" }: ClinicChipProps) {
+export function ClinicChip({
+  clinic,
+  variant = "chip",
+}: ClinicChipProps): JSX.Element {
   return (
     <GlancePopover
       label={`Clinic ${clinic.name}, show details`}
@@ -40,7 +44,7 @@ export function ClinicChip({ clinic, variant = "chip" }: ClinicChipProps) {
         </Chip>
       }
     >
-      {({ open }) => <ClinicCard clinic={clinic} open={open} />}
+      {({ open }): JSX.Element => <ClinicCard clinic={clinic} open={open} />}
     </GlancePopover>
   );
 }
@@ -51,7 +55,7 @@ function ClinicCard({
 }: {
   clinic: { id: string; name: string };
   open: boolean;
-}) {
+}): JSX.Element {
   const summaryState = useClinicGlance(clinic.id, open);
   const summary = summaryState.data;
   const address = summary?.clinic?.address ?? null;
@@ -73,7 +77,7 @@ function ClinicCard({
         <GlanceSection>
           <GlanceError
             message={getErrorMessage(summaryState.error)}
-            onRetry={() => void summaryState.refetch()}
+            onRetry={(): void => void summaryState.refetch()}
           />
         </GlanceSection>
       )}
@@ -171,7 +175,7 @@ function ClinicCard({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: string }): JSX.Element {
   return (
     <div
       className="rounded-xl px-2 py-2"

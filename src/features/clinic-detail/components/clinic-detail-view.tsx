@@ -3,6 +3,7 @@
 import { HomeIcon } from "@radix-ui/react-icons";
 import { Button, Flex, Spinner, Text } from "@radix-ui/themes";
 import Link from "next/link";
+import type { JSX } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { DoctorChip } from "@/components/glance";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,7 +14,11 @@ import { useClinicSummary } from "@/features/clinics/api";
 import { mapsSearchUrl } from "@/features/clinics/utils";
 import { getErrorMessage } from "@/lib/errors";
 
-export function ClinicDetailView({ clinicId }: { clinicId: string }) {
+export function ClinicDetailView({
+  clinicId,
+}: {
+  clinicId: string;
+}): JSX.Element {
   const summary = useClinicSummary(clinicId);
 
   if (summary.isPending)
@@ -26,7 +31,7 @@ export function ClinicDetailView({ clinicId }: { clinicId: string }) {
     return (
       <ErrorCallout
         message={getErrorMessage(summary.error)}
-        onRetry={() => void summary.refetch()}
+        onRetry={(): void => void summary.refetch()}
       />
     );
 
@@ -165,7 +170,7 @@ export function ClinicDetailView({ clinicId }: { clinicId: string }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: string }): JSX.Element {
   return (
     <Surface padding="md">
       <dt className="text-xs font-medium" style={{ color: "var(--mp-muted)" }}>

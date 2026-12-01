@@ -2,7 +2,7 @@
 
 import { Button, Flex, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import { useEffect } from "react";
+import { type JSX, useEffect } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ClinicChip } from "@/components/glance";
 import { PageHeader } from "@/components/ui/page-header";
@@ -12,7 +12,7 @@ import { useClinicSummary } from "@/features/clinics/api";
 import { getErrorMessage } from "@/lib/errors";
 import { useMyProvider } from "../api";
 
-export function MyClinicView() {
+export function MyClinicView(): JSX.Element {
   const { user, refresh } = useAuth();
   const provider = useMyProvider(user?.provider?.id ?? null);
   const clinicId = provider.data?.clinicId ?? null;
@@ -32,7 +32,7 @@ export function MyClinicView() {
         loading={provider.isLoading}
         error={provider.isError ? getErrorMessage(provider.error) : null}
         isEmpty={false}
-        onRetry={() => void provider.refetch()}
+        onRetry={(): void => void provider.refetch()}
       >
         {clinicId && (
           <CurrentClinic
@@ -60,7 +60,7 @@ function CurrentClinic({
   location: string | null;
   phone: string | null;
   doctorCount: number | null;
-}) {
+}): JSX.Element {
   return (
     <Surface padding="lg">
       <Flex direction="column" gap="3" align="start">

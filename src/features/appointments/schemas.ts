@@ -57,7 +57,10 @@ export const appointmentDefaults: AppointmentFormValues = {
   reasonForVisit: "",
 };
 
-function scheduleError(dateTime: string, settings: AppointmentSettings) {
+function scheduleError(
+  dateTime: string,
+  settings: AppointmentSettings,
+): string | null {
   const timeMatch = /T(\d{2}):(\d{2})/.exec(dateTime);
   if (
     !timeMatch ||
@@ -74,7 +77,7 @@ function scheduleError(dateTime: string, settings: AppointmentSettings) {
 export function appointmentForm(
   settings: AppointmentSettings | undefined,
   clinicOfProvider: (providerId: string) => string | undefined,
-) {
+): z.ZodType<AppointmentFormValues, AppointmentFormValues> {
   return z
     .object({
       patientId: z.string(),
@@ -84,8 +87,9 @@ export function appointmentForm(
       reasonForVisit: z.string().trim(),
     })
     .superRefine((values, ctx) => {
-      const fail = (path: keyof AppointmentFormValues, message: string) =>
+      function fail(path: keyof AppointmentFormValues, message: string): void {
         ctx.addIssue({ code: "custom", path: [path], message });
+      }
       if (!values.patientId.trim()) fail("patientId", "Patient is required");
       if (!values.providerId.trim()) fail("providerId", "Provider is required");
       if (!values.appointmentDateTime.trim())

@@ -1,6 +1,7 @@
 "use client";
 
 import { Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { type Column, DataTable } from "@/components/data-table";
 import { StatusChip } from "@/components/glance";
@@ -17,7 +18,7 @@ export function PatientAppointments({
 }: {
   patientId: string;
   scopeProviderId: string | null;
-}) {
+}): JSX.Element {
   const list = usePatientAppointments(patientId, scopeProviderId);
 
   const columns: Column<AppointmentListItem>[] = [
@@ -52,7 +53,7 @@ export function PatientAppointments({
       loading={list.isPending}
       error={list.error ? getErrorMessage(list.error) : null}
       isEmpty={(list.data ?? []).length === 0}
-      onRetry={() => void list.refetch()}
+      onRetry={(): void => void list.refetch()}
       skeleton={
         <TableSkeleton columns={["text", "chip", "text", "short"]} rows={4} />
       }
@@ -66,7 +67,7 @@ export function PatientAppointments({
       <DataTable
         columns={columns}
         rows={list.data ?? []}
-        rowLabel={(a) => formatDateTime(a.appointmentDateTime)}
+        rowLabel={(a): string => formatDateTime(a.appointmentDateTime)}
         caption="Appointments"
       />
     </AsyncContent>

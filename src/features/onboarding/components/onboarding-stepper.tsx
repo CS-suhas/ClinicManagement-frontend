@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon } from "@radix-ui/react-icons";
+import type { JSX } from "react";
 
 export function OnboardingStepper({
   labels,
@@ -8,7 +9,7 @@ export function OnboardingStepper({
 }: {
   labels: string[];
   current: number;
-}) {
+}): JSX.Element {
   return (
     <nav aria-label="Onboarding progress">
       <ol className="m-0 flex list-none items-center gap-3 p-0">

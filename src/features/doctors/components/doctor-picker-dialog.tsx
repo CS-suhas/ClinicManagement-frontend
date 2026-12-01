@@ -2,6 +2,7 @@
 
 import { Cross2Icon } from "@radix-ui/react-icons";
 import { Dialog, Flex, IconButton, Spinner, Text } from "@radix-ui/themes";
+import type { JSX } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { SearchField } from "@/components/search-field";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -22,7 +23,7 @@ export function DoctorPickerDialog({
   open,
   onOpenChange,
   onPick,
-}: DoctorPickerDialogProps) {
+}: DoctorPickerDialogProps): JSX.Element {
   const { query, search, setQueryNow } = usePagedSearch();
   const directory = useSearchProviderDirectory(
     { Search: search || undefined, Page: 1, PageSize: 50 },
@@ -31,7 +32,9 @@ export function DoctorPickerDialog({
   const items = directory.data?.items ?? [];
   const loading = directory.isLoading;
   const error = directory.error ? getErrorMessage(directory.error) : null;
-  const reload = () => void directory.refetch();
+  function reload(): void {
+    void directory.refetch();
+  }
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -79,7 +82,7 @@ export function DoctorPickerDialog({
                 <li key={doctor.id}>
                   <button
                     type="button"
-                    onClick={() => onPick(doctor)}
+                    onClick={(): void => onPick(doctor)}
                     className="flex w-full cursor-pointer items-center gap-3 rounded-xl bg-[var(--mp-surface)] p-3 text-left transition-colors hover:bg-[var(--mp-primary-tint)] focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{
                       border: "1px solid var(--mp-paper-deep)",

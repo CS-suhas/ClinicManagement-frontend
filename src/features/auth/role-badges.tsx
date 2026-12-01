@@ -1,4 +1,5 @@
 import { Badge, Flex } from "@radix-ui/themes";
+import type { JSX } from "react";
 import type { Role } from "./schemas";
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -14,7 +15,7 @@ export function RoleBadges({
 }: {
   roles: Role[];
   size?: "1" | "2";
-}) {
+}): JSX.Element {
   if (roles.length === 0)
     return (
       <Badge variant="soft" color="gray" size={size}>

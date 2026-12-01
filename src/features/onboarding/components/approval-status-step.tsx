@@ -2,7 +2,7 @@
 
 import { Button, Flex, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type JSX, useEffect, useState } from "react";
 import { StatusPill } from "@/components/glance";
 import { Surface } from "@/components/ui/surface";
 import { getCurrentUser } from "@/features/auth/api";
@@ -16,7 +16,7 @@ export function ApprovalStatusStep({
 }: {
   status: Exclude<VerificationStatus, "VERIFIED">;
   onRefresh: () => Promise<void>;
-}) {
+}): JSX.Element {
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
@@ -30,17 +30,17 @@ export function ApprovalStatusStep({
         })
         .catch(() => {});
     }, APPROVAL_POLL_MS);
-    return () => window.clearInterval(timer);
+    return (): void => window.clearInterval(timer);
   }, [status, onRefresh]);
 
-  const check = async () => {
+  async function check(): Promise<void> {
     setChecking(true);
     try {
       await onRefresh();
     } finally {
       setChecking(false);
     }
-  };
+  }
 
   if (status === "REJECTED") {
     return (
@@ -106,7 +106,7 @@ export function ApprovalStatusStep({
           variant="soft"
           color="teal"
           loading={checking}
-          onClick={() => void check()}
+          onClick={(): void => void check()}
         >
           Check status
         </Button>

@@ -4,7 +4,7 @@ import {
   MagnifyingGlassIcon,
 } from "@radix-ui/react-icons";
 import { Button, Flex, Heading, Text } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { IconCircle } from "./icon-circle";
 import { Surface } from "./surface";
 
@@ -31,7 +31,7 @@ export function EmptyState({
   filters?: ActiveFilter[];
   onRemoveFilter?: (id: string) => void;
   onClearFilters?: () => void;
-}) {
+}): JSX.Element {
   const noMatches = variant === "no-matches";
   return (
     <Surface padding="lg" className="flex flex-col items-center text-center">
@@ -62,7 +62,7 @@ export function EmptyState({
                 <button
                   type="button"
                   aria-label={`Remove filter ${filter.label}`}
-                  onClick={() => onRemoveFilter?.(filter.id)}
+                  onClick={(): void => onRemoveFilter?.(filter.id)}
                   className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mp-ink)]"
                   style={{
                     background: "var(--mp-primary-tint)",

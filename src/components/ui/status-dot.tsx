@@ -1,3 +1,5 @@
+import type { JSX } from "react";
+
 export type StatusTone = "amber" | "teal" | "red" | "slate" | "blue";
 
 export const STATUS_TONE_COLOR: Record<StatusTone, string> = {
@@ -16,7 +18,7 @@ export function StatusDot({
   tone: StatusTone;
   label: string;
   pulse?: boolean;
-}) {
+}): JSX.Element {
   return (
     <>
       <span

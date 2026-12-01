@@ -9,12 +9,23 @@ import { providerFullName } from "@/features/providers/utils";
 import { getErrorMessage } from "@/lib/errors";
 import { PROVIDER_CHANGES } from "@/lib/query-client";
 
-const statusOf = (p: Provider): VerificationStatus =>
-  p.verificationStatus ?? "PENDING";
+function statusOf(p: Provider): VerificationStatus {
+  return p.verificationStatus ?? "PENDING";
+}
 
 type Decision = "admit" | "decline";
 
-export function useClinicDoctors(clinicId: string | null) {
+export type ClinicDoctors = {
+  doctors: Provider[];
+  byStatus: (status: VerificationStatus) => Provider[];
+  loading: boolean;
+  error: string | null;
+  reload: () => void;
+  verify: (row: Provider) => void;
+  reject: (row: Provider) => void;
+};
+
+export function useClinicDoctors(clinicId: string | null): ClinicDoctors {
   const query = useClinicProviders(clinicId);
   const doctors = query.data ?? [];
 
@@ -34,12 +45,24 @@ export function useClinicDoctors(clinicId: string | null) {
 
   return {
     doctors,
-    byStatus: (status: VerificationStatus) =>
+    byStatus: (status: VerificationStatus): Provider[] =>
       doctors.filter((p) => statusOf(p) === status),
     loading: query.isLoading,
     error: query.error ? getErrorMessage(query.error) : null,
-    reload: () => void query.refetch(),
-    verify: (row: Provider) => decide.mutate({ row, decision: "admit" }),
-    reject: (row: Provider) => decide.mutate({ row, decision: "decline" }),
+    reload,
+    verify,
+    reject,
   };
+
+  function reload(): void {
+    void query.refetch();
+  }
+
+  function verify(row: Provider): void {
+    decide.mutate({ row, decision: "admit" });
+  }
+
+  function reject(row: Provider): void {
+    decide.mutate({ row, decision: "decline" });
+  }
 }

@@ -2,7 +2,7 @@
 
 import { PlusIcon } from "@radix-ui/react-icons";
 import { Button, Flex } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { AsyncContent } from "./async-content";
@@ -59,20 +59,20 @@ export function ListPage({
   emptyText?: string;
   skeleton?: ReactNode;
   children: ReactNode;
-}) {
+}): JSX.Element {
   const searching = list.query !== "" || (activeFilters?.length ?? 0) > 0;
-  const clearAll = () => {
+  function clearAll(): void {
     list.setQuery("");
     for (const filter of activeFilters ?? []) filter.onRemove();
     onClearFilters?.();
-  };
+  }
   const empty = searching ? (
     <EmptyState
       variant="no-matches"
       title={`No ${entityPlural} match`}
       description={emptyText ?? "Try a different search or clear the filters."}
       filters={activeFilters?.map((f) => ({ id: f.id, label: f.label }))}
-      onRemoveFilter={(id) =>
+      onRemoveFilter={(id): void =>
         activeFilters?.find((f) => f.id === id)?.onRemove()
       }
       onClearFilters={clearAll}

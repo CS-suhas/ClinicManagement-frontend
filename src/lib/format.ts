@@ -1,28 +1,31 @@
 import { CLINIC_TIME_ZONE, clinicWallClock } from "./clinic-time";
 
-export const formatDate = (iso: string) =>
-  iso
+export function formatDate(iso: string): string {
+  return iso
     ? new Date(iso).toLocaleDateString(undefined, {
         dateStyle: "medium",
         timeZone: CLINIC_TIME_ZONE,
       })
     : "";
+}
 
-export const formatDateTime = (iso: string) =>
-  iso
+export function formatDateTime(iso: string): string {
+  return iso
     ? new Date(iso).toLocaleString(undefined, {
         dateStyle: "medium",
         timeStyle: "short",
         timeZone: CLINIC_TIME_ZONE,
       })
     : "";
+}
 
-export const toDateTimeLocal = (iso: string) =>
-  iso ? clinicWallClock(Date.parse(iso)) : "";
+export function toDateTimeLocal(iso: string): string {
+  return iso ? clinicWallClock(Date.parse(iso)) : "";
+}
 
 export const FEE_CURRENCY = "LKR";
 
-export function formatFee(fee: number | null | undefined) {
+export function formatFee(fee: number | null | undefined): string {
   if (fee == null) return "—";
   return `${FEE_CURRENCY} ${fee.toLocaleString("en-US", {
     minimumFractionDigits: 2,
@@ -30,5 +33,6 @@ export function formatFee(fee: number | null | undefined) {
   })}`;
 }
 
-export const formatFeeShort = (fee: number) =>
-  `${FEE_CURRENCY} ${fee.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+export function formatFeeShort(fee: number): string {
+  return `${FEE_CURRENCY} ${fee.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+}
