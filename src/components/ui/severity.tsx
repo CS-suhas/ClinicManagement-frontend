@@ -4,7 +4,7 @@ import {
   type AllergySeverity as ApiAllergySeverity,
   allergySeverityValues,
 } from "@/lib/api";
-import { isOneOf } from "@/lib/is-one-of";
+import { isOneOf } from "@/lib/utils";
 
 export type AllergySeverity = ApiAllergySeverity;
 export type SeverityLevel = AllergySeverity | "UNKNOWN";

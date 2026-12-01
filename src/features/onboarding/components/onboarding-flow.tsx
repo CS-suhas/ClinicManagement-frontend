@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type JSX, useCallback, useEffect, useRef, useState } from "react";
 import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
-import { safeNext } from "@/lib/safe-next";
+import { safeNext } from "@/lib/utils";
 import type { DoctorForm, PatientForm } from "../schemas";
 import {
   destinationAfter,

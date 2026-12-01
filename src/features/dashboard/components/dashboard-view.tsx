@@ -27,7 +27,7 @@ import type {
 import { needsSetup } from "@/features/landing/components/landing-cards";
 import { NextAppointmentGlance } from "@/features/landing/components/next-appointment-glance";
 import { QuickLinkCard } from "@/features/landing/components/quick-link-card";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 
 export function DashboardView(): JSX.Element {
   const { user } = useAuth();

@@ -2,8 +2,8 @@
 
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { notify } from "@/components/notifications";
-import { getErrorMessage } from "@/lib/errors";
 import { PROVIDER_CHANGES } from "@/lib/query-client";
+import { getErrorMessage } from "@/lib/utils";
 import { type Decision, decideProvider } from "../api";
 import type { Provider } from "../schemas";
 import { providerFullName } from "../utils";

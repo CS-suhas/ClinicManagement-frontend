@@ -9,7 +9,7 @@ import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 import { IconCircle } from "@/components/ui/icon-circle";
 import { Surface } from "@/components/ui/surface";
-import { formatFee } from "@/lib/format";
+import { formatFee } from "@/lib/money";
 import { DoctorAvatar } from "./doctor-avatar";
 import type { DoctorProfile } from "./doctor-profile";
 

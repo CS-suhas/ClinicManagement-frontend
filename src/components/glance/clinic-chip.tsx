@@ -6,7 +6,7 @@ import type { JSX } from "react";
 import { AvatarStack } from "@/components/ui/avatar-stack";
 import { Chip } from "@/components/ui/chip";
 import { IconCircle } from "@/components/ui/icon-circle";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { useClinicGlance } from "./api";
 import {
   GlanceAction,

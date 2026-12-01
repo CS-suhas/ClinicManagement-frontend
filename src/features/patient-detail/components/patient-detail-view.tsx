@@ -14,8 +14,8 @@ import { PatientAllergiesDialog } from "@/features/patients/components/patient-a
 import type { Patient } from "@/features/patients/schemas";
 import { patientFullName } from "@/features/patients/utils";
 import { useNow } from "@/hooks/use-now";
-import { ageInYears } from "@/lib/age";
-import { getErrorMessage } from "@/lib/errors";
+import { ageInYears } from "@/lib/datetime";
+import { getErrorMessage } from "@/lib/utils";
 import { usePatientAccess } from "../api";
 import { PatientAllergiesSection } from "./patient-allergies-section";
 import { PatientAppointments } from "./patient-appointments";

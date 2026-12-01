@@ -9,7 +9,7 @@ import type {
   PatientRecentVisit,
   PatientSummary,
 } from "@/features/patients/schemas";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/datetime";
 
 export function PatientOverview({
   summary,

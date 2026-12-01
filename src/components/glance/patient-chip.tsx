@@ -15,10 +15,9 @@ import {
 import { StatusDot } from "@/components/ui/status-dot";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useNow } from "@/hooks/use-now";
-import { ageInYears } from "@/lib/age";
 import type { PatientSummaryAllergy } from "@/lib/api";
-import { getErrorMessage } from "@/lib/errors";
-import { formatDayOnly } from "@/lib/relative-time";
+import { ageInYears, formatDayOnly } from "@/lib/datetime";
+import { getErrorMessage } from "@/lib/utils";
 import { usePatientGlance } from "./api";
 import {
   GlanceAction,

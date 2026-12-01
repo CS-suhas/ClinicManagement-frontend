@@ -6,7 +6,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
-import { addDays, localMidnightIso } from "@/lib/dates";
+import { addDays, localMidnightIso } from "@/lib/datetime";
 
 export type RangeMode = "day" | "week" | "month";
 

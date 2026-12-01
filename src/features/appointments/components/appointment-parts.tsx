@@ -12,7 +12,7 @@ import {
 } from "@/components/glance";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { severityLevel } from "@/components/ui/severity";
-import { startsSoon } from "@/lib/relative-time";
+import { startsSoon } from "@/lib/datetime";
 import type {
   AppointmentAction,
   AppointmentListItem,

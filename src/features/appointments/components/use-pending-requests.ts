@@ -1,6 +1,6 @@
 "use client";
 
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { usePendingRequestsQuery } from "../api";
 import type { AppointmentListItem } from "../schemas";
 

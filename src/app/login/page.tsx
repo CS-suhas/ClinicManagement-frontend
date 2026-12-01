@@ -9,8 +9,7 @@ import { PublicNavbar } from "@/components/public-navbar";
 import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
 import { RoleBadges } from "@/features/auth/role-badges";
-import { getErrorMessage } from "@/lib/errors";
-import { safeNext } from "@/lib/safe-next";
+import { getErrorMessage, safeNext } from "@/lib/utils";
 
 function LoginContent(): JSX.Element {
   const searchParams = useSearchParams();

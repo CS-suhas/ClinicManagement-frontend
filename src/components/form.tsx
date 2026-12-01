@@ -28,7 +28,7 @@ import {
 } from "react-hook-form";
 import type { z } from "zod";
 import { ApiError } from "@/lib/api";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { ErrorCallout } from "./error-callout";
 import { FormField } from "./form-field";
 import { SearchField } from "./search-field";

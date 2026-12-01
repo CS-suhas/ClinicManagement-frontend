@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { orNull } from "@/lib/api";
 import { getProvider } from "@/lib/api/gen/providers/providers";
-import { getErrorMessage } from "@/lib/errors";
 import { resourceKey } from "@/lib/query-client";
+import { getErrorMessage } from "@/lib/utils";
 import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
 
 export async function findBookableDoctor(

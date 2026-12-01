@@ -2,11 +2,7 @@
 
 import type { JSX } from "react";
 import { useNow } from "@/hooks/use-now";
-import {
-  formatAbsolute,
-  formatRelative,
-  formatSpan,
-} from "@/lib/relative-time";
+import { formatAbsolute, formatRelative, formatSpan } from "@/lib/datetime";
 
 export function RelativeTime({
   iso,

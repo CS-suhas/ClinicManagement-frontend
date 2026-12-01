@@ -9,8 +9,8 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { providerFullName } from "@/features/providers/utils";
 import { usePagedSearch } from "@/hooks/use-paged-search";
 import { useSearchProviderDirectory } from "@/lib/api/gen/providers/providers";
-import { getErrorMessage } from "@/lib/errors";
-import { formatFee } from "@/lib/format";
+import { formatFee } from "@/lib/money";
+import { getErrorMessage } from "@/lib/utils";
 import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
 
 export type DoctorPickerDialogProps = {

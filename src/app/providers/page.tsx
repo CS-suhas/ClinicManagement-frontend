@@ -1,6 +1,6 @@
-import type { JSX } from "react";
+"use client";
 
-("use client");
+import type { JSX } from "react";
 
 import { ProviderList } from "@/features/providers/components/provider-list";
 

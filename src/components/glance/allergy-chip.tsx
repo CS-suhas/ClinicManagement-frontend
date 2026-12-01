@@ -9,7 +9,7 @@ import {
   severityLevel,
   severityWord,
 } from "@/components/ui/severity";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { useAllergyGlance } from "./api";
 import {
   GlanceAction,

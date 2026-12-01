@@ -28,7 +28,7 @@ import {
   useSearchProviders,
 } from "@/lib/api/gen/providers/providers";
 import { useGetAppointmentSettings } from "@/lib/api/gen/reference-data/reference-data";
-import { localMidnightIso } from "@/lib/dates";
+import { localMidnightIso } from "@/lib/datetime";
 import { resourceKey } from "@/lib/query-client";
 import {
   type AppointmentAction,

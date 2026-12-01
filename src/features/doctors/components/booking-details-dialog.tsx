@@ -14,7 +14,7 @@ import {
 import { type FormEvent, type JSX, useEffect, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/datetime";
 import type { Patient } from "../schemas";
 import { patientFullName } from "../utils";
 import { DoctorAvatar } from "./doctor-avatar";

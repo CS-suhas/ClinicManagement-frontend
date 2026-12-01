@@ -38,7 +38,7 @@ import {
   useUpdateProvider,
   verifyProvider,
 } from "@/lib/api/gen/providers/providers";
-import { toOffsetDateTime } from "@/lib/dates";
+import { toOffsetDateTime } from "@/lib/datetime";
 import { PROVIDER_CHANGES, resourceKey } from "@/lib/query-client";
 import type { Provider, ProviderForm } from "./schemas";
 

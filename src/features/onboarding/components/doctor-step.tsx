@@ -14,7 +14,7 @@ import { useClinicOptions } from "@/features/clinics/api";
 import { providerGenderLabels } from "@/features/providers/schemas";
 import { usePagedSearch } from "@/hooks/use-paged-search";
 import { ApiError, genderValues } from "@/lib/api";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { useRegisterProvider } from "../api";
 import { type DoctorForm, doctorForm } from "../schemas";
 import { COMMON_SPECIALTIES } from "../steps";

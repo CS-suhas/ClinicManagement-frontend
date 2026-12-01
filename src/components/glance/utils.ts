@@ -1,6 +1,5 @@
 import type { AppointmentSettingsResponse } from "@/lib/api";
-import { clinicDateKey } from "@/lib/clinic-time";
-import { toOffsetDateTime } from "@/lib/dates";
+import { clinicDateKey, toOffsetDateTime } from "@/lib/datetime";
 
 export type AppointmentSettings = AppointmentSettingsResponse;
 

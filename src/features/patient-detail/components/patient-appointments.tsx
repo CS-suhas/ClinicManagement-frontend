@@ -8,8 +8,8 @@ import { StatusChip } from "@/components/glance";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import type { AppointmentListItem } from "@/features/patients/schemas";
-import { getErrorMessage } from "@/lib/errors";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/datetime";
+import { getErrorMessage } from "@/lib/utils";
 import { usePatientAppointments } from "../api";
 
 export function PatientAppointments({

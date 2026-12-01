@@ -10,8 +10,8 @@ import {
 } from "@/features/providers/api";
 import type { Provider } from "@/features/providers/schemas";
 import { providerFullName } from "@/features/providers/utils";
-import { getErrorMessage } from "@/lib/errors";
 import { PROVIDER_CHANGES } from "@/lib/query-client";
+import { getErrorMessage } from "@/lib/utils";
 
 export type ApprovalTab = VerificationStatus;
 

@@ -15,7 +15,7 @@ import type { VerificationStatus } from "@/features/auth/schemas";
 import { fetchClinic } from "@/features/providers/api";
 import type { Provider } from "@/features/providers/schemas";
 import { providerFullName } from "@/features/providers/utils";
-import { formatFee } from "@/lib/format";
+import { formatFee } from "@/lib/money";
 import { resourceKey } from "@/lib/query-client";
 import { useClinicDoctors } from "./use-clinic-doctors";
 

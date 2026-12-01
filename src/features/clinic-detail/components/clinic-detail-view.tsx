@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Surface } from "@/components/ui/surface";
 import { useClinicSummary } from "@/features/clinics/api";
 import { mapsSearchUrl } from "@/features/clinics/utils";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 
 export function ClinicDetailView({
   clinicId,

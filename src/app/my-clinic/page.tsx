@@ -1,6 +1,6 @@
-import type { JSX } from "react";
+"use client";
 
-("use client");
+import type { JSX } from "react";
 
 import { MyClinicView } from "@/features/my-clinic/components/my-clinic-view";
 

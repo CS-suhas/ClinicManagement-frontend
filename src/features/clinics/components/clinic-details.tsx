@@ -7,7 +7,7 @@ import {
   GlanceError,
   GlanceSkeleton,
 } from "@/components/glance/glance-popover";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { useClinicSummary } from "../api";
 import type { Clinic } from "../schemas";
 

@@ -2,8 +2,8 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { notify } from "@/components/notifications";
-import { getErrorMessage } from "@/lib/errors";
 import { APPOINTMENT_CHANGES } from "@/lib/query-client";
+import { getErrorMessage } from "@/lib/utils";
 import { transitionAppointment } from "../api";
 import type { AppointmentAction, AppointmentListItem } from "../schemas";
 import { nextAppointmentStatus } from "../utils";

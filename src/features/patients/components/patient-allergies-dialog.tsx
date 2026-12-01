@@ -10,7 +10,7 @@ import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { type Column, DataTable } from "@/components/data-table";
 import { ErrorCallout } from "@/components/error-callout";
 import { SelectInput, TextAreaInput } from "@/components/form";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import {
   useAddPatientAllergy,
   useAllergySeverities,

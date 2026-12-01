@@ -12,9 +12,8 @@ import {
 } from "@/components/form";
 import { FormField } from "@/components/form-field";
 import { useClinicOptions } from "@/features/clinics/api";
-import { toOffsetDateTime } from "@/lib/dates";
-import { getErrorMessage } from "@/lib/errors";
-import { toDateTimeLocal } from "@/lib/format";
+import { toDateTimeLocal, toOffsetDateTime } from "@/lib/datetime";
+import { getErrorMessage } from "@/lib/utils";
 import {
   useAppointmentSettings,
   usePatientById,

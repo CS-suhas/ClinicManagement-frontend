@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import type { Provider } from "@/features/providers/schemas";
 import { providerFullName } from "@/features/providers/utils";
-import { formatFee } from "@/lib/format";
+import { formatFee } from "@/lib/money";
 import { type ApprovalTab, useDoctorApprovals } from "./use-doctor-approvals";
 
 const TABS: { value: ApprovalTab; label: string }[] = [

@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useClinicSummary } from "@/features/clinics/api";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { useMyProvider } from "../api";
 
 export function MyClinicView(): JSX.Element {

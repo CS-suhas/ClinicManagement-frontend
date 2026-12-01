@@ -1,5 +1,5 @@
 import { parseISO } from "date-fns";
-import { clinicDateKey, clinicMinutesOfDay } from "@/lib/clinic-time";
+import { clinicDateKey, clinicMinutesOfDay } from "@/lib/datetime";
 import type { AppointmentSettings } from "../schemas";
 import { clockToMinutes, minutesToClock } from "../utils";
 

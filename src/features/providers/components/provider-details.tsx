@@ -9,8 +9,8 @@ import {
 import { StatusPill } from "@/components/glance/status-chip";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { useCanViewProviderSchedule } from "@/features/doctors/api";
-import { getErrorMessage } from "@/lib/errors";
-import { formatFee } from "@/lib/format";
+import { formatFee } from "@/lib/money";
+import { getErrorMessage } from "@/lib/utils";
 import { useProviderPanel, useProviderUpcoming } from "../api";
 import type { Provider } from "../schemas";
 

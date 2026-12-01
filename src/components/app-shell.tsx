@@ -27,8 +27,8 @@ import { RoleBadges } from "@/features/auth/role-badges";
 import { CommandPalette } from "@/features/command-palette/components/command-palette";
 import { NotificationBell } from "@/features/notification-bell/components/notification-bell";
 import { useMyDashboard } from "@/features/notification-bell/components/use-my-dashboard";
-import { getErrorMessage } from "@/lib/errors";
 import type { PublicAccess } from "@/lib/runtime-config";
+import { getErrorMessage } from "@/lib/utils";
 import { notify } from "./notifications";
 
 const PAGE_BACKGROUND = "var(--mp-bg)";

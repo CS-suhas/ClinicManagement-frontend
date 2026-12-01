@@ -11,8 +11,8 @@ import {
 import { StatusPill } from "@/components/glance/status-chip";
 import { Chip } from "@/components/ui/chip";
 import { SeverityDot } from "@/components/ui/severity";
-import { getErrorMessage } from "@/lib/errors";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/datetime";
+import { getErrorMessage } from "@/lib/utils";
 import { usePatientSummary } from "../api";
 import { ContactButton } from "./contact-button";
 

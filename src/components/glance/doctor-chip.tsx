@@ -7,8 +7,8 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useProviderDecisions } from "@/features/providers/components/use-provider-decisions";
-import { getErrorMessage } from "@/lib/errors";
-import { formatFee } from "@/lib/format";
+import { formatFee } from "@/lib/money";
+import { getErrorMessage } from "@/lib/utils";
 import { useDoctorGlance } from "./api";
 import {
   GlanceAction,

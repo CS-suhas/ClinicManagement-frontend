@@ -7,7 +7,7 @@ import {
   GlanceSkeleton,
 } from "@/components/glance/glance-popover";
 import { PatientChip } from "@/components/glance/patient-chip";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { useAllergyPatients } from "../api";
 import type { AllergyType } from "../schemas";
 

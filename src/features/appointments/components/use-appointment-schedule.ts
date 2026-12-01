@@ -3,8 +3,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { newId } from "@/lib/api";
-import { getErrorMessage } from "@/lib/errors";
 import { APPOINTMENT_CHANGES } from "@/lib/query-client";
+import { getErrorMessage } from "@/lib/utils";
 import {
   createAppointment,
   deleteAppointment,

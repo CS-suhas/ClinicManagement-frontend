@@ -8,7 +8,7 @@ import { AsyncContent } from "@/components/async-content";
 import { PublicNavbar } from "@/components/public-navbar";
 import { SearchField } from "@/components/search-field";
 import { useAllClinics } from "@/features/clinics/api";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { useDirectory } from "../api";
 import { DoctorBookingDialogs } from "./doctor-booking-dialogs";
 import {

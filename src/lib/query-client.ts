@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-query";
 import { notify } from "@/components/notifications";
 import { ApiError } from "./api";
-import { getErrorMessage } from "./errors";
+import { getErrorMessage } from "./utils";
 
 export type Resource =
   | "patients"

@@ -26,8 +26,8 @@ import { findBookableDoctor } from "@/features/doctors/components/use-bookable-d
 import { useBookingGate } from "@/features/doctors/components/use-booking-gate";
 import { useNow } from "@/hooks/use-now";
 import { appointmentStatusValues } from "@/lib/api";
-import { formatDateTime } from "@/lib/format";
-import { isOneOf } from "@/lib/is-one-of";
+import { formatDateTime } from "@/lib/datetime";
+import { isOneOf } from "@/lib/utils";
 import type { AppointmentAction, AppointmentListItem } from "../schemas";
 import {
   type AppointmentScope,

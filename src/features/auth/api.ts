@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
 import { getCurrentUser as fetchCurrentUser } from "@/lib/api/gen/me/me";
 import { session } from "@/lib/auth/session";
-import { isOneOf } from "@/lib/is-one-of";
 import { runtimeConfig } from "@/lib/runtime-config";
+import { isOneOf } from "@/lib/utils";
 import { type CurrentUser, ROLES } from "./schemas";
 
 export const ME_KEY = ["me"];

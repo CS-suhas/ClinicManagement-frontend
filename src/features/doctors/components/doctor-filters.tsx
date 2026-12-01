@@ -8,7 +8,7 @@ import {
   Text,
 } from "@radix-ui/themes";
 import type { JSX, ReactNode } from "react";
-import { formatFeeShort } from "@/lib/format";
+import { formatFeeShort } from "@/lib/money";
 import type { Clinic } from "../schemas";
 
 export const FEE_RANGE = { min: 0, max: 10000, step: 250 };

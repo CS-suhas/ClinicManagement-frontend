@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/datetime";
 import type { Patient, PatientVisit } from "../schemas";
 import { patientFullName } from "../utils";
 

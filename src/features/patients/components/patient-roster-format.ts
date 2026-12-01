@@ -1,4 +1,4 @@
-import { CLINIC_TIME_ZONE } from "@/lib/clinic-time";
+import { CLINIC_TIME_ZONE } from "@/lib/datetime";
 
 export function formatTime(iso: string): string {
   return iso

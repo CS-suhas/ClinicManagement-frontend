@@ -11,7 +11,7 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
-import { formatFee } from "@/lib/format";
+import { formatFee } from "@/lib/money";
 import { useNextFreeSlot } from "../api";
 import { DoctorBookingDialogs } from "./doctor-booking-dialogs";
 import { useBookableDoctor } from "./use-bookable-doctor";

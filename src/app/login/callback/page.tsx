@@ -9,8 +9,7 @@ import { PublicNavbar } from "@/components/public-navbar";
 import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
 import { needsOnboarding } from "@/features/auth/permissions";
-import { getErrorMessage } from "@/lib/errors";
-import { safeNext } from "@/lib/safe-next";
+import { getErrorMessage, safeNext } from "@/lib/utils";
 
 export default function LoginCallbackPage(): JSX.Element {
   const router = useRouter();

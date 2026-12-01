@@ -15,7 +15,7 @@ import {
   useSearchProviderDirectory,
 } from "@/lib/api/gen/providers/providers";
 import { getAppointmentSettings } from "@/lib/api/gen/reference-data/reference-data";
-import { addDays, toOffsetDateTime } from "@/lib/dates";
+import { addDays, toOffsetDateTime } from "@/lib/datetime";
 import { APPOINTMENT_CHANGES, resourceKey } from "@/lib/query-client";
 import { freeSlotStarts, localDayOf, slotCount } from "./utils";
 

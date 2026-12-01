@@ -7,7 +7,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage } from "@/lib/utils";
 import { type PagedSearch, usePagedSearch } from "./use-paged-search";
 
 export const PAGE_SIZE = 20;
