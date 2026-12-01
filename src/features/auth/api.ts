@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
 import { getCurrentUser as fetchCurrentUser } from "@/lib/api/gen/me/me";
 import { session } from "@/lib/auth/session";
+import type { PublicAccess } from "@/lib/runtime-config";
 import { runtimeConfig } from "@/lib/runtime-config";
 import { isOneOf } from "@/lib/utils";
 import { type CurrentUser, ROLES } from "./schemas";
@@ -29,9 +30,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   }
 }
 
-export function usePublicAccess():
-  | Awaited<ReturnType<typeof runtimeConfig.publicAccess>>
-  | undefined {
+export function usePublicAccess(): PublicAccess | undefined {
   return useQuery({
     queryKey: ["public-access"],
     queryFn: () => runtimeConfig.publicAccess(),

@@ -1,5 +1,6 @@
 import type { JSX } from "react";
-import { PatientDetailView, type PatientTab } from "./patient-detail-view";
+import type { PatientTab } from "../types";
+import { PatientDetailView } from "./patient-detail-view";
 
 const TABS: PatientTab[] = ["overview", "appointments", "allergies"];
 

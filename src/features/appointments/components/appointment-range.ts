@@ -7,14 +7,7 @@ import {
   startOfWeek,
 } from "date-fns";
 import { addDays, localMidnightIso } from "@/lib/datetime";
-
-export type RangeMode = "day" | "week" | "month";
-
-export type DateRange = {
-  from: string;
-  to: string;
-  days: string[];
-};
+import type { DateRange, RangeMode } from "../types";
 
 const MONDAY = { weekStartsOn: 1 } as const;
 function toKey(date: Date): string {

@@ -6,6 +6,7 @@ import { APPOINTMENT_CHANGES } from "@/lib/query-client";
 import { getErrorMessage } from "@/lib/utils";
 import { transitionAppointment } from "../api";
 import type { AppointmentAction, AppointmentListItem } from "../schemas";
+import type { PendingAction } from "../types";
 import { nextAppointmentStatus } from "../utils";
 
 export const ACTION_LABEL: Record<AppointmentAction, string> = {
@@ -34,11 +35,6 @@ const FAILURE: Record<AppointmentAction, string> = {
   decline: "Could not reject appointment",
   complete: "Could not complete appointment",
   cancel: "Could not cancel appointment",
-};
-
-export type PendingAction = {
-  item: AppointmentListItem;
-  action: AppointmentAction;
 };
 
 export function useAppointmentActions(): {

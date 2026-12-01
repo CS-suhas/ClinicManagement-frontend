@@ -19,10 +19,11 @@ import { formatFee } from "@/lib/money";
 import { getErrorMessage } from "@/lib/utils";
 import { useDeleteProvider, useProviderList } from "../api";
 import { type Provider, providerGenderLabels } from "../schemas";
+import type { Decision } from "../types";
 import { providerFullName } from "../utils";
 import { ProviderDetails } from "./provider-details";
 import { ProviderFormDialog } from "./provider-form-dialog";
-import { type Decision, useProviderDecisions } from "./use-provider-decisions";
+import { useProviderDecisions } from "./use-provider-decisions";
 
 const DECISION_TITLE_VERB: Record<Decision, string> = {
   verify: "Verify",

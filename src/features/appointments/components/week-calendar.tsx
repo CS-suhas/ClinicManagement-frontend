@@ -3,12 +3,12 @@
 import type { JSX } from "react";
 import { Surface } from "@/components/ui/surface";
 import type { AppointmentListItem } from "../schemas";
+import type { ClinicWindow, GridCommon } from "../types";
 import { AppointmentBlock } from "./appointment-parts";
 import { dayHeading } from "./appointment-range";
-import { type GridCommon, viewFor } from "./day-calendar";
+import { viewFor } from "./day-calendar";
 import { NowLine } from "./now-line";
 import {
-  type ClinicWindow,
   calendarPxPerMinute,
   clock24,
   dateKeyOf,

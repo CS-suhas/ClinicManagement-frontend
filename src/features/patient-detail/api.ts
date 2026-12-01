@@ -1,23 +1,15 @@
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
-import {
-  type searchAppointments,
-  useSearchAppointments,
-} from "@/lib/api/gen/appointments/appointments";
-
-type AppointmentSearchPage = Awaited<ReturnType<typeof searchAppointments>>;
-
-export type PatientAccess =
-  | { state: "checking" }
-  | { state: "denied" }
-  | { state: "allowed"; readOnly: boolean };
+import type { AppointmentListResponse, Query } from "@/lib/api";
+import { useSearchAppointments } from "@/lib/api/gen/appointments/appointments";
+import type { PatientAccess } from "./types";
 
 function useHasSeenPatient(
   patientId: string,
   providerId: string,
   enabled: boolean,
-): ReturnType<typeof useSearchAppointments<boolean>> {
-  return useSearchAppointments(
+): Query<boolean> {
+  const query = useSearchAppointments(
     {
       PatientId: patientId,
       ProviderId: providerId,
@@ -26,6 +18,7 @@ function useHasSeenPatient(
     },
     { query: { enabled, select: (page) => page.totalCount > 0 } },
   );
+  return query;
 }
 
 export function usePatientAccess(patientId: string): PatientAccess {
@@ -48,8 +41,8 @@ export function usePatientAccess(patientId: string): PatientAccess {
 export function usePatientAppointments(
   patientId: string,
   scopeProviderId: string | null,
-): ReturnType<typeof useSearchAppointments<AppointmentSearchPage["items"]>> {
-  return useSearchAppointments(
+): Query<AppointmentListResponse[]> {
+  const query = useSearchAppointments(
     {
       PatientId: patientId,
       ProviderId: scopeProviderId ?? undefined,
@@ -67,4 +60,5 @@ export function usePatientAppointments(
       },
     },
   );
+  return query;
 }

@@ -1,30 +1,17 @@
 "use client";
 
-import { type UseMutationResult, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { notify } from "@/components/notifications";
 import { PROVIDER_CHANGES } from "@/lib/query-client";
 import { getErrorMessage } from "@/lib/utils";
-import { type Decision, decideProvider } from "../api";
+import { decideProvider } from "../api";
 import type { Provider } from "../schemas";
+import type { Decision, DecisionTarget, ProviderDecisions } from "../types";
 import { providerFullName } from "../utils";
-
-export type { Decision };
 
 const DECISION_VERB: Record<Decision, string> = {
   verify: "verified",
   reject: "rejected",
-};
-
-type DecisionTarget = Pick<Provider, "id" | "firstName" | "lastName">;
-
-export type ProviderDecisions = {
-  decide: (provider: DecisionTarget, decision: Decision) => void;
-  deciding: boolean;
-  bulk: UseMutationResult<
-    { decision: Decision; done: number; failed: number },
-    Error,
-    { decision: Decision; targets: Provider[] }
-  >;
 };
 
 export function useProviderDecisions(): ProviderDecisions {

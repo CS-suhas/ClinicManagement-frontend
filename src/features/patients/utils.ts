@@ -3,12 +3,7 @@ import type {
   PatientListItem,
   PatientRow,
 } from "./schemas";
-
-export type PatientVisits = {
-  latestVisit?: AppointmentListItem;
-  lastVisit?: AppointmentListItem;
-  nextVisit?: AppointmentListItem;
-};
+import type { PatientVisits } from "./types";
 
 export function patientFullName(patient: {
   firstName: string;

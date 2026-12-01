@@ -1,9 +1,8 @@
 import { parseISO } from "date-fns";
 import { clinicDateKey, clinicMinutesOfDay } from "@/lib/datetime";
 import type { AppointmentSettings } from "../schemas";
+import type { ClinicWindow } from "../types";
 import { clockToMinutes, minutesToClock } from "../utils";
-
-export type AppointmentView = "month" | "day" | "week" | "list";
 
 const BASE_PX_PER_MINUTE = 2.5;
 
@@ -28,12 +27,6 @@ export function dateKeyOf(iso: string): string {
 export function minutesOfDay(ms: number): number {
   return clinicMinutesOfDay(ms);
 }
-
-export type ClinicWindow = {
-  opening: number;
-  closing: number;
-  duration: number;
-};
 
 export function clinicWindow(settings: AppointmentSettings): ClinicWindow {
   return {

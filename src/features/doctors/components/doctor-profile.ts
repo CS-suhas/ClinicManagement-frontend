@@ -1,27 +1,13 @@
 import type { ProviderGender } from "@/features/providers/schemas";
 import { providerFullName } from "@/features/providers/utils";
 import type { Clinic, ProviderDirectoryEntry } from "../schemas";
+import type { DoctorProfile } from "../types";
 
 const GENDER_KEYS = {
   MALE: "male",
   FEMALE: "female",
   OTHER: "other",
 } as const satisfies Record<ProviderGender, string>;
-
-export type DoctorProfile = {
-  id: string;
-  name: string;
-  specialties: string[];
-  clinicId: string;
-  clinicName: string;
-  location: string | null;
-  phone: string | null;
-  qualifications?: string;
-  rating?: number;
-  experienceYears?: number;
-  consultationFee?: number;
-  gender?: (typeof GENDER_KEYS)[keyof typeof GENDER_KEYS];
-};
 
 export function toDoctorProfile(
   provider: ProviderDirectoryEntry,

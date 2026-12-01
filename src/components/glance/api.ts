@@ -1,4 +1,4 @@
-import { type UseQueryResult, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
 import type { CurrentUser } from "@/features/auth/schemas";
@@ -10,6 +10,7 @@ import {
 } from "@/features/doctors/api";
 import { localDayOf } from "@/features/doctors/utils";
 import { usePatientSummary } from "@/features/patients/api";
+import type { Query } from "@/lib/api";
 import {
   type ClinicResponse,
   isForbidden,
@@ -74,7 +75,7 @@ async function loadDoctorGlance(
 export function useDoctorGlance(
   providerId: string,
   enabled: boolean,
-): UseQueryResult<DoctorGlance, Error> {
+): Query<DoctorGlance> {
   const { user } = useAuth();
   return useQuery({
     queryKey: resourceKey("providers", providerId, "glance", user?.subject),
@@ -96,7 +97,7 @@ async function loadAllergyPatientCount(
 export function useAllergyGlance(
   allergyId: string,
   enabled: boolean,
-): UseQueryResult<Awaited<ReturnType<typeof loadAllergyPatientCount>>, Error> {
+): Query<{ patientCount: number } | null> {
   const { user } = useAuth();
   const allowed = hasRole(user, "admin", "clinicadmin", "doctor");
   return useQuery({

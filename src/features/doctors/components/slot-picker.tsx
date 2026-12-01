@@ -3,7 +3,8 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import { Flex, Heading, IconButton, Text } from "@radix-ui/themes";
 import { type JSX, useRef } from "react";
-import { type SlotPeriod, type TimeSlot, toDateKey } from "./time-slots";
+import type { SlotPeriod, TimeSlot } from "../types";
+import { toDateKey } from "./time-slots";
 
 const PERIODS: SlotPeriod[] = ["Morning", "Afternoon", "Evening"];
 

@@ -4,9 +4,10 @@ import { Flex, Text } from "@radix-ui/themes";
 import type { JSX } from "react";
 import { Surface } from "@/components/ui/surface";
 import type { AppointmentListItem } from "../schemas";
+import type { GridCommon } from "../types";
 import { AppointmentCard } from "./appointment-parts";
 import { dayHeading } from "./appointment-range";
-import { type GridCommon, viewFor } from "./day-calendar";
+import { viewFor } from "./day-calendar";
 import { itemsOn } from "./month-calendar";
 import { toneOf } from "./schedule-time";
 

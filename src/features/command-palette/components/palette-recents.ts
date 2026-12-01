@@ -1,7 +1,4 @@
-export type PaletteRecent = {
-  href: string;
-  label: string;
-};
+import type { PaletteRecent } from "../types";
 
 export const PALETTE_RECENTS_KEY = "medipulse:palette-recents";
 const MAX_RECENTS = 5;

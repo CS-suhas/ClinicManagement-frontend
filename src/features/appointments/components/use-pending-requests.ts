@@ -2,17 +2,9 @@
 
 import { getErrorMessage } from "@/lib/utils";
 import { usePendingRequestsQuery } from "../api";
-import type { AppointmentListItem } from "../schemas";
+import type { PendingRequestsResult } from "../types";
 
 const PAGE_SIZE = 50;
-
-export type PendingRequestsResult = {
-  items: AppointmentListItem[];
-  more: boolean;
-  error: string | null;
-  loading: boolean;
-  reload: () => void;
-};
 
 export function usePendingRequests(
   providerId: string | null,

@@ -7,6 +7,7 @@ import {
   type AppointmentSettings,
   type AppointmentStatus,
 } from "./schemas";
+import type { ActingUser, ActionTarget, AppointmentScope } from "./types";
 
 export function clockToMinutes(time: string): number | null {
   const match = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(time);
@@ -67,9 +68,6 @@ export function nextAppointmentStatus(
   return rule.from.includes(status) ? rule.to : null;
 }
 
-type ActingUser = Pick<CurrentUser, "roles" | "patient" | "provider">;
-type ActionTarget = Pick<AppointmentListItem, "patientId" | "providerId">;
-
 export function canActOnAppointment(
   appointment: ActionTarget,
   action: AppointmentAction,
@@ -98,13 +96,6 @@ export function appointmentActionsFor(
       canActOnAppointment(appointment, action, user),
   );
 }
-
-export type AppointmentScope =
-  | { mode: "all"; canWrite: boolean }
-  | { mode: "clinic"; clinicId: string; clinicIds: string[] }
-  | { mode: "provider"; providerId: string }
-  | { mode: "patient"; patientId: string }
-  | { mode: "none" };
 
 export function appointmentScopeFor(
   user: Pick<

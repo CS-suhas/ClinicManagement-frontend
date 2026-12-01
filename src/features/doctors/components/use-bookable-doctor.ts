@@ -5,7 +5,8 @@ import { orNull } from "@/lib/api";
 import { getProvider } from "@/lib/api/gen/providers/providers";
 import { resourceKey } from "@/lib/query-client";
 import { getErrorMessage } from "@/lib/utils";
-import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
+import type { BookableDoctorResult, DoctorProfile } from "../types";
+import { toDoctorProfile } from "./doctor-profile";
 
 export async function findBookableDoctor(
   providerId: string,
@@ -15,13 +16,6 @@ export async function findBookableDoctor(
     ? toDoctorProfile(provider, undefined)
     : null;
 }
-
-export type BookableDoctorResult = {
-  data: DoctorProfile | null | undefined;
-  loading: boolean;
-  error: string | null;
-  reload: () => void;
-};
 
 export function useBookableDoctor(providerId: string): BookableDoctorResult {
   const query = useQuery({

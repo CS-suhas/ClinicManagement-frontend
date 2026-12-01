@@ -1,9 +1,13 @@
-import {
-  keepPreviousData,
-  type UseQueryResult,
-  useQuery,
-} from "@tanstack/react-query";
-import type { ErrorType } from "@/lib/api/fetcher";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import type {
+  CreatedResponse,
+  PagedResponseOfAppointmentListResponse,
+  PagedResponseOfPatientListItemResponse,
+  PagedResponseOfProviderResponse,
+  PatientResponse,
+  ProviderResponse,
+  Query,
+} from "@/lib/api";
 import {
   bookAppointment,
   cancelAppointment,
@@ -16,14 +20,10 @@ import {
   useSearchAppointments,
 } from "@/lib/api/gen/appointments/appointments";
 import {
-  type getPatient,
-  type searchPatients,
   useGetPatient,
   useSearchPatients,
 } from "@/lib/api/gen/patients/patients";
 import {
-  type getProviders,
-  type searchProviders,
   useGetProviders,
   useSearchProviders,
 } from "@/lib/api/gen/providers/providers";
@@ -37,14 +37,13 @@ import {
   type AppointmentSettings,
   appointmentSettingsSchema,
 } from "./schemas";
-import { type AppointmentScope, scopeFilter } from "./utils";
+import type { AppointmentScope, DateWindow } from "./types";
+import { scopeFilter } from "./utils";
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;
 const PENDING_PAGE_SIZE = 50;
 const OPTIONS_PAGE = { Page: 1, PageSize: 100 };
-
-export type DateRange = { from: string; to: string };
 
 function byStart(a: AppointmentListItem, b: AppointmentListItem): number {
   return Date.parse(a.appointmentDateTime) - Date.parse(b.appointmentDateTime);
@@ -52,7 +51,7 @@ function byStart(a: AppointmentListItem, b: AppointmentListItem): number {
 
 async function fetchRange(
   scope: AppointmentScope,
-  range: DateRange,
+  range: DateWindow,
 ): Promise<AppointmentListItem[]> {
   const filter = scopeFilter(scope);
   if (!filter) return [];
@@ -75,9 +74,9 @@ async function fetchRange(
 }
 
 export function useAppointmentRange(
-  range: DateRange | null,
+  range: DateWindow | null,
   scope: AppointmentScope,
-): UseQueryResult<AppointmentListItem[], Error> {
+): Query<AppointmentListItem[]> {
   return useQuery({
     queryKey: resourceKey(
       "appointments",
@@ -95,11 +94,8 @@ export function useAppointmentRange(
 export function usePendingRequestsQuery(
   providerId: string | null,
   todayKey: string | null,
-): UseQueryResult<
-  Awaited<ReturnType<typeof searchAppointments>> | undefined,
-  ErrorType<unknown> | null
-> {
-  return useSearchAppointments(
+): Query<PagedResponseOfAppointmentListResponse> {
+  const query = useSearchAppointments(
     {
       ProviderId: providerId ?? undefined,
       Status: "REQUESTED",
@@ -109,13 +105,11 @@ export function usePendingRequestsQuery(
     },
     { query: { enabled: !!providerId && !!todayKey } },
   );
+  return query;
 }
 
-export function useAppointmentSettings(): UseQueryResult<
-  AppointmentSettings | undefined,
-  ErrorType<unknown> | null
-> {
-  return useGetAppointmentSettings({
+export function useAppointmentSettings(): Query<AppointmentSettings> {
+  const query = useGetAppointmentSettings({
     query: {
       select: (raw) => {
         const parsed = appointmentSettingsSchema.safeParse(raw);
@@ -125,65 +119,57 @@ export function useAppointmentSettings(): UseQueryResult<
       },
     },
   });
+  return query;
 }
 
-export function useProviders(
-  enabled: boolean,
-): UseQueryResult<
-  Awaited<ReturnType<typeof getProviders>> | undefined,
-  ErrorType<unknown> | null
-> {
-  return useGetProviders({ query: { enabled } });
+export function useProviders(enabled: boolean): Query<ProviderResponse[]> {
+  const query = useGetProviders({ query: { enabled } });
+  return query;
 }
 
 export function usePatientOptions(
   search: string,
-): UseQueryResult<
-  Awaited<ReturnType<typeof searchPatients>> | undefined,
-  ErrorType<unknown> | null
-> {
-  return useSearchPatients({ Search: search || undefined, ...OPTIONS_PAGE });
+): Query<PagedResponseOfPatientListItemResponse> {
+  const query = useSearchPatients({
+    Search: search || undefined,
+    ...OPTIONS_PAGE,
+  });
+  return query;
 }
 
 export function useProviderOptions(
   clinicId: string,
   search: string,
-): UseQueryResult<
-  Awaited<ReturnType<typeof searchProviders>> | undefined,
-  ErrorType<unknown> | null
-> {
-  return useSearchProviders(
+): Query<PagedResponseOfProviderResponse> {
+  const query = useSearchProviders(
     { clinicId, Search: search || undefined, ...OPTIONS_PAGE },
     { query: { enabled: clinicId !== "" } },
   );
+  return query;
 }
 
-export function usePatientById(
-  id: string | undefined,
-): UseQueryResult<
-  Awaited<ReturnType<typeof getPatient>> | undefined,
-  ErrorType<unknown> | null
-> {
-  return useGetPatient(id ?? "", { query: { enabled: id !== undefined } });
+export function usePatientById(id: string | undefined): Query<PatientResponse> {
+  const query = useGetPatient(id ?? "", {
+    query: { enabled: id !== undefined },
+  });
+  return query;
 }
 
 export function createAppointment(
   id: string,
   input: AppointmentInput,
-): ReturnType<typeof bookAppointment> {
+): Promise<CreatedResponse> {
   return bookAppointment({ id, ...input });
 }
 
 export function updateAppointment(
   id: string,
   input: AppointmentInput,
-): ReturnType<typeof updateAppointmentRequest> {
+): Promise<void> {
   return updateAppointmentRequest(id, { id, ...input });
 }
 
-export function deleteAppointment(
-  id: string,
-): ReturnType<typeof deleteAppointmentRequest> {
+export function deleteAppointment(id: string): Promise<void> {
   return deleteAppointmentRequest(id);
 }
 

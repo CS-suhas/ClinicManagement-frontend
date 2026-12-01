@@ -1,11 +1,7 @@
 "use client";
 
 import { useDashboard } from "@/features/dashboard/api";
-
-export type MyDashboardResult = {
-  data: NonNullable<ReturnType<typeof useDashboard>["data"]> | null;
-  reload: () => void;
-};
+import type { MyDashboardResult } from "../types";
 
 export function useMyDashboard(userKey: string | null): MyDashboardResult {
   const { data, refetch } = useDashboard(userKey !== null);

@@ -1,10 +1,10 @@
 "use client";
 
 import { type JSX, Suspense } from "react";
+import type { BookingGate } from "../types";
 import { BookingAccessDialog } from "./booking-access-dialog";
 import { BookingDetailsDialog } from "./booking-details-dialog";
 import { BookingDialog } from "./booking-dialog";
-import type { BookingGate } from "./use-booking-gate";
 
 export function DoctorBookingDialogs({
   gate,

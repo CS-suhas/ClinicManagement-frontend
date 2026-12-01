@@ -10,8 +10,8 @@ import type { JSX, ReactNode } from "react";
 import { IconCircle } from "@/components/ui/icon-circle";
 import { Surface } from "@/components/ui/surface";
 import { formatFee } from "@/lib/money";
+import type { DoctorProfile } from "../types";
 import { DoctorAvatar } from "./doctor-avatar";
-import type { DoctorProfile } from "./doctor-profile";
 
 function Fact({
   icon,

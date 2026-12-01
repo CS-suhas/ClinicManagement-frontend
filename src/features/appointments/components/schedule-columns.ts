@@ -1,12 +1,6 @@
 import type { AppointmentListItem, Provider } from "../schemas";
-import { type AppointmentScope, fullName } from "../utils";
-
-export type ScheduleColumn = {
-  id: string;
-  name: string;
-  specialty: string;
-  isYou: boolean;
-};
+import type { AppointmentScope, ScheduleColumn } from "../types";
+import { fullName } from "../utils";
 
 export function buildColumns(
   scope: AppointmentScope,

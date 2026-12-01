@@ -10,14 +10,9 @@ import {
 import type { JSX, ReactNode } from "react";
 import { formatFeeShort } from "@/lib/money";
 import type { Clinic } from "../schemas";
+import type { DoctorFilterValues } from "../types";
 
 export const FEE_RANGE = { min: 0, max: 10000, step: 250 };
-
-export type DoctorFilterValues = {
-  gender: "all" | "male" | "female" | "other";
-  specialty: string;
-  fee: [number, number];
-};
 
 export const DEFAULT_FILTERS: DoctorFilterValues = {
   gender: "all",

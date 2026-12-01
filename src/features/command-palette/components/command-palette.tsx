@@ -7,22 +7,9 @@ import { type JSX, type KeyboardEvent, useEffect, useState } from "react";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { canAccessRoute, NAV_ITEMS } from "@/features/auth/permissions";
 import type { CurrentUser } from "@/features/auth/schemas";
-import {
-  type PaletteRecent,
-  readRecents,
-  rememberRecent,
-} from "./palette-recents";
+import type { Group, PaletteOption, PaletteRecent } from "../types";
+import { readRecents, rememberRecent } from "./palette-recents";
 import { usePaletteSearch } from "./use-palette-search";
-
-type Group = "Recent" | "Pages" | "Patients" | "Doctors" | "Clinics";
-
-type PaletteOption = {
-  key: string;
-  group: Group;
-  label: string;
-  detail?: string;
-  href: string;
-};
 
 const GROUP_ORDER: Group[] = [
   "Recent",

@@ -8,20 +8,9 @@ import {
   PersonIcon,
   PlusIcon,
 } from "@radix-ui/react-icons";
-import type { ReactNode } from "react";
 import type { CurrentUser } from "@/features/auth/schemas";
 import type { MeDashboard } from "@/features/dashboard/schemas";
-import type { LinkTone } from "./quick-link-card";
-
-export type LinkCard = {
-  href: string;
-  title: string;
-  hint: string;
-  icon: ReactNode;
-  count?: number | null;
-  tone: LinkTone;
-  rank: number;
-};
+import type { LinkCard } from "../types";
 
 export const MAX_LANDING_CARDS = 6;
 

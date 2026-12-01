@@ -1,21 +1,13 @@
 import { parseISO } from "date-fns";
 import { addDays, clinicDateKey, toOffsetDateTime } from "@/lib/datetime";
 import type { AppointmentSettings } from "../schemas";
+import type { SlotPeriod, TimeSlot } from "../types";
 import {
   clockToMinutes,
   isWithinClinicHours,
   minutesToClock,
   overlapsBusyStart,
 } from "../utils";
-
-export type SlotPeriod = "Morning" | "Afternoon" | "Evening";
-
-export type TimeSlot = {
-  value: string;
-  label: string;
-  period: SlotPeriod;
-  unavailable: boolean;
-};
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");

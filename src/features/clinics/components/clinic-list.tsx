@@ -9,13 +9,9 @@ import { ListPage } from "@/components/list-page";
 import { RowActions } from "@/components/row-actions";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { PAGE_SIZE } from "@/hooks/use-paged-list";
-import {
-  type ClinicDoctorPreview,
-  useClinicDoctorPreview,
-  useClinicList,
-  useDeleteClinic,
-} from "../api";
+import { useClinicDoctorPreview, useClinicList, useDeleteClinic } from "../api";
 import type { Clinic } from "../schemas";
+import type { ClinicDoctorPreview } from "../types";
 import { mapsSearchUrl } from "../utils";
 import { ClinicDetails } from "./clinic-details";
 import { ClinicFormDialog } from "./clinic-form-dialog";

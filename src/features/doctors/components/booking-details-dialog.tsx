@@ -16,9 +16,9 @@ import { FormField } from "@/components/form-field";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { formatDateTime } from "@/lib/datetime";
 import type { Patient } from "../schemas";
+import type { BookingChoice, BookingDetails } from "../types";
 import { patientFullName } from "../utils";
 import { DoctorAvatar } from "./doctor-avatar";
-import type { BookingChoice, BookingDetails } from "./use-doctor-booking";
 
 export type BookingDetailsDialogProps = {
   choice: BookingChoice | null;

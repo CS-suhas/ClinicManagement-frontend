@@ -11,7 +11,8 @@ import { usePagedSearch } from "@/hooks/use-paged-search";
 import { useSearchProviderDirectory } from "@/lib/api/gen/providers/providers";
 import { formatFee } from "@/lib/money";
 import { getErrorMessage } from "@/lib/utils";
-import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
+import type { DoctorProfile } from "../types";
+import { toDoctorProfile } from "./doctor-profile";
 
 export type DoctorPickerDialogProps = {
   open: boolean;

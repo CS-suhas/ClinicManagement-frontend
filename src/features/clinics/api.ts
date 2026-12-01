@@ -1,9 +1,4 @@
-import {
-  type UseMutationResult,
-  type UseQueryResult,
-  useMutation,
-  useQuery,
-} from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
 import {
@@ -11,21 +6,17 @@ import {
   pageQuery,
   usePagedList,
 } from "@/hooks/use-paged-list";
-import {
-  type ApiError,
-  type ClinicResponse,
-  newId,
-  orNull,
-  type ProviderResponse,
+import type {
+  ClinicListItemResponse,
+  Mutation,
+  PagedResponseOfClinicListItemResponse,
+  Query,
 } from "@/lib/api";
+import { newId, orNull, type ProviderResponse } from "@/lib/api";
 import {
-  type createClinic,
   deleteClinic as deleteClinicById,
   getClinicSummary,
-  type getClinics,
   getSearchClinicsQueryOptions,
-  type searchClinics,
-  type updateClinic,
   useCreateClinic,
   useGetClinics,
   useSearchClinics,
@@ -37,29 +28,16 @@ import {
 } from "@/lib/api/gen/providers/providers";
 import { resourceKey } from "@/lib/query-client";
 import type { ClinicForm } from "./schemas";
+import type {
+  ClinicDoctorPreview,
+  ClinicDoctorRef,
+  ClinicSummary,
+} from "./types";
 
 const TOP_DOCTORS = 5;
 const PREVIEW_DOCTORS = 8;
 const DIRECTORY_PAGE_SIZE = 100;
 const MAX_DIRECTORY_PAGES = 5;
-
-export type ClinicDoctorRef = Pick<
-  ProviderResponse,
-  "id" | "firstName" | "lastName" | "specialty"
->;
-
-export type ClinicDoctorPreview = {
-  count: number;
-  doctors: ClinicDoctorRef[];
-};
-
-export type ClinicSummary = {
-  clinic: ClinicResponse | null;
-  providerCount: number;
-  providers: ClinicDoctorRef[];
-  topSpecialties: string[];
-  todayAppointmentCount: number | null;
-};
 
 const EMPTY_SUMMARY: ClinicSummary = {
   clinic: null,
@@ -83,9 +61,7 @@ function toDoctorRef({
   };
 }
 
-export function useClinicList(): PagedList<
-  Awaited<ReturnType<typeof searchClinics>>
-> {
+export function useClinicList(): PagedList<PagedResponseOfClinicListItemResponse> {
   return usePagedList((page) => getSearchClinicsQueryOptions(pageQuery(page)));
 }
 
@@ -97,13 +73,7 @@ export function useSaveClinic() {
   const update = useUpdateClinic({
     mutation: { meta: { invalidates, success: "Clinic saved" } },
   });
-  return (
-    id: string | undefined,
-    values: ClinicForm,
-  ): Promise<
-    | Awaited<ReturnType<typeof createClinic>>
-    | Awaited<ReturnType<typeof updateClinic>>
-  > =>
+  return (id: string | undefined, values: ClinicForm): Promise<unknown> =>
     id
       ? update.mutateAsync({ id, data: { id, ...values } })
       : create.mutateAsync({ data: { id: newId(), ...values } });
@@ -122,7 +92,7 @@ async function deleteClinic(id: string): Promise<void> {
   await deleteClinicById(id);
 }
 
-export function useDeleteClinic(): UseMutationResult<void, Error, string> {
+export function useDeleteClinic(): Mutation<void, string> {
   return useMutation({
     meta: {
       invalidates: ["clinics", "dashboard"],
@@ -156,9 +126,8 @@ async function fetchDoctorPreviews(): Promise<
   return byClinic;
 }
 
-export function useClinicDoctorPreview(): UseQueryResult<
-  Record<string, ClinicDoctorPreview>,
-  Error
+export function useClinicDoctorPreview(): Query<
+  Record<string, ClinicDoctorPreview>
 > {
   return useQuery({
     queryKey: resourceKey("clinics", "doctor-preview"),
@@ -182,7 +151,7 @@ async function fetchClinicSummary(
 export function useClinicSummary(
   clinicId: string | null,
   enabled = true,
-): UseQueryResult<ClinicSummary, Error> {
+): Query<ClinicSummary> {
   const { user } = useAuth();
   const staff =
     hasRole(user, "admin") ||
@@ -199,22 +168,16 @@ export function useClinicSummary(
 
 export function useClinicOptions(
   search: string,
-): UseQueryResult<
-  Awaited<ReturnType<typeof searchClinics>> | undefined,
-  ApiError | null
-> {
-  return useSearchClinics({
+): Query<PagedResponseOfClinicListItemResponse> {
+  const query = useSearchClinics({
     Search: search || undefined,
     Page: 1,
     PageSize: 100,
   });
+  return query;
 }
 
-export function useAllClinics(
-  enabled = true,
-): UseQueryResult<
-  Awaited<ReturnType<typeof getClinics>> | undefined,
-  ApiError | null
-> {
-  return useGetClinics({ query: { enabled } });
+export function useAllClinics(enabled = true): Query<ClinicListItemResponse[]> {
+  const query = useGetClinics({ query: { enabled } });
+  return query;
 }

@@ -2,16 +2,16 @@
 
 import type { JSX } from "react";
 import { Surface } from "@/components/ui/surface";
-import type { AppointmentAction, AppointmentListItem } from "../schemas";
-import type { AppointmentScope } from "../utils";
+import type { AppointmentListItem } from "../schemas";
+import type { ClinicWindow, GridCommon, ScheduleColumn } from "../types";
+
 import {
   AppointmentBlock,
   type AppointmentViewProps,
 } from "./appointment-parts";
 import { NowLine } from "./now-line";
-import type { ScheduleColumn } from "./schedule-columns";
+
 import {
-  type ClinicWindow,
   calendarPxPerMinute,
   clock24,
   minutesOfDay,
@@ -20,15 +20,6 @@ import {
 
 const GUTTER = 64;
 const COLUMN_MIN_WIDTH = 200;
-
-export type GridCommon = {
-  scope: AppointmentScope;
-  now: number | null;
-  actionsFor: (item: AppointmentListItem) => AppointmentAction[];
-  onAct: (item: AppointmentListItem, action: AppointmentAction) => void;
-  onEdit?: (item: AppointmentListItem) => void;
-  showAllergy: boolean;
-};
 
 export function DayCalendar({
   columns,

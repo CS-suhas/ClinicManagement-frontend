@@ -11,12 +11,11 @@ import type { DoctorForm, PatientForm } from "../schemas";
 import {
   destinationAfter,
   doctorDefaults,
-  type OnboardingChoice,
-  type OnboardingStep,
   patientDefaults,
   resolveStep,
   stepLabels,
 } from "../steps";
+import type { OnboardingChoice, OnboardingStep } from "../types";
 import { ApprovalStatusStep } from "./approval-status-step";
 import { DoctorStep } from "./doctor-step";
 import { OnboardingStepper } from "./onboarding-stepper";

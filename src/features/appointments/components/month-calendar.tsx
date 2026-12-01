@@ -11,6 +11,7 @@ import {
 } from "@/components/glance";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import type { AppointmentListItem } from "../schemas";
+import type { GridCommon } from "../types";
 import {
   ActionButtons,
   isMuted,
@@ -20,7 +21,7 @@ import {
   timeSpan,
 } from "./appointment-parts";
 import { monthKeyOf } from "./appointment-range";
-import type { GridCommon } from "./day-calendar";
+
 import { viewFor } from "./day-calendar";
 import { clockOf, dateKeyOf } from "./schedule-time";
 

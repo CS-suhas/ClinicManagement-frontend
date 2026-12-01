@@ -10,14 +10,11 @@ import { SearchField } from "@/components/search-field";
 import { useAllClinics } from "@/features/clinics/api";
 import { getErrorMessage } from "@/lib/utils";
 import { useDirectory } from "../api";
+import type { DoctorFilterValues, DoctorProfile } from "../types";
 import { DoctorBookingDialogs } from "./doctor-booking-dialogs";
-import {
-  DEFAULT_FILTERS,
-  DoctorFilters,
-  type DoctorFilterValues,
-} from "./doctor-filters";
+import { DEFAULT_FILTERS, DoctorFilters } from "./doctor-filters";
 import { DoctorList } from "./doctor-list";
-import { type DoctorProfile, toDoctorProfile } from "./doctor-profile";
+import { toDoctorProfile } from "./doctor-profile";
 import { filterDoctors, specialtyOptions } from "./filter-doctors";
 import { useBookingGate } from "./use-booking-gate";
 

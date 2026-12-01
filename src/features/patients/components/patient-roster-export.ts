@@ -1,12 +1,6 @@
 import { formatDateTime } from "@/lib/datetime";
-import type { Patient, PatientVisit } from "../schemas";
+import type { ExportableRoster } from "../types";
 import { patientFullName } from "../utils";
-
-export type ExportableRoster = {
-  patient: Patient;
-  lastVisit?: PatientVisit | null;
-  nextVisit?: PatientVisit | null;
-};
 
 function csvCell(value: string): string {
   return `"${value.replace(/"/g, '""')}"`;

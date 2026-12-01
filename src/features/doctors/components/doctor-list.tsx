@@ -1,7 +1,7 @@
 import { Flex, Heading, Text } from "@radix-ui/themes";
 import type { JSX } from "react";
+import type { DoctorProfile } from "../types";
 import { DoctorCard } from "./doctor-card";
-import type { DoctorProfile } from "./doctor-profile";
 
 export function DoctorList({
   doctors,

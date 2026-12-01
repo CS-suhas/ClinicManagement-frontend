@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { type Dispatch, type SetStateAction, useState } from "react";
+import { useState } from "react";
 import { newId } from "@/lib/api";
 import { APPOINTMENT_CHANGES } from "@/lib/query-client";
 import { getErrorMessage } from "@/lib/utils";
@@ -13,37 +13,12 @@ import {
   useAppointmentSettings,
   useProviders,
 } from "../api";
+import type { AppointmentInput, AppointmentListItem } from "../schemas";
 import type {
-  AppointmentInput,
-  AppointmentListItem,
-  AppointmentSettings,
-  Provider,
-} from "../schemas";
-import type { AppointmentScope } from "../utils";
-import type { DateRange } from "./appointment-range";
-
-export type AppointmentSchedule = {
-  settings: AppointmentSettings | undefined;
-  providers: Provider[] | undefined;
-  items: AppointmentListItem[] | undefined;
-  error: string | null;
-  retry: () => void;
-  save: (
-    input: AppointmentInput,
-    editing: AppointmentListItem | null,
-  ) => Promise<void>;
-  remove: (item: AppointmentListItem) => void;
-  form: {
-    open: boolean;
-    editing: AppointmentListItem | null;
-    patientId: string | undefined;
-    openCreate: (patientId?: string) => void;
-    openEdit: (item: AppointmentListItem) => void;
-    onOpenChange: (open: boolean) => void;
-  };
-  deleting: AppointmentListItem | null;
-  setDeleting: Dispatch<SetStateAction<AppointmentListItem | null>>;
-};
+  AppointmentSchedule,
+  AppointmentScope,
+  DateRange,
+} from "../types";
 
 export function useAppointmentSchedule(
   range: DateRange | null,

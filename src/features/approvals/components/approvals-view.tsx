@@ -13,7 +13,8 @@ import { TableSkeleton } from "@/components/ui/table-skeleton";
 import type { Provider } from "@/features/providers/schemas";
 import { providerFullName } from "@/features/providers/utils";
 import { formatFee } from "@/lib/money";
-import { type ApprovalTab, useDoctorApprovals } from "./use-doctor-approvals";
+import type { ApprovalTab } from "../types";
+import { useDoctorApprovals } from "./use-doctor-approvals";
 
 const TABS: { value: ApprovalTab; label: string }[] = [
   { value: "PENDING", label: "Pending" },

@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import { IconCircle } from "@/components/ui/icon-circle";
-import type { OnboardingChoice } from "../steps";
+import type { OnboardingChoice } from "../types";
 
 const OPTIONS: {
   value: OnboardingChoice;

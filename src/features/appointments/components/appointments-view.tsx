@@ -21,16 +21,23 @@ import { canBookOnline } from "@/features/auth/permissions";
 import { useAllClinics } from "@/features/clinics/api";
 import { DoctorBookingDialogs } from "@/features/doctors/components/doctor-booking-dialogs";
 import { DoctorPickerDialog } from "@/features/doctors/components/doctor-picker-dialog";
-import type { DoctorProfile } from "@/features/doctors/components/doctor-profile";
 import { findBookableDoctor } from "@/features/doctors/components/use-bookable-doctor";
 import { useBookingGate } from "@/features/doctors/components/use-booking-gate";
+import type { DoctorProfile } from "@/features/doctors/types";
 import { useNow } from "@/hooks/use-now";
 import { appointmentStatusValues } from "@/lib/api";
 import { formatDateTime } from "@/lib/datetime";
 import { isOneOf } from "@/lib/utils";
 import type { AppointmentAction, AppointmentListItem } from "../schemas";
+import type {
+  AppointmentScope,
+  AppointmentView,
+  DateRange,
+  PendingAction,
+  RangeMode,
+  StatusFilter,
+} from "../types";
 import {
-  type AppointmentScope,
   appointmentActionsFor,
   appointmentScopeFor,
   canManageAppointments,
@@ -39,11 +46,9 @@ import {
 import { AppointmentFormDialog } from "./appointment-form-dialog";
 import { timeSpan } from "./appointment-parts";
 import {
-  type DateRange,
   dayHeading,
   monthGridDays,
   monthLabel,
-  type RangeMode,
   rangeFor,
   shiftDate,
   weekDays,
@@ -52,7 +57,6 @@ import {
 import {
   ALL_STATUSES,
   AppointmentToolbar,
-  type StatusFilter,
   viewOptions,
 } from "./appointment-toolbar";
 import { DayAgenda } from "./day-agenda";
@@ -61,7 +65,6 @@ import { MonthCalendar } from "./month-calendar";
 import { PendingRequestsInbox } from "./pending-requests-inbox";
 import { buildColumns } from "./schedule-columns";
 import {
-  type AppointmentView,
   clinicWindow,
   clock24,
   dayLabel,
@@ -71,7 +74,6 @@ import {
 import {
   ACTION_LABEL,
   ACTION_QUESTION,
-  type PendingAction,
   useAppointmentActions,
 } from "./use-appointment-actions";
 import { useAppointmentSchedule } from "./use-appointment-schedule";

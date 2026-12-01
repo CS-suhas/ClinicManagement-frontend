@@ -20,10 +20,10 @@ import {
   hasRole,
   isOnboardingExempt,
   NAV_ITEMS,
-  type NavBadge,
   needsOnboarding,
 } from "@/features/auth/permissions";
 import { RoleBadges } from "@/features/auth/role-badges";
+import type { NavBadge } from "@/features/auth/types";
 import { CommandPalette } from "@/features/command-palette/components/command-palette";
 import { NotificationBell } from "@/features/notification-bell/components/notification-bell";
 import { useMyDashboard } from "@/features/notification-bell/components/use-my-dashboard";

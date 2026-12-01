@@ -1,6 +1,6 @@
 "use client";
 
-import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { notify } from "@/components/notifications";
 import { useAppointmentSettings } from "@/features/appointments/api";
 import { useAuth } from "@/features/auth/auth-provider";
@@ -9,40 +9,16 @@ import { ApiError } from "@/lib/api";
 import { clinicDateKey, toOffsetDateTime } from "@/lib/datetime";
 import { getErrorMessage } from "@/lib/utils";
 import { useBookAppointment, useBusyStarts, usePatient } from "../api";
+import type {
+  BookingChoice,
+  BookingDetails,
+  DoctorBookingResult,
+  DoctorProfile,
+} from "../types";
 import { bookingTimeError, overlapsBusyStart } from "../utils";
-import type { DoctorProfile } from "./doctor-profile";
 
 export const SLOT_TAKEN_MESSAGE =
   "That time was just taken — pick another slot";
-
-export type BookingDetails = {
-  reasonForVisit: string;
-};
-
-export type BookingChoice = {
-  doctor: DoctorProfile;
-  dateTime: string;
-};
-
-export type DoctorBookingResult = {
-  slotDoctor: DoctorProfile | null;
-  startBooking: (chosen: DoctorProfile) => void;
-  cancelSlotPicking: () => void;
-  settings: ReturnType<typeof useAppointmentSettings>["data"];
-  dateKey: string;
-  setDateKey: Dispatch<SetStateAction<string>>;
-  bookedStarts: string[];
-  choice: BookingChoice | null;
-  chooseSlot: (chosen: DoctorProfile, dateTime: string) => void;
-  backToSlots: () => void;
-  patient: ReturnType<typeof usePatient>["data"];
-  patientError: string | null;
-  confirmed: boolean;
-  confirm: (details: BookingDetails) => Promise<void>;
-  finish: () => void;
-  submitting: boolean;
-  formError: string | null;
-};
 
 export function useDoctorBooking(): DoctorBookingResult {
   const { user } = useAuth();

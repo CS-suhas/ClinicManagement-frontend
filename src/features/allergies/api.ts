@@ -1,4 +1,3 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasRole } from "@/features/auth/permissions";
 import {
@@ -6,13 +5,15 @@ import {
   pageQuery,
   usePagedList,
 } from "@/hooks/use-paged-list";
+import type {
+  Mutation,
+  PagedResponseOfAllergyTypeResponse,
+  PatientResponse,
+  Query,
+} from "@/lib/api";
 import { newId } from "@/lib/api";
-import type { ErrorType } from "@/lib/api/fetcher";
 import {
-  type deleteAllergyType,
-  type getAllergyTypePatients,
   getSearchAllergyTypesQueryOptions,
-  type searchAllergyTypes,
   useCreateAllergyType,
   useDeleteAllergyType as useDeleteAllergyTypeMutation,
   useGetAllergyTypePatients,
@@ -20,9 +21,7 @@ import {
 } from "@/lib/api/gen/allergy-types/allergy-types";
 import type { AllergyTypeForm } from "./schemas";
 
-export function useAllergyTypeList(): PagedList<
-  Awaited<ReturnType<typeof searchAllergyTypes>>
-> {
+export function useAllergyTypeList(): PagedList<PagedResponseOfAllergyTypeResponse> {
   return usePagedList((page) =>
     getSearchAllergyTypesQueryOptions(pageQuery(page)),
   );
@@ -50,11 +49,7 @@ export function useSaveAllergyType(): (
       : create.mutateAsync({ data: { id: newId(), ...values } });
 }
 
-export function useDeleteAllergyType(): UseMutationResult<
-  Awaited<ReturnType<typeof deleteAllergyType>>,
-  ErrorType<unknown>,
-  { id: string }
-> {
+export function useDeleteAllergyType(): Mutation<void, { id: string }> {
   return useDeleteAllergyTypeMutation({
     mutation: {
       meta: {
@@ -66,9 +61,8 @@ export function useDeleteAllergyType(): UseMutationResult<
   });
 }
 
-export function useAllergyPatients(allergyId: string): UseQueryResult<
-  Awaited<ReturnType<typeof getAllergyTypePatients>>,
-  ErrorType<unknown>
+export function useAllergyPatients(allergyId: string): Query<
+  PatientResponse[]
 > & {
   allowed: boolean;
 } {

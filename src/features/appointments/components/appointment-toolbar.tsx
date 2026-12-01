@@ -16,11 +16,9 @@ import { statusPresentation } from "@/components/glance";
 import { SegmentedToggle } from "@/components/ui/segmented-toggle";
 import { Surface } from "@/components/ui/surface";
 import { appointmentStatusValues } from "@/lib/api";
-import type { AppointmentStatus } from "../schemas";
-import type { AppointmentView } from "./schedule-time";
+import type { AppointmentView, StatusFilter } from "../types";
 
 export const ALL_STATUSES = "all" as const;
-export type StatusFilter = typeof ALL_STATUSES | AppointmentStatus;
 
 export function viewOptions(
   role: "patient" | "doctor" | "staff",

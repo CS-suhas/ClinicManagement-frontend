@@ -7,6 +7,7 @@ import {
 
 export * from "./error";
 export * from "./model";
+export type * from "./query";
 
 import { ApiError } from "./error";
 

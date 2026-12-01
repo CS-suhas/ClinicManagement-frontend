@@ -1,12 +1,6 @@
 import type { CurrentUser } from "@/features/auth/schemas";
 import type { MeDashboard } from "@/features/dashboard/schemas";
-
-export type NotificationItem = {
-  id: string;
-  text: string;
-  href: string;
-  at?: string | null;
-};
+import type { NotificationItem } from "../types";
 
 export function notificationItems(
   mine: MeDashboard | null,

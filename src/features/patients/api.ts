@@ -1,26 +1,27 @@
-import {
-  type UseMutationResult,
-  type UseQueryResult,
-  useMutation,
-  useQuery,
-} from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-provider";
 import {
   type PagedList,
   pageQuery,
   usePagedList,
 } from "@/hooks/use-paged-list";
+import type {
+  AllergySeverity,
+  Mutation,
+  PagedResponseOfAllergyTypeResponse,
+  PagedResponseOfPatientListItemResponse,
+  PagedResponseOfProviderPatientRosterItem,
+  PatientAllergyResponse,
+  Query,
+} from "@/lib/api";
 import { newId, orNull } from "@/lib/api";
 import { searchAppointments } from "@/lib/api/gen/appointments/appointments";
 import {
   deletePatientAllergy,
   deletePatient as deletePatientRecord,
   getPatientAllergies,
-  type getPatientAllergyOptions,
   getPatientSummary,
   getSearchPatientsQueryOptions,
-  type searchPatientAllergies,
-  type searchPatients,
   useAddPatientAllergy as useAddPatientAllergyMutation,
   useCreatePatient,
   useDeletePatientAllergy,
@@ -29,43 +30,27 @@ import {
   useUpdatePatient,
   useUpdatePatientAllergy as useUpdatePatientAllergyMutation,
 } from "@/lib/api/gen/patients/patients";
-import {
-  getGetProviderPatientRosterQueryOptions,
-  type getProviderPatientRoster,
-} from "@/lib/api/gen/providers/providers";
-import {
-  type getAllergySeverities,
-  useGetAllergySeverities,
-} from "@/lib/api/gen/reference-data/reference-data";
+import { getGetProviderPatientRosterQueryOptions } from "@/lib/api/gen/providers/providers";
+import { useGetAllergySeverities } from "@/lib/api/gen/reference-data/reference-data";
 import { resourceKey } from "@/lib/query-client";
 import type {
   AppointmentListItem,
   PatientForm,
   PatientSummary,
 } from "./schemas";
-import { groupVisitsByPatient, type PatientVisits } from "./utils";
+import type { PatientVisits } from "./types";
+import { groupVisitsByPatient } from "./utils";
 
 const APPOINTMENT_PAGE_SIZE = 200;
 const ALLERGY_PAGE = { Page: 1, PageSize: 100 };
 
-type PatientPage = Awaited<ReturnType<typeof searchPatients>>;
-type ProviderRosterPage = Awaited<ReturnType<typeof getProviderPatientRoster>>;
-type AllergyPage = Awaited<ReturnType<typeof searchPatientAllergies>>;
-type AllergyOptionsPage = Awaited<ReturnType<typeof getPatientAllergyOptions>>;
-type AllergySeverityList = Awaited<ReturnType<typeof getAllergySeverities>>;
-type PatientMutation = ReturnType<typeof useUpdatePatient>;
-type CreatePatientMutation = ReturnType<typeof useCreatePatient>;
-type SavedPatient =
-  | Awaited<ReturnType<PatientMutation["mutateAsync"]>>
-  | Awaited<ReturnType<CreatePatientMutation["mutateAsync"]>>;
-
-export function usePatientList(): PagedList<PatientPage> {
+export function usePatientList(): PagedList<PagedResponseOfPatientListItemResponse> {
   return usePagedList((page) => getSearchPatientsQueryOptions(pageQuery(page)));
 }
 
 export function useProviderRoster(
   providerId: string | null,
-): PagedList<ProviderRosterPage> {
+): PagedList<PagedResponseOfProviderPatientRosterItem> {
   return usePagedList((page) =>
     getGetProviderPatientRosterQueryOptions(providerId ?? "", pageQuery(page), {
       query: { enabled: providerId !== null },
@@ -88,7 +73,7 @@ async function fetchAllAppointments(): Promise<AppointmentListItem[]> {
 
 export function usePatientVisits(
   patientIds: string[],
-): UseQueryResult<Map<string, PatientVisits>, Error> {
+): Query<Map<string, PatientVisits>> {
   return useQuery({
     queryKey: resourceKey("appointments", "all"),
     queryFn: fetchAllAppointments,
@@ -119,10 +104,7 @@ export function useSavePatient() {
       },
     },
   });
-  return (
-    id: string | undefined,
-    values: PatientForm,
-  ): Promise<SavedPatient> =>
+  return (id: string | undefined, values: PatientForm): Promise<unknown> =>
     id
       ? update.mutateAsync({ id, data: { id, ...values } })
       : create.mutateAsync({ data: { id: newId(), ...values } });
@@ -143,7 +125,7 @@ async function deletePatient(id: string): Promise<void> {
   await deletePatientRecord(id);
 }
 
-export function useDeletePatient(): UseMutationResult<void, Error, string> {
+export function useDeletePatient(): Mutation<void, string> {
   return useMutation({
     meta: {
       invalidates: PATIENT_CHANGES,
@@ -173,7 +155,7 @@ export async function loadPatientSummary(
 export function usePatientSummary(
   patientId: string,
   enabled = true,
-): UseQueryResult<PatientSummary, Error> {
+): Query<PatientSummary> {
   const { user } = useAuth();
   return useQuery({
     queryKey: resourceKey("patients", patientId, "summary", user?.subject),
@@ -183,33 +165,34 @@ export function usePatientSummary(
   });
 }
 
-export function useAllergySeverities(): ReturnType<
-  typeof useGetAllergySeverities<AllergySeverityList>
-> {
-  return useGetAllergySeverities({
+export function useAllergySeverities(): Query<AllergySeverity[]> {
+  const query = useGetAllergySeverities({
     query: { staleTime: Number.POSITIVE_INFINITY },
   });
+  return query;
 }
 
 export function usePatientAllergyList(
   patientId: string,
   enabled: boolean,
-): ReturnType<typeof useSearchPatientAllergies<AllergyPage["items"]>> {
-  return useSearchPatientAllergies(patientId, ALLERGY_PAGE, {
+): Query<PatientAllergyResponse[]> {
+  const query = useSearchPatientAllergies(patientId, ALLERGY_PAGE, {
     query: { enabled: enabled && !!patientId, select: (page) => page.items },
   });
+  return query;
 }
 
 export function usePatientAllergyOptions(
   patientId: string,
   selectedAllergyId: string | undefined,
   enabled: boolean,
-): ReturnType<typeof useGetPatientAllergyOptions<AllergyOptionsPage>> {
-  return useGetPatientAllergyOptions(
+): Query<PagedResponseOfAllergyTypeResponse> {
+  const query = useGetPatientAllergyOptions(
     patientId,
     { selectedAllergyId, ...ALLERGY_PAGE },
     { query: { enabled: enabled && !!patientId } },
   );
+  return query;
 }
 
 const ALLERGY_CHANGES = ["patients", "allergy-types"] as const;

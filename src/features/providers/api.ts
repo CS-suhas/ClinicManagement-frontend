@@ -1,8 +1,4 @@
-import {
-  type UseMutationResult,
-  type UseQueryResult,
-  useQuery,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { VerificationStatus } from "@/features/auth/schemas";
 import {
   fetchProviderBusyCount,
@@ -15,14 +11,13 @@ import {
   pageQuery,
   usePagedList,
 } from "@/hooks/use-paged-list";
+import type { Mutation, Query } from "@/lib/api";
 import {
-  type ApiError,
   type AppointmentListResponse,
   type ClinicResponse,
   newId,
   orNull,
   type PagedResponseOfProviderResponse,
-  type ProviderSummaryResponse,
 } from "@/lib/api";
 import { useSearchAppointments } from "@/lib/api/gen/appointments/appointments";
 import {
@@ -41,16 +36,9 @@ import {
 import { toOffsetDateTime } from "@/lib/datetime";
 import { PROVIDER_CHANGES, resourceKey } from "@/lib/query-client";
 import type { Provider, ProviderForm } from "./schemas";
+import type { Decision, ProviderPanel } from "./types";
 
 export const ALL_CLINICS = "all";
-
-export type Decision = "verify" | "reject";
-
-export type ProviderPanel = {
-  clinic: NonNullable<ProviderSummaryResponse["clinic"]> | null;
-  nextAvailableStart: string | null;
-  todaySlots: Awaited<ReturnType<typeof fetchProviderBusyCount>> | null;
-};
 
 export function useProviderList(
   clinicFilter: string,
@@ -64,8 +52,8 @@ export function useProviderList(
 export function useProvidersByStatus(
   status: VerificationStatus,
   search: string,
-): UseQueryResult<Provider[], ApiError | null> {
-  return useSearchProviders(
+): Query<Provider[]> {
+  const query = useSearchProviders(
     {
       verificationStatus: status,
       Search: search || undefined,
@@ -74,14 +62,14 @@ export function useProvidersByStatus(
     },
     { query: { select: (page) => page.items } },
   );
+  return query;
 }
 
-export function useClinicProviders(
-  clinicId: string | null,
-): UseQueryResult<Provider[] | undefined, ApiError | null> {
-  return useGetClinicProviders(clinicId ?? "", {
+export function useClinicProviders(clinicId: string | null): Query<Provider[]> {
+  const query = useGetClinicProviders(clinicId ?? "", {
     query: { enabled: clinicId !== null },
   });
+  return query;
 }
 
 export function fetchClinic(id: string): Promise<ClinicResponse> {
@@ -109,11 +97,7 @@ export function useSaveProvider() {
       : create.mutateAsync({ data: { id: newId(), ...values } });
 }
 
-export function useDeleteProvider(): UseMutationResult<
-  void,
-  ApiError,
-  { id: string }
-> {
+export function useDeleteProvider(): Mutation<void, { id: string }> {
   return useDeleteProviderMutation({
     mutation: {
       meta: {
@@ -143,9 +127,7 @@ async function fetchProviderPanel(providerId: string): Promise<ProviderPanel> {
   };
 }
 
-export function useProviderPanel(
-  providerId: string,
-): UseQueryResult<ProviderPanel, Error> {
+export function useProviderPanel(providerId: string): Query<ProviderPanel> {
   return useQuery({
     queryKey: resourceKey("providers", providerId, "panel"),
     queryFn: () => fetchProviderPanel(providerId),
@@ -155,8 +137,8 @@ export function useProviderPanel(
 export function useProviderUpcoming(
   providerId: string,
   allowed: boolean,
-): UseQueryResult<AppointmentListResponse[], ApiError | null> {
-  return useSearchAppointments(
+): Query<AppointmentListResponse[]> {
+  const query = useSearchAppointments(
     {
       ProviderId: providerId,
       From: toOffsetDateTime(`${localDayOf(Date.now())}T00:00`),
@@ -165,4 +147,5 @@ export function useProviderUpcoming(
     },
     { query: { enabled: allowed, select: (page) => page.items } },
   );
+  return query;
 }

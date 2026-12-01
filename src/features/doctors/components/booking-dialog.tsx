@@ -4,8 +4,8 @@ import { Cross2Icon, HomeIcon } from "@radix-ui/react-icons";
 import { Button, Dialog, Flex, IconButton, Text } from "@radix-ui/themes";
 import { type JSX, useMemo, useState } from "react";
 import type { AppointmentSettings } from "../schemas";
+import type { DoctorProfile } from "../types";
 import { DoctorAvatar } from "./doctor-avatar";
-import type { DoctorProfile } from "./doctor-profile";
 import { SlotPicker } from "./slot-picker";
 import { buildSlots, upcomingDays } from "./time-slots";
 

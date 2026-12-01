@@ -8,22 +8,11 @@ import type { Provider } from "@/features/providers/schemas";
 import { providerFullName } from "@/features/providers/utils";
 import { PROVIDER_CHANGES } from "@/lib/query-client";
 import { getErrorMessage } from "@/lib/utils";
+import type { ClinicDoctors, Decision } from "../types";
 
 function statusOf(p: Provider): VerificationStatus {
   return p.verificationStatus ?? "PENDING";
 }
-
-type Decision = "admit" | "decline";
-
-export type ClinicDoctors = {
-  doctors: Provider[];
-  byStatus: (status: VerificationStatus) => Provider[];
-  loading: boolean;
-  error: string | null;
-  reload: () => void;
-  verify: (row: Provider) => void;
-  reject: (row: Provider) => void;
-};
 
 export function useClinicDoctors(clinicId: string | null): ClinicDoctors {
   const query = useClinicProviders(clinicId);

@@ -1,10 +1,7 @@
 import { needsOnboarding } from "@/features/auth/permissions";
 import type { CurrentUser } from "@/features/auth/schemas";
 import type { DoctorForm, PatientForm } from "./schemas";
-
-export type OnboardingChoice = "patient" | "doctor";
-
-export type OnboardingStep = "role" | "patient" | "doctor" | "status" | "done";
+import type { OnboardingChoice, OnboardingStep } from "./types";
 
 export function resolveStep(
   user: CurrentUser,

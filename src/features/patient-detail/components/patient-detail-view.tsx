@@ -17,11 +17,10 @@ import { useNow } from "@/hooks/use-now";
 import { ageInYears } from "@/lib/datetime";
 import { getErrorMessage } from "@/lib/utils";
 import { usePatientAccess } from "../api";
+import type { PatientTab } from "../types";
 import { PatientAllergiesSection } from "./patient-allergies-section";
 import { PatientAppointments } from "./patient-appointments";
 import { PatientOverview } from "./patient-overview";
-
-export type PatientTab = "overview" | "appointments" | "allergies";
 
 const TABS: { value: PatientTab; label: string }[] = [
   { value: "overview", label: "Overview" },

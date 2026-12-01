@@ -3,7 +3,6 @@
 import { TrashIcon } from "@radix-ui/react-icons";
 import { Button, TextField } from "@radix-ui/themes";
 import { type JSX, useEffect, useMemo, useRef, useState } from "react";
-import type { UseFormReturn } from "react-hook-form";
 import { ErrorCallout } from "@/components/error-callout";
 import {
   FormDialog,
@@ -27,21 +26,9 @@ import {
   type AppointmentSettings,
   appointmentDefaults,
   appointmentForm,
-  type Provider,
 } from "../schemas";
+import type { FormApi, Lookups } from "../types";
 import { appointmentTimeBounds, fullName } from "../utils";
-
-type Lookups = {
-  patients: { id: string; firstName: string; lastName: string }[];
-  clinics: { id: string; name: string }[];
-  providers: Provider[];
-};
-
-type FormApi = UseFormReturn<
-  AppointmentFormValues,
-  unknown,
-  AppointmentFormValues
->;
 
 function AppointmentFields({
   form,

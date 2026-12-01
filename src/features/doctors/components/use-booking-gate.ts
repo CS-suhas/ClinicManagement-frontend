@@ -1,21 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type Dispatch, type SetStateAction, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "@/features/auth/auth-provider";
 import { canBookOnline } from "@/features/auth/permissions";
-import type { CurrentUser } from "@/features/auth/schemas";
-import type { DoctorProfile } from "./doctor-profile";
-import type { DoctorBookingResult } from "./use-doctor-booking";
+import type { BookingGate, DoctorProfile } from "../types";
 import { useDoctorBooking } from "./use-doctor-booking";
-
-export type BookingGate = {
-  booking: DoctorBookingResult;
-  requestBooking: (doctor: DoctorProfile, returnTo: string) => void;
-  accessOpen: boolean;
-  setAccessOpen: Dispatch<SetStateAction<boolean>>;
-  user: CurrentUser | null;
-};
 
 export function useBookingGate(): BookingGate {
   const booking = useDoctorBooking();

@@ -5,18 +5,7 @@ import { type ReactNode, useEffect } from "react";
 import { session } from "@/lib/auth/session";
 import { getCurrentUser, ME_KEY } from "./api";
 import type { CurrentUser, SignInOptions } from "./schemas";
-
-export type AuthState = {
-  user: CurrentUser | null;
-  loading: boolean;
-  signIn: (options?: SignInOptions) => Promise<never>;
-  completeSignIn: () => Promise<{
-    user: CurrentUser | null;
-    returnTo: string | null;
-  }>;
-  signOut: () => Promise<void>;
-  refresh: () => Promise<void>;
-};
+import type { AuthState } from "./types";
 
 export function AuthProvider({ children }: { children: ReactNode }): ReactNode {
   const queryClient = useQueryClient();

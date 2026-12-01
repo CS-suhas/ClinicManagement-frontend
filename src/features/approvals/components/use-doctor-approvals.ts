@@ -2,28 +2,13 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { notify } from "@/components/notifications";
-import type { VerificationStatus } from "@/features/auth/schemas";
-import {
-  type Decision,
-  decideProvider,
-  useProvidersByStatus,
-} from "@/features/providers/api";
+import { decideProvider, useProvidersByStatus } from "@/features/providers/api";
 import type { Provider } from "@/features/providers/schemas";
+import type { Decision } from "@/features/providers/types";
 import { providerFullName } from "@/features/providers/utils";
 import { PROVIDER_CHANGES } from "@/lib/query-client";
 import { getErrorMessage } from "@/lib/utils";
-
-export type ApprovalTab = VerificationStatus;
-
-export type DoctorApprovals = {
-  providers: Provider[];
-  loading: boolean;
-  error: string | null;
-  reload: () => void;
-  verify: (row: Provider) => void;
-  reject: (row: Provider) => void;
-  verifyMany: (rows: Provider[], clear: () => void) => Promise<void>;
-};
+import type { ApprovalTab, DoctorApprovals } from "../types";
 
 export function useDoctorApprovals(
   tab: ApprovalTab,

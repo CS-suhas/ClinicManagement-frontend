@@ -18,7 +18,8 @@ import type {
   AppointmentListItem,
   AppointmentStatus,
 } from "../schemas";
-import type { AppointmentScope } from "../utils";
+import type { AppointmentScope } from "../types";
+
 import { clockOf } from "./schedule-time";
 import { ACTION_LABEL } from "./use-appointment-actions";
 

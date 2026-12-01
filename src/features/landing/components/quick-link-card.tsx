@@ -4,8 +4,7 @@ import { ChevronRightIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 import { IconCircle } from "@/components/ui/icon-circle";
-
-export type LinkTone = "default" | "attention" | "alert";
+import type { LinkTone } from "../types";
 
 const TONE_PILL: Record<LinkTone, { background: string; color: string }> = {
   default: { background: "var(--mp-primary-tint)", color: "var(--mp-primary)" },

@@ -1,4 +1,5 @@
 import type { CurrentUser, Role } from "./schemas";
+import type { NavItem } from "./types";
 
 export const ROUTE_ROLES = {
   "/dashboard": null,
@@ -16,15 +17,6 @@ export const ROUTE_ROLES = {
   "/onboarding": null,
   "/onboarding/patient": null,
 } as const satisfies Record<string, readonly Role[] | null>;
-
-export type NavBadge = "approvals" | "clinicApprovals";
-
-export type NavItem = {
-  href: string;
-  label: string;
-  roles: readonly Role[] | null;
-  badge?: NavBadge;
-};
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", roles: ROUTE_ROLES["/dashboard"] },

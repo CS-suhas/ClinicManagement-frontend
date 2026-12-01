@@ -1,6 +1,5 @@
-import type { DoctorFilterValues } from "./doctor-filters";
+import type { DoctorFilterValues, DoctorProfile } from "../types";
 import { FEE_RANGE } from "./doctor-filters";
-import type { DoctorProfile } from "./doctor-profile";
 
 function feeFilterActive(fee: DoctorFilterValues["fee"]): boolean {
   return fee[0] > FEE_RANGE.min || fee[1] < FEE_RANGE.max;
