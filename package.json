@@ -9,7 +9,9 @@
     "lint": "biome check",
     "format": "biome format --write",
     "api:types": "orval && biome format --write src/lib/api/gen src/lib/api/model",
-    "api:update": "node scripts/fetch-api-spec.mjs && npm run api:types"
+    "api:update": "node scripts/fetch-api-spec.mjs && npm run api:types",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
@@ -27,12 +29,15 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
+    "@faker-js/faker": "^10.6.0",
     "@tailwindcss/turbopack": "^4.3.5",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.1",
     "@types/react-dom": "^19",
+    "msw": "^3.0.8",
     "orval": "^8.50.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

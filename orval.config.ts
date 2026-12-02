@@ -14,6 +14,10 @@ export default defineConfig({
       client: "react-query",
       httpClient: "fetch",
       clean: true,
+      mock: {
+        indexMockFiles: true,
+        generators: [{ type: "msw", delay: false }],
+      },
       override: {
         mutator: { path: "./src/lib/api/fetcher.ts", name: "apiFetch" },
         fetch: { includeHttpResponseReturnType: false },
