@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { clinicDateKey } from "@/lib/datetime";
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const PHONE_RE = /^[+()\-\s\d]{7,20}$/;
@@ -26,11 +27,18 @@ export function optionalPhone(): z.ZodString {
     );
 }
 
+function dateKeyOf(value: string): string {
+  const match = /^\d{4}-\d{2}-\d{2}/.exec(value);
+  if (match) return match[0];
+  const ms = Date.parse(value);
+  return Number.isNaN(ms) ? "" : clinicDateKey(ms);
+}
+
 export function pastDate(label: string): z.ZodString {
   return requiredText(label)
     .refine((value) => !Number.isNaN(Date.parse(value)), "Invalid date")
     .refine(
-      (value) => new Date(value) <= new Date(),
+      (value) => dateKeyOf(value) <= clinicDateKey(Date.now()),
       `${label} cannot be in the future`,
     );
 }
