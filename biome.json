@@ -14,7 +14,8 @@
       "!dist",
       "!build",
       "!public/**/*.svg",
-      "!api/openapi.json"
+      "!api/openapi.json",
+      "!.claude"
     ]
   },
   "formatter": {
