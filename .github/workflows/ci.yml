@@ -23,6 +23,8 @@ jobs:
           npm run api:types
           git diff --exit-code -- src/lib/api/gen src/lib/api/model
           test -z "$(git status --porcelain -- src/lib/api/gen src/lib/api/model)"
+      - name: Test
+        run: npm test
       - name: Build (includes type check)
         run: npm run build
 
