@@ -1,10 +1,4 @@
-import {
-  addDays as addDaysToDate,
-  differenceInYears,
-  format,
-  isValid,
-  parseISO,
-} from "date-fns";
+import { addDays as addDaysToDate, format, isValid, parseISO } from "date-fns";
 
 /**
  * Clinic hours and calendar days are wall-clock times in the clinic's time zone
@@ -215,6 +209,8 @@ export function ageInYears(dateOfBirth: string, now: number): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return null;
   const birth = parseISO(dateOfBirth);
   if (!isValid(birth)) return null;
-  const years = differenceInYears(now, birth);
-  return years >= 0 ? years : null;
+  const today = clinicDateKey(now);
+  if (dateOfBirth > today) return null;
+  const years = Number(today.slice(0, 4)) - Number(dateOfBirth.slice(0, 4));
+  return today.slice(5) < dateOfBirth.slice(5) ? years - 1 : years;
 }
