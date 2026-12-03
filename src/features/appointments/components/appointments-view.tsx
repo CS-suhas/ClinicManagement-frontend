@@ -6,8 +6,8 @@ import {
   type JSX,
   type ReactNode,
   useEffect,
+  useEffectEvent,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
@@ -67,6 +67,7 @@ import { buildColumns } from "./schedule-columns";
 import {
   clinicWindow,
   clock24,
+  dateKeyOf,
   dayLabel,
   minutesOfDay,
   toDateKey,
@@ -85,6 +86,11 @@ import { WeekStrip } from "./week-strip";
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const BOOK_RETURN = "/appointments?book=1";
 
+type BookRequest =
+  | { kind: "picker" }
+  | { kind: "doctor"; providerId: string }
+  | { kind: "create"; patientId: string };
+
 export function AppointmentsView(): JSX.Element {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -94,7 +100,7 @@ export function AppointmentsView(): JSX.Element {
   const now = useNow();
   const todayKey = now === null ? null : toDateKey(now);
 
-  const baseScope = useMemo(() => appointmentScopeFor(user), [user]);
+  const baseScope = appointmentScopeFor(user);
   const role =
     baseScope.mode === "patient"
       ? "patient"
@@ -109,15 +115,12 @@ export function AppointmentsView(): JSX.Element {
   const manyClinics =
     baseScope.mode === "clinic" && baseScope.clinicIds.length > 1;
   const clinics = useAllClinics(manyClinics);
-  const scope: AppointmentScope = useMemo(
-    () =>
-      baseScope.mode === "clinic" &&
-      clinicChoice !== null &&
-      baseScope.clinicIds.includes(clinicChoice)
-        ? { ...baseScope, clinicId: clinicChoice }
-        : baseScope,
-    [baseScope, clinicChoice],
-  );
+  const scope: AppointmentScope =
+    baseScope.mode === "clinic" &&
+    clinicChoice !== null &&
+    baseScope.clinicIds.includes(clinicChoice)
+      ? { ...baseScope, clinicId: clinicChoice }
+      : baseScope;
   const canWrite = canManageAppointments(scope);
 
   const urlView = searchParams.get("view");
@@ -238,31 +241,41 @@ export function AppointmentsView(): JSX.Element {
   const bookParam = searchParams.get("book") === "1";
   const providerParam = searchParams.get("providerId");
   const patientParam = searchParams.get("patientId");
-  const handledBook = useRef(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: opens once per URL request.
-  useEffect(() => {
-    if (handledBook.current || !bookParam || authLoading || !user) return;
-    if (canBook) {
-      handledBook.current = true;
-      if (providerParam) {
-        void findBookableDoctor(providerParam).then((doctor) => {
-          if (doctor) gate.requestBooking(doctor, BOOK_RETURN);
-          else setPickerOpen(true);
-        });
-      } else setPickerOpen(true);
-    } else if (canWrite && patientParam) {
-      handledBook.current = true;
-      schedule.form.openCreate(patientParam);
+  const [bookHandled, setBookHandled] = useState(false);
+  const [doctorRequest, setDoctorRequest] = useState<string | null>(null);
+  if (!bookHandled && bookParam && !authLoading && user) {
+    const request: BookRequest | null = canBook
+      ? providerParam
+        ? { kind: "doctor", providerId: providerParam }
+        : { kind: "picker" }
+      : canWrite && patientParam
+        ? { kind: "create", patientId: patientParam }
+        : null;
+    if (request) {
+      setBookHandled(true);
+      if (request.kind === "picker") setPickerOpen(true);
+      else if (request.kind === "create")
+        schedule.form.openCreate(request.patientId);
+      else setDoctorRequest(request.providerId);
     }
-  }, [
-    bookParam,
-    providerParam,
-    patientParam,
-    authLoading,
-    user,
-    canBook,
-    canWrite,
-  ]);
+  }
+  const onDoctorRequest = useEffectEvent(
+    (providerId: string, isActive: () => boolean): void => {
+      void findBookableDoctor(providerId).then((doctor) => {
+        if (!isActive()) return;
+        if (doctor) gate.requestBooking(doctor, BOOK_RETURN);
+        else setPickerOpen(true);
+      });
+    },
+  );
+  useEffect(() => {
+    if (doctorRequest === null) return;
+    let active = true;
+    onDoctorRequest(doctorRequest, () => active);
+    return (): void => {
+      active = false;
+    };
+  }, [doctorRequest]);
 
   const loaded =
     range !== null &&
@@ -297,10 +310,10 @@ export function AppointmentsView(): JSX.Element {
         </p>
       </Surface>
     );
-  else if (schedule.error)
-    body = <ErrorCallout message={schedule.error} onRetry={schedule.retry} />;
   else if (!loaded || !clinic || !range || !selectedDate)
-    body = (
+    body = schedule.error ? (
+      <ErrorCallout message={schedule.error} onRetry={schedule.retry} />
+    ) : (
       <Flex justify="center" py="9">
         <Spinner size="3" />
       </Flex>
@@ -308,7 +321,7 @@ export function AppointmentsView(): JSX.Element {
   else if (view === "month") {
     const selectedItems = visibleItems;
     const dayEmpty = !selectedItems.some(
-      (item) => item.appointmentDateTime.slice(0, 10) === selectedDate,
+      (item) => dateKeyOf(item.appointmentDateTime) === selectedDate,
     );
     const bookable =
       canBook && dayEmpty && todayKey !== null && selectedDate >= todayKey;
@@ -323,6 +336,7 @@ export function AppointmentsView(): JSX.Element {
           items={visibleItems}
           compact={narrow}
           canBook={canBook}
+          duration={duration}
           onSelectDay={selectDay}
           onBookDay={openBooking}
         />
@@ -486,6 +500,12 @@ export function AppointmentsView(): JSX.Element {
             selectedKey={selectedDate}
             onSelect={selectDay}
           />
+        </div>
+      )}
+
+      {scope.mode !== "none" && loaded && schedule.error && (
+        <div className="mt-4">
+          <ErrorCallout message={schedule.error} onRetry={schedule.retry} />
         </div>
       )}
 

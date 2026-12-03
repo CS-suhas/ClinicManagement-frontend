@@ -124,6 +124,7 @@ function ClinicCard({
                 <AvatarStack
                   max={5}
                   people={summary.providers.map((p) => ({
+                    id: p.id,
                     name: `${p.firstName} ${p.lastName}`,
                   }))}
                 />

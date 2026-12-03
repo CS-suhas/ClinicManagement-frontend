@@ -1,11 +1,12 @@
 "use client";
 
 import { Button, Flex, Text } from "@radix-ui/themes";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { type JSX, useEffect, useState } from "react";
+import { type JSX, useState } from "react";
 import { StatusPill } from "@/components/glance";
 import { Surface } from "@/components/ui/surface";
-import { getCurrentUser } from "@/features/auth/api";
+import { meQueryOptions } from "@/features/auth/api";
 import type { VerificationStatus } from "@/features/auth/schemas";
 
 export const APPROVAL_POLL_MS = 30_000;
@@ -19,19 +20,10 @@ export function ApprovalStatusStep({
 }): JSX.Element {
   const [checking, setChecking] = useState(false);
 
-  useEffect(() => {
-    if (status !== "PENDING") return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      getCurrentUser()
-        .then((current) => {
-          if (current?.provider?.verificationStatus !== "PENDING")
-            void onRefresh();
-        })
-        .catch(() => {});
-    }, APPROVAL_POLL_MS);
-    return (): void => window.clearInterval(timer);
-  }, [status, onRefresh]);
+  useQuery({
+    ...meQueryOptions,
+    refetchInterval: status === "PENDING" ? APPROVAL_POLL_MS : false,
+  });
 
   async function check(): Promise<void> {
     setChecking(true);

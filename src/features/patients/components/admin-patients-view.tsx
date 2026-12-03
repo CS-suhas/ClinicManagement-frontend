@@ -2,7 +2,7 @@
 
 import { PlusIcon } from "@radix-ui/react-icons";
 import { Button } from "@radix-ui/themes";
-import { type JSX, useState } from "react";
+import { type JSX, useMemo, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { PaginationControls } from "@/components/pagination-controls";
@@ -21,7 +21,11 @@ import { PatientRowMenu } from "./patient-row-menu";
 export function AdminPatientsView(): JSX.Element {
   const list = usePatientList();
   const remove = useDeletePatient();
-  const visits = usePatientVisits(list.rows.map((patient) => patient.id));
+  const patientIds = useMemo(
+    () => list.rows.map((patient) => patient.id),
+    [list.rows],
+  );
+  const visits = usePatientVisits(patientIds);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Patient | null>(null);
@@ -42,8 +46,12 @@ export function AdminPatientsView(): JSX.Element {
     setAllergiesOpen(true);
   }
 
-  const rows = list.rows.map((patient) =>
-    toPatientRow(patient, visits.data?.get(patient.id)),
+  const rows = useMemo(
+    () =>
+      list.rows.map((patient) =>
+        toPatientRow(patient, visits.data?.get(patient.id)),
+      ),
+    [list.rows, visits.data],
   );
 
   return (

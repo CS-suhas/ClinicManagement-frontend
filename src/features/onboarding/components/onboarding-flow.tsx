@@ -3,7 +3,7 @@
 import { Button, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type JSX, useCallback, useEffect, useRef, useState } from "react";
+import { type JSX, useEffect, useRef, useState } from "react";
 import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
 import { safeNext } from "@/lib/utils";
@@ -59,7 +59,6 @@ export function OnboardingFlow(): JSX.Element | null {
   const [patientDraft, setPatientDraft] = useState<PatientForm | null>(null);
   const [doctorDraft, setDoctorDraft] = useState<DoctorForm | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const onRefresh = useCallback(() => refresh(), [refresh]);
 
   const step = user ? resolveStep(user, choice) : "role";
   const path: OnboardingChoice | null =
@@ -125,7 +124,7 @@ export function OnboardingFlow(): JSX.Element | null {
             user.provider?.verificationStatus === "REJECTED") && (
             <ApprovalStatusStep
               status={user.provider.verificationStatus}
-              onRefresh={onRefresh}
+              onRefresh={refresh}
             />
           )}
         {step === "done" && (

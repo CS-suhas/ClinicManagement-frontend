@@ -51,6 +51,14 @@ export function PatientDetailView({
       </Flex>
     );
 
+  if (access.state === "error")
+    return (
+      <ErrorCallout
+        message={getErrorMessage(access.error)}
+        onRetry={access.retry}
+      />
+    );
+
   if (access.state === "denied")
     return (
       <Surface padding="lg" role="alert" style={{ maxWidth: 560 }}>
@@ -73,20 +81,21 @@ export function PatientDetailView({
       </Surface>
     );
 
-  if (summary.error)
-    return (
-      <ErrorCallout
-        message={getErrorMessage(summary.error)}
-        onRetry={(): void => void summary.refetch()}
-      />
-    );
-
   const data = summary.data;
+  const summaryError = summary.error ? (
+    <ErrorCallout
+      message={getErrorMessage(summary.error)}
+      onRetry={(): void => void summary.refetch()}
+    />
+  ) : null;
+
   if (!data)
     return (
-      <Flex justify="center" py="9">
-        <Spinner size="3" />
-      </Flex>
+      summaryError ?? (
+        <Flex justify="center" py="9">
+          <Spinner size="3" />
+        </Flex>
+      )
     );
 
   const patient: Patient | null = data.patient;
@@ -109,6 +118,7 @@ export function PatientDetailView({
 
   return (
     <div className="flex flex-col gap-5">
+      {summaryError}
       <Surface padding="lg">
         <Flex justify="between" align="start" gap="4" wrap="wrap">
           <Flex gap="4" align="center" className="min-w-0">

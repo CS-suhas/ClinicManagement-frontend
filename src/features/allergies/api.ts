@@ -61,15 +61,16 @@ export function useDeleteAllergyType(): Mutation<void, { id: string }> {
   });
 }
 
-export function useAllergyPatients(allergyId: string): Query<
-  PatientResponse[]
+export function useAllergyPatients(allergyId: string): Pick<
+  Query<PatientResponse[]>,
+  "data" | "error" | "refetch"
 > & {
   allowed: boolean;
 } {
   const { user } = useAuth();
   const allowed = hasRole(user, "admin", "clinicadmin", "doctor");
-  const query = useGetAllergyTypePatients(allergyId, {
+  const { data, error, refetch } = useGetAllergyTypePatients(allergyId, {
     query: { enabled: allowed },
   });
-  return { ...query, allowed };
+  return { data, error, refetch, allowed };
 }

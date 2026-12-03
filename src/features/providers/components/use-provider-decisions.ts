@@ -64,5 +64,12 @@ export function useProviderDecisions(): ProviderDecisions {
     single.mutate({ provider, decision });
   }
 
-  return { decide, deciding: single.isPending, bulk };
+  return {
+    decide,
+    deciding: single.isPending,
+    decidingId: single.isPending
+      ? (single.variables?.provider.id ?? null)
+      : null,
+    bulk,
+  };
 }

@@ -2,7 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import { Flex, Heading, IconButton, Text } from "@radix-ui/themes";
-import { type JSX, useRef } from "react";
+import { type JSX, type ReactNode, useRef } from "react";
 import type { SlotPeriod, TimeSlot } from "../types";
 import { toDateKey } from "./time-slots";
 
@@ -69,6 +69,7 @@ export function SlotPicker({
   slots,
   selected,
   onSelect,
+  placeholder,
 }: {
   days: Date[];
   dateKey: string;
@@ -76,6 +77,7 @@ export function SlotPicker({
   slots: TimeSlot[];
   selected: string;
   onSelect: (value: string) => void;
+  placeholder?: ReactNode;
 }): JSX.Element {
   const strip = useRef<HTMLDivElement>(null);
   const today = days[0] ?? new Date();
@@ -147,7 +149,9 @@ export function SlotPicker({
       </Flex>
 
       <div className="mt-4 min-h-40">
-        {groups.length === 0 ? (
+        {placeholder ? (
+          placeholder
+        ) : groups.length === 0 ? (
           <Text as="p" size="2" color="gray">
             No time slots are open on this day. Pick another date.
           </Text>

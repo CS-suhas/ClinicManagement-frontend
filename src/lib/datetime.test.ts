@@ -3,6 +3,7 @@ import {
   ageInYears,
   clinicDateKey,
   clinicWallToIso,
+  formatTime,
   toDateTimeLocal,
 } from "@/lib/datetime";
 
@@ -87,6 +88,16 @@ describe("toDateTimeLocal", () => {
     "2000-01-01T08:15",
   ])("round-trips %s through clinicWallToIso", (local) => {
     expect(toDateTimeLocal(clinicWallToIso(local))).toBe(local);
+  });
+});
+
+describe("formatTime", () => {
+  it.each(["", "not a date"])("returns an empty string for %j", (iso) => {
+    expect(formatTime(iso)).toBe("");
+  });
+
+  it("shows the clinic wall-clock time", () => {
+    expect(formatTime("2026-12-02T04:00:00Z")).toMatch(/9:30/);
   });
 });
 

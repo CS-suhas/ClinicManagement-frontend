@@ -3,6 +3,9 @@
 import { Cross2Icon, HomeIcon } from "@radix-ui/react-icons";
 import { Button, Dialog, Flex, IconButton, Text } from "@radix-ui/themes";
 import { type JSX, useMemo, useState } from "react";
+import { ErrorCallout } from "@/components/error-callout";
+import { useNow } from "@/hooks/use-now";
+import { clinicDateKey } from "@/lib/datetime";
 import type { AppointmentSettings } from "../schemas";
 import type { DoctorProfile } from "../types";
 import { DoctorAvatar } from "./doctor-avatar";
@@ -14,9 +17,13 @@ const DAYS_AHEAD = 14;
 export type BookingDialogProps = {
   doctor: DoctorProfile | null;
   settings: AppointmentSettings | undefined;
+  settingsError: string | null;
+  onRetrySettings: () => void;
   dateKey: string;
   onDateChange: (dateKey: string) => void;
-  bookedStarts: string[];
+  bookedStarts: string[] | undefined;
+  busyError: string | null;
+  onRetryBusy: () => void;
   onOpenChange: (open: boolean) => void;
   onContinue: (doctor: DoctorProfile, dateTime: string) => void;
 };
@@ -24,13 +31,22 @@ export type BookingDialogProps = {
 export function BookingDialog({
   doctor,
   settings,
+  settingsError,
+  onRetrySettings,
   dateKey,
   onDateChange,
   bookedStarts,
+  busyError,
+  onRetryBusy,
   onOpenChange,
   onContinue,
 }: BookingDialogProps): JSX.Element {
-  const days = useMemo(() => upcomingDays(DAYS_AHEAD), []);
+  const now = useNow();
+  const todayKey = now === null ? null : clinicDateKey(now);
+  const days = useMemo(
+    () => (todayKey ? upcomingDays(DAYS_AHEAD, todayKey) : []),
+    [todayKey],
+  );
   const doctorId = doctor?.id;
   const [picked, setPicked] = useState<{ doctorId?: string; value: string }>({
     value: "",
@@ -41,9 +57,17 @@ export function BookingDialog({
   }
 
   const slots = useMemo(
-    () => (settings ? buildSlots(dateKey, settings, bookedStarts) : []),
-    [dateKey, settings, bookedStarts],
+    () =>
+      settings && bookedStarts && now !== null
+        ? buildSlots(dateKey, settings, bookedStarts, now)
+        : [],
+    [dateKey, settings, bookedStarts, now],
   );
+  const selected = slots.some(
+    (s): boolean => s.value === slot && !s.unavailable,
+  )
+    ? slot
+    : "";
 
   return (
     <Dialog.Root open={doctor !== null} onOpenChange={onOpenChange}>
@@ -86,7 +110,7 @@ export function BookingDialog({
           </Flex>
         )}
 
-        {settings ? (
+        {settings && now !== null ? (
           <SlotPicker
             days={days}
             dateKey={dateKey}
@@ -95,9 +119,20 @@ export function BookingDialog({
               setSlot("");
             }}
             slots={slots}
-            selected={slot}
+            selected={selected}
             onSelect={setSlot}
+            placeholder={
+              bookedStarts ? undefined : busyError ? (
+                <ErrorCallout message={busyError} onRetry={onRetryBusy} />
+              ) : (
+                <Text as="p" size="2" color="gray">
+                  Loading available times…
+                </Text>
+              )
+            }
           />
+        ) : settingsError ? (
+          <ErrorCallout message={settingsError} onRetry={onRetrySettings} />
         ) : (
           <Text as="p" size="2" color="gray">
             Loading available times…
@@ -112,9 +147,9 @@ export function BookingDialog({
           </Dialog.Close>
           <Button
             color="teal"
-            disabled={!slot || !doctor}
+            disabled={!selected || !doctor}
             onClick={(): void => {
-              if (doctor) onContinue(doctor, slot);
+              if (doctor && selected) onContinue(doctor, selected);
             }}
           >
             Continue

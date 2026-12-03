@@ -1,5 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { useAuth } from "@/features/auth/auth-provider";
+import { useNow } from "@/hooks/use-now";
 import {
   type PagedList,
   pageQuery,
@@ -74,12 +76,17 @@ async function fetchAllAppointments(): Promise<AppointmentListItem[]> {
 export function usePatientVisits(
   patientIds: string[],
 ): Query<Map<string, PatientVisits>> {
+  const now = useNow();
+  const select = useCallback(
+    (appointments: AppointmentListItem[]): Map<string, PatientVisits> =>
+      groupVisitsByPatient(appointments, patientIds, now ?? 0),
+    [patientIds, now],
+  );
   return useQuery({
     queryKey: resourceKey("appointments", "all"),
     queryFn: fetchAllAppointments,
-    enabled: patientIds.length > 0,
-    select: (appointments): Map<string, PatientVisits> =>
-      groupVisitsByPatient(appointments, patientIds, Date.now()),
+    enabled: patientIds.length > 0 && now !== null,
+    select,
   });
 }
 

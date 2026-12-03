@@ -8,6 +8,7 @@ export type ClinicDoctors = {
   byStatus: (status: VerificationStatus) => Provider[];
   loading: boolean;
   error: string | null;
+  pendingId: string | null;
   reload: () => void;
   verify: (row: Provider) => void;
   reject: (row: Provider) => void;

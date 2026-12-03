@@ -38,6 +38,7 @@ export function useClinicDoctors(clinicId: string | null): ClinicDoctors {
       doctors.filter((p) => statusOf(p) === status),
     loading: query.isLoading,
     error: query.error ? getErrorMessage(query.error) : null,
+    pendingId: decide.isPending ? (decide.variables?.row.id ?? null) : null,
     reload,
     verify,
     reject,

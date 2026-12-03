@@ -29,9 +29,11 @@ export function AllergyUsagePanel({
         Usage is not available to your role.
       </Text>
     );
-  if (error)
-    return <GlanceError message={getErrorMessage(error)} onRetry={refetch} />;
-  if (!patients) return <GlanceSkeleton rows={2} />;
+  if (!patients) {
+    if (error)
+      return <GlanceError message={getErrorMessage(error)} onRetry={refetch} />;
+    return <GlanceSkeleton rows={2} />;
+  }
 
   return (
     <Flex direction="column" gap="3">

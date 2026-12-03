@@ -17,13 +17,21 @@ export type PagedSearch = {
   setPage: (page: number) => void;
 };
 
+type Criteria = { search: string; page: number };
+
+function withSearch(value: string): (current: Criteria) => Criteria {
+  const search = value.trim();
+  return (current: Criteria): Criteria =>
+    current.search === search ? current : { search, page: 1 };
+}
+
 export function usePagedSearch(delay = 300): PagedSearch {
   const [query, setQuery] = useState("");
-  const [criteria, setCriteria] = useState({ search: "", page: 1 });
+  const [criteria, setCriteria] = useState<Criteria>({ search: "", page: 1 });
 
   useEffect(() => {
     const timer = window.setTimeout(
-      () => setCriteria({ search: query.trim(), page: 1 }),
+      () => setCriteria(withSearch(query)),
       delay,
     );
     return (): void => window.clearTimeout(timer);
@@ -31,7 +39,7 @@ export function usePagedSearch(delay = 300): PagedSearch {
 
   const setQueryNow = useCallback((value: string) => {
     setQuery(value);
-    setCriteria({ search: value.trim(), page: 1 });
+    setCriteria(withSearch(value));
   }, []);
   const setPage = useCallback(
     (page: number) => setCriteria((current) => ({ ...current, page })),

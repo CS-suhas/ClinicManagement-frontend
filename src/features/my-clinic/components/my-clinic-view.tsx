@@ -2,7 +2,7 @@
 
 import { Button, Flex, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import { type JSX, useEffect } from "react";
+import { type JSX, useEffect, useEffectEvent } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ClinicChip } from "@/components/glance";
 import { PageHeader } from "@/components/ui/page-header";
@@ -18,9 +18,13 @@ export function MyClinicView(): JSX.Element {
   const clinicId = provider.data?.clinicId ?? null;
   const summary = useClinicSummary(clinicId);
 
-  useEffect(() => {
+  const refreshOnMount = useEffectEvent((): void => {
     void refresh();
-  }, [refresh]);
+  });
+
+  useEffect(() => {
+    refreshOnMount();
+  }, []);
 
   return (
     <>

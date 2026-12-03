@@ -33,9 +33,17 @@ export function usePatientAccess(patientId: string): PatientAccess {
   if (ownRecord) return { state: "allowed", readOnly: false };
   if (!scoped) return { state: "denied" };
   if (check.isPending) return { state: "checking" };
-  return check.data
-    ? { state: "allowed", readOnly: true }
-    : { state: "denied" };
+  if (check.data !== undefined)
+    return check.data
+      ? { state: "allowed", readOnly: true }
+      : { state: "denied" };
+  if (check.error)
+    return {
+      state: "error",
+      error: check.error,
+      retry: (): void => void check.refetch(),
+    };
+  return { state: "denied" };
 }
 
 export function usePatientAppointments(

@@ -9,6 +9,7 @@ import { Button, DropdownMenu, Spinner } from "@radix-ui/themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type JSX, type ReactNode, Suspense, useEffect, useState } from "react";
+import { ErrorBoundary } from "@/components/error-boundary";
 import { IconCircle } from "@/components/ui/icon-circle";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { Surface } from "@/components/ui/surface";
@@ -110,7 +111,11 @@ function ShellFrame({ children }: { children: ReactNode }): ReactNode {
   }, [gated, pathname, router]);
 
   if (ownLayout)
-    return anonymousAllowed || signedIn ? children : <LoadingScreen />;
+    return anonymousAllowed || signedIn ? (
+      <ErrorBoundary key={pathname}>{children}</ErrorBoundary>
+    ) : (
+      <LoadingScreen />
+    );
   if (!user || gated) return <LoadingScreen />;
 
   const allowed = canAccessRoute(user, pathname);
@@ -244,9 +249,10 @@ function ShellFrame({ children }: { children: ReactNode }): ReactNode {
         user={user}
       />
 
+      {/* biome-ignore lint/correctness/useUniqueElementIds: the single app-wide skip-link target */}
       <main id="main-content" className="px-6 py-8 md:px-12">
         {allowed ? (
-          children
+          <ErrorBoundary key={pathname}>{children}</ErrorBoundary>
         ) : (
           <Surface
             padding="lg"

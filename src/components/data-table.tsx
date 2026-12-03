@@ -7,14 +7,7 @@ import {
   ChevronRightIcon,
 } from "@radix-ui/react-icons";
 import { Button, Flex, Text } from "@radix-ui/themes";
-import {
-  Fragment,
-  type JSX,
-  type ReactNode,
-  useEffect,
-  useId,
-  useState,
-} from "react";
+import { Fragment, type JSX, type ReactNode, useId, useState } from "react";
 import { Surface } from "@/components/ui/surface";
 import { RowActions } from "./row-actions";
 
@@ -115,13 +108,13 @@ export function DataTable<T extends { id: string }>({
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [sort, setSort] = useState<SortState | null>(null);
 
-  useEffect(() => {
+  const [prevRows, setPrevRows] = useState(rows);
+  if (rows !== prevRows) {
+    setPrevRows(rows);
     const visible = new Set(rows.map((row) => row.id));
-    setSelected((current) => {
-      const next = new Set([...current].filter((id) => visible.has(id)));
-      return next.size === current.size ? current : next;
-    });
-  }, [rows]);
+    const kept = new Set([...selected].filter((id) => visible.has(id)));
+    if (kept.size !== selected.size) setSelected(kept);
+  }
 
   const hasActions = !!(onEdit || onDelete || rowActions || extraActions);
   function isSelectable(row: T): boolean {

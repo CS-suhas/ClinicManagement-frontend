@@ -160,6 +160,11 @@ export function formatAbsolute(iso: string): string {
   return Number.isNaN(date.getTime()) ? "" : absoluteFormat.format(date);
 }
 
+export function formatTime(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : timeFormat.format(date);
+}
+
 export function formatRelative(iso: string, now: number): string {
   const target = new Date(iso);
   if (Number.isNaN(target.getTime())) return "";

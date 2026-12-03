@@ -3,7 +3,7 @@
 import { Heading, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type JSX, Suspense, useEffect, useMemo, useState } from "react";
+import { type JSX, Suspense, useEffect, useRef, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { PublicNavbar } from "@/components/public-navbar";
 import { SearchField } from "@/components/search-field";
@@ -31,6 +31,21 @@ function directoryHref(
   return search ? `/doctors?${search}` : "/doctors";
 }
 
+const QUERY_WRITE_DELAY_MS = 300;
+
+function replaceSearchParam(name: string, value: string): void {
+  const params = new URLSearchParams(window.location.search);
+  if (value) params.set(name, value);
+  else params.delete(name);
+  const search = params.toString();
+  const { pathname } = window.location;
+  window.history.replaceState(
+    null,
+    "",
+    search ? `${pathname}?${search}` : pathname,
+  );
+}
+
 export function DoctorDirectoryPage(): JSX.Element {
   return (
     <Suspense fallback={null}>
@@ -45,18 +60,50 @@ function DoctorDirectory(): JSX.Element {
   const clinicId = searchParams.get("clinicId") ?? "";
   const gate = useBookingGate();
 
-  const [filters, setFilters] = useState<DoctorFilterValues>(() => ({
-    ...DEFAULT_FILTERS,
-    specialty: searchParams.get("specialty") ?? "",
-  }));
-  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
+  const specialty = searchParams.get("specialty") ?? "";
+  const urlQuery = searchParams.get("q") ?? "";
 
-  const returnTo = directoryHref(clinicId, query, filters.specialty);
+  const [otherFilters, setOtherFilters] = useState<
+    Omit<DoctorFilterValues, "specialty">
+  >({ gender: DEFAULT_FILTERS.gender, fee: DEFAULT_FILTERS.fee });
+  const filters: DoctorFilterValues = { ...otherFilters, specialty };
 
+  const [query, setQuery] = useState(urlQuery);
+  const [seenUrlQuery, setSeenUrlQuery] = useState(urlQuery);
+  if (urlQuery !== seenUrlQuery) {
+    setSeenUrlQuery(urlQuery);
+    if (urlQuery !== query.trim()) setQuery(urlQuery);
+  }
+
+  const queryTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
-    const current = window.location.pathname + window.location.search;
-    if (current !== returnTo) window.history.replaceState(null, "", returnTo);
-  }, [returnTo]);
+    return (): void => window.clearTimeout(queryTimer.current);
+  }, []);
+
+  function cancelQueryWrite(): void {
+    window.clearTimeout(queryTimer.current);
+  }
+
+  function changeQuery(value: string): void {
+    setQuery(value);
+    cancelQueryWrite();
+    queryTimer.current = window.setTimeout((): void => {
+      replaceSearchParam("q", value.trim());
+    }, QUERY_WRITE_DELAY_MS);
+  }
+
+  function showAllDoctors(): void {
+    cancelQueryWrite();
+    setQuery("");
+  }
+
+  function changeFilters(next: DoctorFilterValues): void {
+    setOtherFilters({ gender: next.gender, fee: next.fee });
+    if (next.specialty !== specialty)
+      replaceSearchParam("specialty", next.specialty);
+  }
+
+  const returnTo = directoryHref(clinicId, query, specialty);
 
   const clinics = useAllClinics();
   const directory = useDirectory(clinicId);
@@ -77,19 +124,14 @@ function DoctorDirectory(): JSX.Element {
       : undefined;
 
   function setClinicId(id: string): void {
-    router.replace(directoryHref(id, query, filters.specialty), {
+    cancelQueryWrite();
+    router.replace(directoryHref(id, query, specialty), {
       scroll: false,
     });
   }
 
-  const doctors = useMemo(
-    () => filterDoctors(data?.doctors ?? [], filters, query),
-    [data, filters, query],
-  );
-  const specialties = useMemo(
-    () => specialtyOptions(data?.doctors ?? []),
-    [data],
-  );
+  const doctors = filterDoctors(data?.doctors ?? [], filters, query);
+  const specialties = specialtyOptions(data?.doctors ?? []);
 
   return (
     <div className="min-h-screen" style={{ background: "var(--mp-bg)" }}>
@@ -101,7 +143,7 @@ function DoctorDirectory(): JSX.Element {
         <div className="lg:sticky lg:top-6 lg:self-start">
           <DoctorFilters
             values={filters}
-            onChange={setFilters}
+            onChange={changeFilters}
             clinics={clinicList}
             clinicId={clinicId}
             onClinicChange={setClinicId}
@@ -117,6 +159,7 @@ function DoctorDirectory(): JSX.Element {
               Doctors at {data?.clinicName ?? "this clinic"}.{" "}
               <Link
                 href="/doctors"
+                onClick={showAllDoctors}
                 className="font-semibold"
                 style={{ color: "var(--mp-primary)" }}
               >
@@ -129,7 +172,7 @@ function DoctorDirectory(): JSX.Element {
               size="3"
               fullWidth
               value={query}
-              onChange={setQuery}
+              onChange={changeQuery}
               placeholder="Search by doctor, specialty or place"
             />
           </div>

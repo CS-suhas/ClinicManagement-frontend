@@ -6,7 +6,7 @@ export function AvatarStack({
   max = 3,
   size = 24,
 }: {
-  people: { name: string }[];
+  people: { id: string; name: string }[];
   max?: number;
   size?: number;
 }): JSX.Element {
@@ -17,8 +17,7 @@ export function AvatarStack({
       <span className="sr-only">{people.map((p) => p.name).join(", ")}</span>
       {shown.map((person, index) => (
         <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: names can repeat and the list is never reordered
-          key={`${person.name}-${index}`}
+          key={person.id}
           className="inline-flex rounded-full bg-[var(--mp-surface)]"
           style={{
             marginLeft: index === 0 ? 0 : -Math.round(size / 4),

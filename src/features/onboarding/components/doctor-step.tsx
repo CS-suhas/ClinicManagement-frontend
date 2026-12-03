@@ -2,8 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Callout, Flex, Grid, Text } from "@radix-ui/themes";
-import { type JSX, useEffect, useId } from "react";
-import { Controller, FormProvider, useForm } from "react-hook-form";
+import { type JSX, useId } from "react";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { ErrorCallout } from "@/components/error-callout";
 import { SearchSelectInput, setFormErrors, TextInput } from "@/components/form";
 import { FormField } from "@/components/form-field";
@@ -42,15 +42,21 @@ export function DoctorStep({
   const { refresh } = useAuth();
   const registerProvider = useRegisterProvider();
   const specialtyListId = useId();
-  const { query, search, setQueryNow } = usePagedSearch();
+  const { query, search, setQuery } = usePagedSearch();
   const clinics = useClinicOptions(search);
   const form = useForm<DoctorForm>({
     resolver: zodResolver(doctorForm),
     defaultValues: values,
   });
   const { isSubmitting, errors } = form.formState;
-  const selectedClinicId = form.watch("clinicId");
-  const selectedClinicName = form.watch("clinicName");
+  const selectedClinicId = useWatch({
+    control: form.control,
+    name: "clinicId",
+  });
+  const selectedClinicName = useWatch({
+    control: form.control,
+    name: "clinicName",
+  });
 
   const fetchedOptions = (clinics.data?.items ?? []).map((clinic) => ({
     value: clinic.id,
@@ -65,13 +71,17 @@ export function DoctorStep({
         ]
       : fetchedOptions;
 
-  useEffect(() => {
-    const label = clinicOptions.find(
-      (option) => option.value === selectedClinicId,
+  function rememberClinicName(): void {
+    const label = fetchedOptions.find(
+      (option) => option.value === form.getValues("clinicId"),
     )?.label;
-    if (label !== undefined && label !== selectedClinicName)
-      form.setValue("clinicName", label);
-  }, [clinicOptions, selectedClinicId, selectedClinicName, form]);
+    if (label !== undefined) form.setValue("clinicName", label);
+  }
+
+  function changeClinicQuery(value: string): void {
+    rememberClinicName();
+    setQuery(value);
+  }
 
   const submit = form.handleSubmit(async (input) => {
     form.clearErrors("root");
@@ -120,7 +130,7 @@ export function DoctorStep({
             label="Clinic"
             options={clinicOptions}
             query={query}
-            onQueryChange={setQueryNow}
+            onQueryChange={changeClinicQuery}
             searchPlaceholder="Search clinics…"
             placeholder="Select the clinic you work at…"
             disabled={clinics.isLoading && clinicOptions.length === 0}
@@ -129,13 +139,11 @@ export function DoctorStep({
             <TextInput
               name="firstName"
               label="First name"
-              id="doctor-firstName"
               autoComplete="given-name"
             />
             <TextInput
               name="lastName"
               label="Last name"
-              id="doctor-lastName"
               autoComplete="family-name"
             />
           </Grid>
@@ -143,7 +151,6 @@ export function DoctorStep({
           <TextInput
             name="specialty"
             label="Specialty"
-            id="doctor-specialty"
             list={specialtyListId}
             placeholder="Choose or type a specialty"
           />
@@ -157,7 +164,6 @@ export function DoctorStep({
             <TextInput
               name="fee"
               label="Consultation fee (optional)"
-              id="doctor-fee"
               type="number"
               min={0}
               step="0.01"
@@ -197,6 +203,7 @@ export function DoctorStep({
             color="gray"
             disabled={isSubmitting}
             onClick={(): void => {
+              rememberClinicName();
               onDraftChange(form.getValues());
               onBack();
             }}

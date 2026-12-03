@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, Flex, Select, Tabs, Text } from "@radix-ui/themes";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { type JSX, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { type Column, DataTable } from "@/components/data-table";
@@ -12,11 +12,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { useAuth } from "@/features/auth/auth-provider";
 import type { VerificationStatus } from "@/features/auth/schemas";
-import { fetchClinic } from "@/features/providers/api";
 import type { Provider } from "@/features/providers/schemas";
 import { providerFullName } from "@/features/providers/utils";
+import type { ClinicResponse } from "@/lib/api";
+import { getGetClinicQueryOptions } from "@/lib/api/gen/clinics/clinics";
 import { formatFee } from "@/lib/money";
-import { resourceKey } from "@/lib/query-client";
 import { useClinicDoctors } from "./use-clinic-doctors";
 
 const TABS: { value: VerificationStatus; label: string }[] = [
@@ -44,6 +44,12 @@ const EMPTY_COPY: Record<
   },
 };
 
+function loadedClinics(
+  results: { data: ClinicResponse | undefined }[],
+): ClinicResponse[] {
+  return results.flatMap((r) => (r.data ? [r.data] : []));
+}
+
 export function ClinicDoctorsView(): JSX.Element {
   const { user } = useAuth();
   const clinicIds = user?.clinicAdminOf ?? [];
@@ -53,11 +59,11 @@ export function ClinicDoctorsView(): JSX.Element {
       ? selected
       : (clinicIds[0] ?? null);
 
-  const clinics = useQuery({
-    queryKey: resourceKey("clinics", "administered", clinicIds.join(",")),
-    queryFn: () => Promise.all(clinicIds.map((id) => fetchClinic(id))),
+  const clinics = useQueries({
+    queries: clinicIds.map((id) => getGetClinicQueryOptions(id)),
+    combine: loadedClinics,
   });
-  const clinic = clinics.data?.find((c) => c.id === clinicId) ?? null;
+  const clinic = clinics.find((c) => c.id === clinicId) ?? null;
 
   const [tab, setTab] = useState<VerificationStatus>("PENDING");
   const [search, setSearch] = useState("");
@@ -110,6 +116,7 @@ export function ClinicDoctorsView(): JSX.Element {
     const name = providerFullName(p);
     const status = p.verificationStatus ?? "PENDING";
     if (status === "VERIFIED") return null;
+    const busy = roster.pendingId === p.id;
     return (
       <Flex gap="2" justify="end">
         <Button
@@ -117,6 +124,7 @@ export function ClinicDoctorsView(): JSX.Element {
           color="teal"
           variant={status === "PENDING" ? "solid" : "soft"}
           aria-label={`Admit ${name}`}
+          disabled={busy}
           onClick={(): void => roster.verify(p)}
         >
           Admit
@@ -127,6 +135,7 @@ export function ClinicDoctorsView(): JSX.Element {
             variant="soft"
             color="red"
             aria-label={`Decline ${name}`}
+            disabled={busy}
             onClick={(): void => roster.reject(p)}
           >
             Decline
@@ -169,7 +178,7 @@ export function ClinicDoctorsView(): JSX.Element {
             <Select.Content>
               {clinicIds.map((id) => (
                 <Select.Item key={id} value={id}>
-                  {clinics.data?.find((c) => c.id === id)?.name ?? "Clinic"}
+                  {clinics.find((c) => c.id === id)?.name ?? "Clinic"}
                 </Select.Item>
               ))}
             </Select.Content>

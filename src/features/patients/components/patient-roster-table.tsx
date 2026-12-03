@@ -17,7 +17,7 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SeverityDot, severityRank } from "@/components/ui/severity";
 import { useNow } from "@/hooks/use-now";
-import { ageInYears, formatDayOnly } from "@/lib/datetime";
+import { ageInYears, formatDayOnly, formatTime } from "@/lib/datetime";
 import { getErrorMessage } from "@/lib/utils";
 import { usePatientSummary } from "../api";
 import type { PatientListItem, PatientRow, PatientVisit } from "../schemas";
@@ -25,7 +25,7 @@ import { patientFullName } from "../utils";
 import { ContactButton } from "./contact-button";
 import { PatientExpansion } from "./patient-expansion";
 import { downloadText, mailtoBcc, rosterToCsv } from "./patient-roster-export";
-import { EMPTY_CELL, formatTime } from "./patient-roster-format";
+import { EMPTY_CELL } from "./patient-roster-format";
 
 const muted = { color: "var(--mp-muted)" } as const;
 
@@ -268,7 +268,7 @@ export function PatientRosterTable({
   return (
     <DataTable
       columns={columns}
-      rows={rows.map((row) => ({ ...row, id: row.patient.id }))}
+      rows={rows}
       rowLabel={(row): string => patientFullName(row.patient)}
       caption="Patients"
       rowActions={(row): JSX.Element => {

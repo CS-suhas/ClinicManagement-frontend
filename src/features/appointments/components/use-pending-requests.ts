@@ -4,8 +4,6 @@ import { getErrorMessage } from "@/lib/utils";
 import { usePendingRequestsQuery } from "../api";
 import type { PendingRequestsResult } from "../types";
 
-const PAGE_SIZE = 50;
-
 export function usePendingRequests(
   providerId: string | null,
   todayKey: string | null,
@@ -14,12 +12,10 @@ export function usePendingRequests(
     providerId,
     todayKey,
   );
-  const items = (data?.items ?? []).filter(
-    (item) => item.status === "REQUESTED",
-  );
+  const items = data?.items ?? [];
   return {
     items,
-    more: (data?.totalCount ?? 0) > PAGE_SIZE,
+    more: (data?.totalCount ?? 0) > items.length,
     error: error ? getErrorMessage(error) : null,
     loading: isLoading,
     reload: (): void => void refetch(),

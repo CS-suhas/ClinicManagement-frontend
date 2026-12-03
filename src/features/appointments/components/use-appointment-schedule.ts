@@ -25,7 +25,8 @@ export function useAppointmentSchedule(
   scope: AppointmentScope,
 ): AppointmentSchedule {
   const settings = useAppointmentSettings();
-  const providers = useProviders(scope.mode === "all");
+  const providersEnabled = scope.mode === "all";
+  const providers = useProviders(providersEnabled);
   const items = useAppointmentRange(range, scope);
   const [form, setForm] = useState<{
     open: boolean;
@@ -67,12 +68,15 @@ export function useAppointmentSchedule(
     removeMutation.mutate(item);
   }
 
-  const failure = settings.error ?? providers.error ?? items.error;
+  const failure =
+    settings.error ??
+    (providersEnabled ? providers.error : null) ??
+    items.error;
 
   function retry(): void {
-    void settings.refetch();
-    void providers.refetch();
-    void items.refetch();
+    if (settings.isError) void settings.refetch();
+    if (providersEnabled && providers.isError) void providers.refetch();
+    if (range !== null && items.isError) void items.refetch();
   }
 
   return {

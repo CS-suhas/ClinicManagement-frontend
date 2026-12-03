@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { notify } from "@/components/notifications";
+import { useState } from "react";
 import { useAppointmentSettings } from "@/features/appointments/api";
 import { useAuth } from "@/features/auth/auth-provider";
 import { canBookOnline } from "@/features/auth/permissions";
@@ -29,6 +28,7 @@ export function useDoctorBooking(): DoctorBookingResult {
   const [confirmed, setConfirmed] = useState(false);
   const [dateKey, setDateKey] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [reasonForVisit, setReasonForVisit] = useState("");
   const providerId = (choice?.doctor ?? doctor)?.id;
   const ownPatientId =
     user && canBookOnline(user) ? user.patient?.id : undefined;
@@ -37,13 +37,6 @@ export function useDoctorBooking(): DoctorBookingResult {
   const ownPatient = usePatient(detailsPatientId);
   const settings = useAppointmentSettings();
   const busy = useBusyStarts(providerId, dateKey);
-
-  useEffect(() => {
-    if (settings.isError) notify.error(getErrorMessage(settings.error));
-  }, [settings.isError, settings.error]);
-  useEffect(() => {
-    if (busy.isError) notify.error(getErrorMessage(busy.error));
-  }, [busy.isError, busy.error]);
 
   const busyStarts = busy.data ?? [];
 
@@ -92,6 +85,7 @@ export function useDoctorBooking(): DoctorBookingResult {
     setDateKey("");
     setConfirmed(false);
     setFormError(null);
+    setReasonForVisit("");
   }
 
   return {
@@ -100,11 +94,18 @@ export function useDoctorBooking(): DoctorBookingResult {
       setDateKey(clinicDateKey(Date.now()));
       setDoctor(chosen);
     },
-    cancelSlotPicking: (): void => setDoctor(null),
+    cancelSlotPicking: (): void => {
+      setDoctor(null);
+      setReasonForVisit("");
+    },
     settings: settings.data,
+    settingsError: settings.error ? getErrorMessage(settings.error) : null,
+    retrySettings: (): void => void settings.refetch(),
     dateKey,
     setDateKey,
-    bookedStarts: busyStarts,
+    bookedStarts: busy.data,
+    busyError: busy.error ? getErrorMessage(busy.error) : null,
+    retryBusy: (): void => void busy.refetch(),
     choice,
     chooseSlot: (chosen: DoctorProfile, dateTime: string): void => {
       setFormError(null);
@@ -116,6 +117,8 @@ export function useDoctorBooking(): DoctorBookingResult {
       setChoice(null);
       setFormError(null);
     },
+    reasonForVisit,
+    setReasonForVisit,
     patient: ownPatient.data,
     patientError: ownPatient.error ? getErrorMessage(ownPatient.error) : null,
     confirmed,

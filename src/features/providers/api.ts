@@ -1,4 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type QueryKey,
+  useQuery,
+} from "@tanstack/react-query";
+import { useState } from "react";
 import type { VerificationStatus } from "@/features/auth/schemas";
 import {
   fetchProviderBusyCount,
@@ -14,16 +19,12 @@ import {
 import type { Mutation, Query } from "@/lib/api";
 import {
   type AppointmentListResponse,
-  type ClinicResponse,
   newId,
   orNull,
   type PagedResponseOfProviderResponse,
 } from "@/lib/api";
 import { useSearchAppointments } from "@/lib/api/gen/appointments/appointments";
-import {
-  getClinic,
-  useGetClinicProviders,
-} from "@/lib/api/gen/clinics/clinics";
+import { useGetClinicProviders } from "@/lib/api/gen/clinics/clinics";
 import {
   getSearchProvidersQueryOptions,
   rejectProvider,
@@ -49,6 +50,16 @@ export function useProviderList(
   );
 }
 
+function isStatusKey(key: QueryKey, status: VerificationStatus): boolean {
+  const params = key[1];
+  return (
+    typeof params === "object" &&
+    params !== null &&
+    "verificationStatus" in params &&
+    params.verificationStatus === status
+  );
+}
+
 export function useProvidersByStatus(
   status: VerificationStatus,
   search: string,
@@ -60,7 +71,15 @@ export function useProvidersByStatus(
       Page: 1,
       PageSize: 100,
     },
-    { query: { select: (page) => page.items } },
+    {
+      query: {
+        select: (page) => page.items,
+        placeholderData: (previous, previousQuery) =>
+          previousQuery && isStatusKey(previousQuery.queryKey, status)
+            ? keepPreviousData(previous)
+            : undefined,
+      },
+    },
   );
   return query;
 }
@@ -70,10 +89,6 @@ export function useClinicProviders(clinicId: string | null): Query<Provider[]> {
     query: { enabled: clinicId !== null },
   });
   return query;
-}
-
-export function fetchClinic(id: string): Promise<ClinicResponse> {
-  return getClinic(id);
 }
 
 export function decideProvider(id: string, decision: Decision): Promise<void> {
@@ -113,18 +128,12 @@ async function fetchProviderPanel(providerId: string): Promise<ProviderPanel> {
   const data = await orNull(() => fetchProviderSummary(providerId));
   if (!data)
     return { clinic: null, nextAvailableStart: null, todaySlots: null };
-  return {
-    clinic: data.clinic ?? null,
-    todaySlots: await fetchProviderBusyCount(
-      providerId,
-      localDayOf(Date.now()),
-    ),
-    nextAvailableStart: await resolveNextFreeSlot(
-      providerId,
-      data.nextAvailableStart ?? null,
-      Date.now(),
-    ),
-  };
+  const now = Date.now();
+  const [todaySlots, nextAvailableStart] = await Promise.all([
+    fetchProviderBusyCount(providerId, localDayOf(now)),
+    resolveNextFreeSlot(providerId, data.nextAvailableStart ?? null, now),
+  ]);
+  return { clinic: data.clinic ?? null, todaySlots, nextAvailableStart };
 }
 
 export function useProviderPanel(providerId: string): Query<ProviderPanel> {
@@ -138,10 +147,11 @@ export function useProviderUpcoming(
   providerId: string,
   allowed: boolean,
 ): Query<AppointmentListResponse[]> {
+  const [today] = useState(() => localDayOf(Date.now()));
   const query = useSearchAppointments(
     {
       ProviderId: providerId,
-      From: toOffsetDateTime(`${localDayOf(Date.now())}T00:00`),
+      From: toOffsetDateTime(`${today}T00:00`),
       Page: 1,
       PageSize: 5,
     },

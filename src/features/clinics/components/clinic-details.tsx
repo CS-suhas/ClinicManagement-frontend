@@ -14,15 +14,17 @@ import type { Clinic } from "../schemas";
 export function ClinicDetails({ clinic }: { clinic: Clinic }): JSX.Element {
   const summary = useClinicSummary(clinic.id);
 
-  if (summary.error)
-    return (
-      <GlanceError
-        message={getErrorMessage(summary.error)}
-        onRetry={(): void => void summary.refetch()}
-      />
-    );
-  if (!summary.data) return <GlanceSkeleton rows={2} />;
   const data = summary.data;
+  if (!data) {
+    if (summary.error)
+      return (
+        <GlanceError
+          message={getErrorMessage(summary.error)}
+          onRetry={(): void => void summary.refetch()}
+        />
+      );
+    return <GlanceSkeleton rows={2} />;
+  }
   return (
     <Flex direction="column" gap="3">
       <Text size="2" style={{ color: "var(--mp-muted)" }}>

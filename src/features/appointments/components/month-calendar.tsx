@@ -48,6 +48,7 @@ export function MonthCalendar({
   items,
   compact,
   canBook,
+  duration,
   onSelectDay,
   onBookDay,
   ...common
@@ -59,6 +60,7 @@ export function MonthCalendar({
   items: AppointmentListItem[];
   compact: boolean;
   canBook: boolean;
+  duration: number;
   onSelectDay: (dateKey: string) => void;
   onBookDay: (dateKey: string) => void;
 }): JSX.Element {
@@ -149,7 +151,11 @@ export function MonthCalendar({
                         key={item.id}
                         className="pointer-events-auto min-w-0"
                       >
-                        <MonthPill item={item} {...common} />
+                        <MonthPill
+                          item={item}
+                          duration={duration}
+                          {...common}
+                        />
                       </span>
                     ))}
                     {hidden > 0 && (
@@ -182,8 +188,9 @@ function monthNameOf(dateKey: string): string {
 
 function MonthPill({
   item,
+  duration,
   ...common
-}: { item: AppointmentListItem } & GridCommon): JSX.Element {
+}: { item: AppointmentListItem; duration: number } & GridCommon): JSX.Element {
   const view = viewFor(item, common);
   const colors = pillColorsFor(item.status);
   const name =
@@ -207,7 +214,7 @@ function MonthPill({
           <GlanceHeader
             avatar={<PersonAvatar name={name} size={44} />}
             title={name}
-            subtitle={timeSpan(item.appointmentDateTime, 20)}
+            subtitle={timeSpan(item.appointmentDateTime, duration)}
           />
           <GlanceSection>
             <Flex direction="column" gap="2">

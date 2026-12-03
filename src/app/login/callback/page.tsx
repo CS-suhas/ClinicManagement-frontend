@@ -3,12 +3,13 @@
 import { Button, Flex, Heading, Spinner, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type JSX, useEffect, useState } from "react";
+import { type JSX, useEffect, useEffectEvent, useState } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { PublicNavbar } from "@/components/public-navbar";
 import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
 import { needsOnboarding } from "@/features/auth/permissions";
+import type { CurrentUser } from "@/features/auth/schemas";
 import { getErrorMessage, safeNext } from "@/lib/utils";
 
 export default function LoginCallbackPage(): JSX.Element {
@@ -16,30 +17,34 @@ export default function LoginCallbackPage(): JSX.Element {
   const { completeSignIn } = useAuth();
   const [error, setError] = useState<string | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per page load.
+  const onSignedIn = useEffectEvent(
+    (user: CurrentUser | null, returnTo: string | null): void => {
+      if (!user) {
+        setError("Signed in, but your account could not be loaded.");
+        return;
+      }
+      const next = safeNext(returnTo);
+      router.replace(
+        needsOnboarding(user)
+          ? `/onboarding?next=${encodeURIComponent(next)}`
+          : next,
+      );
+    },
+  );
+
   useEffect(() => {
     let active = true;
     completeSignIn()
-      .then(({ user, returnTo }) => {
-        if (!active) return;
-        if (!user) {
-          setError("Signed in, but your account could not be loaded.");
-          return;
-        }
-        const next = safeNext(returnTo);
-        router.replace(
-          needsOnboarding(user)
-            ? `/onboarding?next=${encodeURIComponent(next)}`
-            : next,
-        );
+      .then(({ user, returnTo }): void => {
+        if (active) onSignedIn(user, returnTo);
       })
-      .catch((e: unknown) => {
+      .catch((e: unknown): void => {
         if (active) setError(getErrorMessage(e));
       });
     return (): void => {
       active = false;
     };
-  }, []);
+  }, [completeSignIn]);
 
   return (
     <div

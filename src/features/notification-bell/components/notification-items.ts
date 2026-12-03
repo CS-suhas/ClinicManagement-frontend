@@ -55,9 +55,12 @@ function plural(count: number, noun: string, tail: string): string {
 export const NOTIFICATION_SEEN_KEY = "medipulse:notifications-seen";
 const MAX_REMEMBERED = 200;
 
-export function readSeenIds(): string[] {
+const seenListeners = new Set<() => void>();
+let cachedRaw: string | null = null;
+let cachedIds: string[] = [];
+
+function parseSeenIds(raw: string | null): string[] {
   try {
-    const raw = window.localStorage.getItem(NOTIFICATION_SEEN_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed)
       ? parsed.filter((id): id is string => typeof id === "string")
@@ -67,6 +70,42 @@ export function readSeenIds(): string[] {
   }
 }
 
+function readRaw(): string | null {
+  try {
+    return window.localStorage.getItem(NOTIFICATION_SEEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function notifySeenListeners(): void {
+  for (const listener of seenListeners) listener();
+}
+
+function onStorage(event: StorageEvent): void {
+  if (event.key === NOTIFICATION_SEEN_KEY || event.key === null)
+    notifySeenListeners();
+}
+
+export function readSeenIds(): string[] {
+  const raw = readRaw();
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedIds = parseSeenIds(raw);
+  }
+  return cachedIds;
+}
+
+export function subscribeSeenIds(listener: () => void): () => void {
+  if (seenListeners.size === 0) window.addEventListener("storage", onStorage);
+  seenListeners.add(listener);
+  return (): void => {
+    seenListeners.delete(listener);
+    if (seenListeners.size === 0)
+      window.removeEventListener("storage", onStorage);
+  };
+}
+
 export function writeSeenIds(ids: string[]): void {
   try {
     window.localStorage.setItem(
@@ -74,4 +113,5 @@ export function writeSeenIds(ids: string[]): void {
       JSON.stringify(ids.slice(-MAX_REMEMBERED)),
     );
   } catch {}
+  notifySeenListeners();
 }

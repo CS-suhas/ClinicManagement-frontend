@@ -43,12 +43,14 @@ export function ProviderList(): JSX.Element {
     open: boolean;
     editing: Provider | null;
   }>({ open: false, editing: null });
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [deleting, setDeleting] = useState<Provider | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const list = useProviderList(clinicFilter);
   const clinics = useAllClinics();
   const remove = useDeleteProvider();
-  const { decide, bulk: bulkDecision } = useProviderDecisions();
+  const { decide, decidingId, bulk: bulkDecision } = useProviderDecisions();
 
   const clinicItems = clinics.data ?? [];
   const clinicById = new Map(clinicItems.map((c) => [c.id, c]));
@@ -110,13 +112,19 @@ export function ProviderList(): JSX.Element {
           )}
           {isAdmin && p.verificationStatus === "PENDING" && (
             <>
-              <Button size="1" color="teal" onClick={() => decide(p, "verify")}>
+              <Button
+                size="1"
+                color="teal"
+                disabled={decidingId === p.id}
+                onClick={() => decide(p, "verify")}
+              >
                 Verify
               </Button>
               <Button
                 size="1"
                 variant="soft"
                 color="red"
+                disabled={decidingId === p.id}
                 onClick={() => decide(p, "reject")}
               >
                 Reject
@@ -141,13 +149,27 @@ export function ProviderList(): JSX.Element {
     },
   ];
 
+  function openBulk(next: {
+    decision: Decision;
+    targets: Provider[];
+    clear: () => void;
+  }): void {
+    setBulk(next);
+    setBulkOpen(true);
+  }
+
+  function openDelete(provider: Provider): void {
+    setDeleting(provider);
+    setDeleteOpen(true);
+  }
+
   async function confirmBulk(): Promise<void> {
     if (!bulk) return;
     await bulkDecision.mutateAsync({
       decision: bulk.decision,
       targets: bulk.targets,
     });
-    setBulk(null);
+    setBulkOpen(false);
     bulk.clear();
   }
 
@@ -217,7 +239,7 @@ export function ProviderList(): JSX.Element {
           rows={list.rows}
           rowLabel={providerFullName}
           onEdit={(p): void => setFormState({ open: true, editing: p })}
-          onDelete={setDeleting}
+          onDelete={openDelete}
           expandable={
             isAdmin
               ? {
@@ -239,7 +261,7 @@ export function ProviderList(): JSX.Element {
                           color="teal"
                           disabled={pending.length === 0}
                           onClick={(): void =>
-                            setBulk({
+                            openBulk({
                               decision: "verify",
                               targets: pending,
                               clear,
@@ -254,7 +276,7 @@ export function ProviderList(): JSX.Element {
                           color="red"
                           disabled={pending.length === 0}
                           onClick={(): void =>
-                            setBulk({
+                            openBulk({
                               decision: "reject",
                               targets: pending,
                               clear,
@@ -283,21 +305,19 @@ export function ProviderList(): JSX.Element {
         clinics={clinicItems}
       />
       <ConfirmDeleteDialog
-        open={deleting !== null}
-        onOpenChange={(open): void => {
-          if (!open) setDeleting(null);
-        }}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
         onConfirm={(): void => {
           if (deleting) remove.mutate({ id: deleting.id });
-          setDeleting(null);
+          setDeleteOpen(false);
         }}
         title="Delete provider?"
         description={`"${deleting ? providerFullName(deleting) : ""}" will be permanently removed.`}
       />
       <ConfirmActionDialog
-        open={bulk !== null}
+        open={bulkOpen}
         onOpenChange={(open): void => {
-          if (!open && !bulkDecision.isPending) setBulk(null);
+          if (!open && !bulkDecision.isPending) setBulkOpen(false);
         }}
         busy={bulkDecision.isPending}
         title={`${DECISION_TITLE_VERB[bulk?.decision ?? "reject"]} ${bulkCount} doctor${bulkPlural}?`}

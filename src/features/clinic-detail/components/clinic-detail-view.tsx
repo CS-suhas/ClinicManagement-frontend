@@ -3,7 +3,7 @@
 import { HomeIcon } from "@radix-ui/react-icons";
 import { Button, Flex, Spinner, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import type { JSX } from "react";
+import { type JSX, useId } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { DoctorChip } from "@/components/glance";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -20,24 +20,26 @@ export function ClinicDetailView({
   clinicId: string;
 }): JSX.Element {
   const summary = useClinicSummary(clinicId);
+  const doctorsHeadingId = useId();
 
-  if (summary.isPending)
+  const data = summary.data;
+  if (!data) {
+    if (summary.error)
+      return (
+        <ErrorCallout
+          message={getErrorMessage(summary.error)}
+          onRetry={(): void => void summary.refetch()}
+        />
+      );
     return (
       <Flex justify="center" py="9">
         <Spinner size="3" />
       </Flex>
     );
-  if (summary.error)
-    return (
-      <ErrorCallout
-        message={getErrorMessage(summary.error)}
-        onRetry={(): void => void summary.refetch()}
-      />
-    );
+  }
 
-  const data = summary.data;
-  const clinic = data?.clinic ?? null;
-  if (!data || !clinic)
+  const clinic = data.clinic ?? null;
+  if (!clinic)
     return (
       <EmptyState
         title="Clinic not found"
@@ -121,10 +123,10 @@ export function ClinicDetailView({
         />
       </dl>
 
-      <section aria-labelledby="clinic-doctors-heading">
+      <section aria-labelledby={doctorsHeadingId}>
         <Flex justify="between" align="center" mb="3" gap="3" wrap="wrap">
           <Text
-            id="clinic-doctors-heading"
+            id={doctorsHeadingId}
             size="3"
             weight="bold"
             style={{ color: "var(--mp-ink)" }}

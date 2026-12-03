@@ -46,10 +46,14 @@
         "useDefaultParameterLast": "error"
       },
       "correctness": {
-        "noUnusedFunctionParameters": "error"
+        "noUnusedFunctionParameters": "error",
+        "noNestedComponentDefinitions": "error",
+        "noReactPropAssignments": "error",
+        "useUniqueElementIds": "error"
       },
       "suspicious": {
-        "useIterableCallbackReturn": "error"
+        "useIterableCallbackReturn": "error",
+        "noReactForwardRef": "error"
       },
       "performance": {
         "noAccumulatingSpread": "warn"
@@ -65,7 +69,10 @@
             "style": "declaration",
             "allowArrowFunctions": false
           }
-        }
+        },
+        "useReactCompiler": "error",
+        "noTanstackQueryVoidQueryFn": "error",
+        "useTanstackQueryMutationPropertyOrder": "error"
       }
     },
     "domains": {

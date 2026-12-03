@@ -78,7 +78,15 @@ export function useDoctorGlance(
 ): Query<DoctorGlance> {
   const { user } = useAuth();
   return useQuery({
-    queryKey: resourceKey("providers", providerId, "glance", user?.subject),
+    queryKey: resourceKey(
+      "providers",
+      providerId,
+      "glance",
+      user?.subject,
+      user?.roles,
+      user?.provider?.id,
+      user?.clinicAdminOf,
+    ),
     queryFn: () => loadDoctorGlance(providerId, user),
     enabled,
   });
@@ -101,8 +109,14 @@ export function useAllergyGlance(
   const { user } = useAuth();
   const allowed = hasRole(user, "admin", "clinicadmin", "doctor");
   return useQuery({
-    queryKey: resourceKey("allergy-types", allergyId, "glance", user?.subject),
-    queryFn: () => (allowed ? loadAllergyPatientCount(allergyId) : null),
-    enabled,
+    queryKey: resourceKey(
+      "allergy-types",
+      allergyId,
+      "glance",
+      user?.subject,
+      allowed,
+    ),
+    queryFn: () => loadAllergyPatientCount(allergyId),
+    enabled: enabled && allowed,
   });
 }

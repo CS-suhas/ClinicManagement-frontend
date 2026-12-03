@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import { CHIP_BUTTON_CLASS } from "@/components/ui/chip";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 const OPEN_DELAY_MS = 250;
 const CLOSE_DELAY_MS = 150;
@@ -35,6 +36,18 @@ export type GlancePopoverProps = {
   onOpen?: () => void;
 };
 
+function GlanceBody({
+  open,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: (state: GlanceRenderState) => ReactNode;
+}): ReactNode {
+  return children({ open, close: onClose });
+}
+
 export function GlancePopover({
   trigger,
   label,
@@ -45,7 +58,7 @@ export function GlancePopover({
 }: GlancePopoverProps): JSX.Element {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [sheet, setSheet] = useState(false);
+  const sheet = useMediaQuery(SHEET_QUERY);
 
   const isOpen = useRef(false);
   const pinned = useRef(false);
@@ -58,18 +71,9 @@ export function GlancePopover({
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
-  const onOpenRef = useRef(onOpen);
-  onOpenRef.current = onOpen;
 
   useEffect(() => {
-    const query = window.matchMedia(SHEET_QUERY);
-    function update(): void {
-      setSheet(query.matches);
-    }
-    update();
-    query.addEventListener("change", update);
     return (): void => {
-      query.removeEventListener("change", update);
       clearTimeout(openTimer.current);
       clearTimeout(closeTimer.current);
       if (activeGlance?.id === id) activeGlance = null;
@@ -98,7 +102,7 @@ export function GlancePopover({
       isOpen.current = true;
       openedByHover.current = byHover;
       setOpen(true);
-      onOpenRef.current?.();
+      onOpen?.();
     }
     if (pin) pinned.current = true;
   }
@@ -156,7 +160,11 @@ export function GlancePopover({
     </button>
   );
 
-  const body = <>{children({ open, close: (): void => close("other") })}</>;
+  const body = (
+    <GlanceBody open={open} onClose={(): void => close("other")}>
+      {children}
+    </GlanceBody>
+  );
 
   if (sheet) {
     return (
