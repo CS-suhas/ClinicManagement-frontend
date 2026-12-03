@@ -1,4 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type QueryKey,
+  useQuery,
+} from "@tanstack/react-query";
 import { useState } from "react";
 import type { VerificationStatus } from "@/features/auth/schemas";
 import {
@@ -50,6 +54,16 @@ export function useProviderList(
   );
 }
 
+function isStatusKey(key: QueryKey, status: VerificationStatus): boolean {
+  const params = key[1];
+  return (
+    typeof params === "object" &&
+    params !== null &&
+    "verificationStatus" in params &&
+    params.verificationStatus === status
+  );
+}
+
 export function useProvidersByStatus(
   status: VerificationStatus,
   search: string,
@@ -61,7 +75,15 @@ export function useProvidersByStatus(
       Page: 1,
       PageSize: 100,
     },
-    { query: { select: (page) => page.items } },
+    {
+      query: {
+        select: (page) => page.items,
+        placeholderData: (previous, previousQuery) =>
+          previousQuery && isStatusKey(previousQuery.queryKey, status)
+            ? keepPreviousData(previous)
+            : undefined,
+      },
+    },
   );
   return query;
 }
