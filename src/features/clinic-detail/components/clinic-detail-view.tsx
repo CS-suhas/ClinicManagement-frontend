@@ -22,23 +22,24 @@ export function ClinicDetailView({
   const summary = useClinicSummary(clinicId);
   const doctorsHeadingId = useId();
 
-  if (summary.isPending)
+  const data = summary.data;
+  if (!data) {
+    if (summary.error)
+      return (
+        <ErrorCallout
+          message={getErrorMessage(summary.error)}
+          onRetry={(): void => void summary.refetch()}
+        />
+      );
     return (
       <Flex justify="center" py="9">
         <Spinner size="3" />
       </Flex>
     );
-  if (summary.error)
-    return (
-      <ErrorCallout
-        message={getErrorMessage(summary.error)}
-        onRetry={(): void => void summary.refetch()}
-      />
-    );
+  }
 
-  const data = summary.data;
-  const clinic = data?.clinic ?? null;
-  if (!data || !clinic)
+  const clinic = data.clinic ?? null;
+  if (!clinic)
     return (
       <EmptyState
         title="Clinic not found"
