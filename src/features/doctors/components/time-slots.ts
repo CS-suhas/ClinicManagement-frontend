@@ -1,5 +1,5 @@
 import { parseISO } from "date-fns";
-import { addDays, clinicDateKey, toOffsetDateTime } from "@/lib/datetime";
+import { addDays, toOffsetDateTime } from "@/lib/datetime";
 import type { AppointmentSettings } from "../schemas";
 import type { SlotPeriod, TimeSlot } from "../types";
 import {
@@ -19,8 +19,7 @@ export function toDateKey(date: Date): string {
 }
 
 /** The next `count` clinic days, starting with today in the clinic's time zone. */
-export function upcomingDays(count: number, from = new Date()): Date[] {
-  const today = clinicDateKey(from.getTime());
+export function upcomingDays(count: number, today: string): Date[] {
   return Array.from({ length: count }, (_, i) => parseISO(addDays(today, i)));
 }
 
@@ -46,7 +45,7 @@ export function buildSlots(
   dateKey: string,
   settings: AppointmentSettings,
   bookedStarts: string[],
-  now = new Date(),
+  now: number,
 ): TimeSlot[] {
   const opening = clockToMinutes(settings.clinicOpeningTime);
   if (opening === null) return [];
@@ -67,7 +66,7 @@ export function buildSlots(
       period: periodOf(minutes),
       unavailable:
         overlapsBusyStart(instant, duration, bookedStarts) ||
-        Date.parse(instant) <= now.getTime(),
+        Date.parse(instant) <= now,
     });
   }
   return slots;

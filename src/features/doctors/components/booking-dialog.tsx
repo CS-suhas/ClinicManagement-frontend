@@ -4,6 +4,8 @@ import { Cross2Icon, HomeIcon } from "@radix-ui/react-icons";
 import { Button, Dialog, Flex, IconButton, Text } from "@radix-ui/themes";
 import { type JSX, useMemo, useState } from "react";
 import { ErrorCallout } from "@/components/error-callout";
+import { useNow } from "@/hooks/use-now";
+import { clinicDateKey } from "@/lib/datetime";
 import type { AppointmentSettings } from "../schemas";
 import type { DoctorProfile } from "../types";
 import { DoctorAvatar } from "./doctor-avatar";
@@ -39,7 +41,12 @@ export function BookingDialog({
   onOpenChange,
   onContinue,
 }: BookingDialogProps): JSX.Element {
-  const days = useMemo(() => upcomingDays(DAYS_AHEAD), []);
+  const now = useNow();
+  const todayKey = now === null ? null : clinicDateKey(now);
+  const days = useMemo(
+    () => (todayKey ? upcomingDays(DAYS_AHEAD, todayKey) : []),
+    [todayKey],
+  );
   const doctorId = doctor?.id;
   const [picked, setPicked] = useState<{ doctorId?: string; value: string }>({
     value: "",
@@ -51,10 +58,10 @@ export function BookingDialog({
 
   const slots = useMemo(
     () =>
-      settings && bookedStarts
-        ? buildSlots(dateKey, settings, bookedStarts)
+      settings && bookedStarts && now !== null
+        ? buildSlots(dateKey, settings, bookedStarts, now)
         : [],
-    [dateKey, settings, bookedStarts],
+    [dateKey, settings, bookedStarts, now],
   );
   const selected = slots.some(
     (s): boolean => s.value === slot && !s.unavailable,
@@ -103,7 +110,7 @@ export function BookingDialog({
           </Flex>
         )}
 
-        {settings ? (
+        {settings && now !== null ? (
           <SlotPicker
             days={days}
             dateKey={dateKey}
