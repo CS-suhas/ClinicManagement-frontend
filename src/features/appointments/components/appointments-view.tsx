@@ -340,6 +340,7 @@ export function AppointmentsView(): JSX.Element {
           items={visibleItems}
           compact={narrow}
           canBook={canBook}
+          duration={duration}
           onSelectDay={selectDay}
           onBookDay={openBooking}
         />
