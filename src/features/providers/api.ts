@@ -19,16 +19,12 @@ import {
 import type { Mutation, Query } from "@/lib/api";
 import {
   type AppointmentListResponse,
-  type ClinicResponse,
   newId,
   orNull,
   type PagedResponseOfProviderResponse,
 } from "@/lib/api";
 import { useSearchAppointments } from "@/lib/api/gen/appointments/appointments";
-import {
-  getClinic,
-  useGetClinicProviders,
-} from "@/lib/api/gen/clinics/clinics";
+import { useGetClinicProviders } from "@/lib/api/gen/clinics/clinics";
 import {
   getSearchProvidersQueryOptions,
   rejectProvider,
@@ -93,10 +89,6 @@ export function useClinicProviders(clinicId: string | null): Query<Provider[]> {
     query: { enabled: clinicId !== null },
   });
   return query;
-}
-
-export function fetchClinic(id: string): Promise<ClinicResponse> {
-  return getClinic(id);
 }
 
 export function decideProvider(id: string, decision: Decision): Promise<void> {
