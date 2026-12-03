@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, Suspense } from "react";
+import type { JSX } from "react";
 import type { BookingGate } from "../types";
 import { BookingAccessDialog } from "./booking-access-dialog";
 import { BookingDetailsDialog } from "./booking-details-dialog";
@@ -16,23 +16,21 @@ export function DoctorBookingDialogs({
   const { booking, accessOpen, setAccessOpen, user } = gate;
   return (
     <>
-      <Suspense>
-        <BookingDialog
-          doctor={booking.slotDoctor}
-          settings={booking.settings}
-          settingsError={booking.settingsError}
-          onRetrySettings={booking.retrySettings}
-          dateKey={booking.dateKey}
-          onDateChange={booking.setDateKey}
-          bookedStarts={booking.bookedStarts}
-          busyError={booking.busyError}
-          onRetryBusy={booking.retryBusy}
-          onOpenChange={(open): void => {
-            if (!open) booking.cancelSlotPicking();
-          }}
-          onContinue={booking.chooseSlot}
-        />
-      </Suspense>
+      <BookingDialog
+        doctor={booking.slotDoctor}
+        settings={booking.settings}
+        settingsError={booking.settingsError}
+        onRetrySettings={booking.retrySettings}
+        dateKey={booking.dateKey}
+        onDateChange={booking.setDateKey}
+        bookedStarts={booking.bookedStarts}
+        busyError={booking.busyError}
+        onRetryBusy={booking.retryBusy}
+        onOpenChange={(open): void => {
+          if (!open) booking.cancelSlotPicking();
+        }}
+        onContinue={booking.chooseSlot}
+      />
       <BookingAccessDialog
         open={accessOpen}
         onOpenChange={setAccessOpen}
