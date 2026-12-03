@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
+const PORT = Number(process.env.E2E_PORT ?? 3100);
+const TZ_TAG = /@tz/;
 const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -17,10 +18,12 @@ export default defineConfig({
     {
       name: "colombo",
       use: { ...devices["Desktop Chrome"], timezoneId: "Asia/Colombo" },
+      grep: TZ_TAG,
     },
     {
       name: "new-york",
       use: { ...devices["Desktop Chrome"], timezoneId: "America/New_York" },
+      grep: TZ_TAG,
     },
     {
       name: "utc",

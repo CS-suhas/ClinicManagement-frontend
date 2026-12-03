@@ -43,7 +43,7 @@ test.beforeEach(async ({ page, api }) => {
     .on("GET", "/api/patients/:id", patient);
 });
 
-test.describe("booking from the doctor directory", () => {
+test.describe("booking from the doctor directory", { tag: "@tz" }, () => {
   test("a patient books a free slot on the clinic's today", async ({
     page,
     api,
