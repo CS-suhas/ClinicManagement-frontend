@@ -32,8 +32,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 
 export const meQueryOptions = queryOptions({
   queryKey: ME_KEY,
-  queryFn: (): Promise<CurrentUser | null> =>
-    getCurrentUser().catch(() => null),
+  queryFn: getCurrentUser,
   staleTime: Number.POSITIVE_INFINITY,
 });
 
