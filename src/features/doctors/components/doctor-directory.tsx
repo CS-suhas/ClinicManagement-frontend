@@ -3,14 +3,7 @@
 import { Heading, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  type JSX,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, Suspense, useEffect, useRef, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { PublicNavbar } from "@/components/public-navbar";
 import { SearchField } from "@/components/search-field";
@@ -137,15 +130,8 @@ function DoctorDirectory(): JSX.Element {
     });
   }
 
-  const doctors = useMemo(
-    () =>
-      filterDoctors(data?.doctors ?? [], { ...otherFilters, specialty }, query),
-    [data, otherFilters, specialty, query],
-  );
-  const specialties = useMemo(
-    () => specialtyOptions(data?.doctors ?? []),
-    [data],
-  );
+  const doctors = filterDoctors(data?.doctors ?? [], filters, query);
+  const specialties = specialtyOptions(data?.doctors ?? []);
 
   return (
     <div className="min-h-screen" style={{ background: "var(--mp-bg)" }}>
