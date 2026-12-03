@@ -15,15 +15,13 @@ function tick(): void {
 
 function subscribe(listener: () => void): () => void {
   subscribers.add(listener);
-  if (timer === undefined) {
-    current = Date.now();
-    timer = setInterval(tick, TICK_MS);
-  }
+  timer ??= setInterval(tick, TICK_MS);
   return () => {
     subscribers.delete(listener);
     if (subscribers.size === 0 && timer !== undefined) {
       clearInterval(timer);
       timer = undefined;
+      current = null;
     }
   };
 }
