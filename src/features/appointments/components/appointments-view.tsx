@@ -314,10 +314,10 @@ export function AppointmentsView(): JSX.Element {
         </p>
       </Surface>
     );
-  else if (schedule.error)
-    body = <ErrorCallout message={schedule.error} onRetry={schedule.retry} />;
   else if (!loaded || !clinic || !range || !selectedDate)
-    body = (
+    body = schedule.error ? (
+      <ErrorCallout message={schedule.error} onRetry={schedule.retry} />
+    ) : (
       <Flex justify="center" py="9">
         <Spinner size="3" />
       </Flex>
@@ -504,6 +504,12 @@ export function AppointmentsView(): JSX.Element {
             selectedKey={selectedDate}
             onSelect={selectDay}
           />
+        </div>
+      )}
+
+      {scope.mode !== "none" && loaded && schedule.error && (
+        <div className="mt-4">
+          <ErrorCallout message={schedule.error} onRetry={schedule.retry} />
         </div>
       )}
 
