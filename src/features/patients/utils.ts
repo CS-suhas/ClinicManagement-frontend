@@ -56,6 +56,7 @@ export function toPatientRow(
 ): PatientRow {
   const latest = visits?.latestVisit;
   return {
+    id: patient.id,
     patient,
     lastVisit: visits?.lastVisit,
     nextVisit: visits?.nextVisit,

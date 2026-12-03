@@ -31,6 +31,7 @@ export type {
 export type PatientRecentVisit = PatientVisitResponse;
 
 export type PatientRow = {
+  id: string;
   patient: PatientListItem;
   lastVisit?: PatientVisit | null;
   nextVisit?: PatientVisit | null;

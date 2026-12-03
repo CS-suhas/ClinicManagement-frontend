@@ -268,7 +268,7 @@ export function PatientRosterTable({
   return (
     <DataTable
       columns={columns}
-      rows={rows.map((row) => ({ ...row, id: row.patient.id }))}
+      rows={rows}
       rowLabel={(row): string => patientFullName(row.patient)}
       caption="Patients"
       rowActions={(row): JSX.Element => {

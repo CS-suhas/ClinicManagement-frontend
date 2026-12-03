@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX } from "react";
+import { type JSX, useMemo } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { PaginationControls } from "@/components/pagination-controls";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -17,6 +17,10 @@ export function DoctorPatientsView({
 }): JSX.Element {
   const roster = useProviderRoster(providerId);
   const search = roster.query.trim();
+  const rows = useMemo(
+    () => roster.rows.map((item) => ({ ...item, id: item.patient.id })),
+    [roster.rows],
+  );
 
   return (
     <PatientRosterCard
@@ -66,7 +70,7 @@ export function DoctorPatientsView({
         }
         onRetry={roster.reload}
       >
-        <PatientRosterTable rows={roster.rows} />
+        <PatientRosterTable rows={rows} />
       </AsyncContent>
     </PatientRosterCard>
   );
