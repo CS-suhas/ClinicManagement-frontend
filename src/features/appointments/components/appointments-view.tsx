@@ -67,6 +67,7 @@ import { buildColumns } from "./schedule-columns";
 import {
   clinicWindow,
   clock24,
+  dateKeyOf,
   dayLabel,
   minutesOfDay,
   toDateKey,
@@ -325,7 +326,7 @@ export function AppointmentsView(): JSX.Element {
   else if (view === "month") {
     const selectedItems = visibleItems;
     const dayEmpty = !selectedItems.some(
-      (item) => item.appointmentDateTime.slice(0, 10) === selectedDate,
+      (item) => dateKeyOf(item.appointmentDateTime) === selectedDate,
     );
     const bookable =
       canBook && dayEmpty && todayKey !== null && selectedDate >= todayKey;
