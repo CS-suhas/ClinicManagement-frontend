@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Flex, Tabs, Text } from "@radix-ui/themes";
-import { type JSX, useEffect, useState } from "react";
+import { type JSX, useState } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { type Column, DataTable } from "@/components/data-table";
@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import type { Provider } from "@/features/providers/schemas";
 import { providerFullName } from "@/features/providers/utils";
+import { usePagedSearch } from "@/hooks/use-paged-search";
 import { formatFee } from "@/lib/money";
 import type { ApprovalTab } from "../types";
 import { useDoctorApprovals } from "./use-doctor-approvals";
@@ -41,19 +42,13 @@ const EMPTY_COPY: Record<ApprovalTab, { title: string; description: string }> =
 
 export function ApprovalsView(): JSX.Element {
   const [tab, setTab] = useState<ApprovalTab>("PENDING");
-  const [searchText, setSearchText] = useState("");
-  const [search, setSearch] = useState("");
+  const { query: searchText, search, setQuery, setQueryNow } = usePagedSearch();
   const [bulk, setBulk] = useState<{
     rows: Provider[];
     clear: () => void;
   } | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkBusy, setBulkBusy] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSearch(searchText.trim()), 300);
-    return (): void => clearTimeout(timer);
-  }, [searchText]);
 
   const queue = useDoctorApprovals(tab, search);
   const isPending = tab === "PENDING";
@@ -172,7 +167,7 @@ export function ApprovalsView(): JSX.Element {
           <div className="w-full max-w-xs">
             <SearchField
               value={searchText}
-              onChange={setSearchText}
+              onChange={setQuery}
               placeholder="Search doctors"
               fullWidth
             />
@@ -197,7 +192,7 @@ export function ApprovalsView(): JSX.Element {
                   variant="no-matches"
                   title="No doctors match your search"
                   description={`Nothing in ${tab.toLowerCase()} matches "${search}".`}
-                  onClearFilters={(): void => setSearchText("")}
+                  onClearFilters={(): void => setQueryNow("")}
                 />
               ) : (
                 <EmptyState
