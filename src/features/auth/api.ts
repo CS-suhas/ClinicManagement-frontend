@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
 import { getCurrentUser as fetchCurrentUser } from "@/lib/api/gen/me/me";
 import { session } from "@/lib/auth/session";
@@ -29,6 +29,13 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     throw e;
   }
 }
+
+export const meQueryOptions = queryOptions({
+  queryKey: ME_KEY,
+  queryFn: (): Promise<CurrentUser | null> =>
+    getCurrentUser().catch(() => null),
+  staleTime: Number.POSITIVE_INFINITY,
+});
 
 export function usePublicAccess(): PublicAccess | undefined {
   return useQuery({

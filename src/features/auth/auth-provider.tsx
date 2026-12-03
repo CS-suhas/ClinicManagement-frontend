@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useMemo } from "react";
 import { session } from "@/lib/auth/session";
-import { getCurrentUser, ME_KEY } from "./api";
+import { getCurrentUser, ME_KEY, meQueryOptions } from "./api";
 import type { CurrentUser, SignInOptions } from "./schemas";
 import type { AuthState } from "./types";
 
@@ -19,11 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactNode {
 
 export function useAuth(): AuthState {
   const queryClient = useQueryClient();
-  const { data, isPending, refetch } = useQuery({
-    queryKey: ME_KEY,
-    queryFn: () => getCurrentUser().catch(() => null),
-    staleTime: Number.POSITIVE_INFINITY,
-  });
+  const { data, isPending, refetch } = useQuery(meQueryOptions);
 
   const signIn = useCallback(
     async (options?: SignInOptions): Promise<never> => {
