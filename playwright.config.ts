@@ -28,9 +28,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run dev -- --port ${PORT}`,
+    command: "npm run build && node scripts/start-standalone.mjs",
     url: `${BASE_URL}/runtime-config`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    env: { PORT: String(PORT), HOSTNAME: "localhost" },
+    reuseExistingServer: false,
+    timeout: 300_000,
   },
 });
