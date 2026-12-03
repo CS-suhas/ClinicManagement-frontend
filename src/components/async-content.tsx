@@ -22,7 +22,8 @@ export function AsyncContent({
   onRetry?: () => void;
   children: ReactNode;
 }): ReactNode {
-  if (error) return <ErrorCallout message={error} onRetry={onRetry} />;
+  if (error && isEmpty)
+    return <ErrorCallout message={error} onRetry={onRetry} />;
   if (loading && isEmpty)
     return (
       skeleton ?? (
@@ -41,12 +42,19 @@ export function AsyncContent({
         </Surface>
       )
     );
-  return (
+  const content = (
     <div
       aria-busy={loading || undefined}
       className={`transition-opacity motion-reduce:transition-none ${loading ? "opacity-50" : "opacity-100"}`}
     >
       {children}
     </div>
+  );
+  if (!error) return content;
+  return (
+    <Flex direction="column" gap="3">
+      <ErrorCallout message={error} onRetry={onRetry} />
+      {content}
+    </Flex>
   );
 }
