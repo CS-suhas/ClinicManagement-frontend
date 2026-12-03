@@ -9,7 +9,7 @@ import { AsyncContent } from "@/components/async-content";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { type Column, DataTable } from "@/components/data-table";
 import { ErrorCallout } from "@/components/error-callout";
-import { SelectInput, TextAreaInput } from "@/components/form";
+import { SelectInput, setFormErrors, TextAreaInput } from "@/components/form";
 import { getErrorMessage } from "@/lib/utils";
 import {
   useAddPatientAllergy,
@@ -113,14 +113,14 @@ function AllergiesDialogContent({
     if (!patient || readOnly) return;
     const id = patient.id;
     const body = { ...values, notes: values.notes.trim() };
-    const saved = await (editing
-      ? update.mutateAsync({ id, allergyId: values.allergyId, data: body })
-      : add.mutateAsync({ id, data: body })
-    ).then(
-      () => true,
-      () => false,
-    );
-    if (saved) cancelEdit();
+    try {
+      await (editing
+        ? update.mutateAsync({ id, allergyId: values.allergyId, data: body })
+        : add.mutateAsync({ id, data: body }));
+      cancelEdit();
+    } catch (e) {
+      setFormErrors(form, e);
+    }
   });
 
   function confirmRemove(): void {
@@ -175,6 +175,11 @@ function AllergiesDialogContent({
                     <Text size="2" weight="bold">
                       {editing ? "Edit allergy" : "Add allergy"}
                     </Text>
+                    {form.formState.errors.root?.message && (
+                      <ErrorCallout
+                        message={form.formState.errors.root.message}
+                      />
+                    )}
                     {options.error && (
                       <ErrorCallout
                         message={getErrorMessage(options.error)}
