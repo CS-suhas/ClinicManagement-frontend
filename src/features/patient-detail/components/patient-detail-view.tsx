@@ -51,6 +51,14 @@ export function PatientDetailView({
       </Flex>
     );
 
+  if (access.state === "error")
+    return (
+      <ErrorCallout
+        message={getErrorMessage(access.error)}
+        onRetry={access.retry}
+      />
+    );
+
   if (access.state === "denied")
     return (
       <Surface padding="lg" role="alert" style={{ maxWidth: 560 }}>
