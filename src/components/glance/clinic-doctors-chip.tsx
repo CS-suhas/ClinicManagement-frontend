@@ -45,6 +45,7 @@ export function ClinicDoctorsChip({
           <AvatarStack
             max={max}
             people={doctors.slice(0, max).map((d) => ({
+              id: d.id,
               name: `${d.firstName} ${d.lastName}`,
             }))}
           />
@@ -62,6 +63,7 @@ export function ClinicDoctorsChip({
                 max={3}
                 size={28}
                 people={doctors.map((d) => ({
+                  id: d.id,
                   name: `${d.firstName} ${d.lastName}`,
                 }))}
               />
