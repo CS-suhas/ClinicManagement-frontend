@@ -70,7 +70,7 @@ export function PatientExpansion({
 
         <section>
           <Heading>Last visits</Heading>
-          {summary.error && (
+          {summary.error && !summary.data && (
             <GlanceError
               message={getErrorMessage(summary.error)}
               onRetry={retry}
