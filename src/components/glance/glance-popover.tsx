@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import { CHIP_BUTTON_CLASS } from "@/components/ui/chip";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 const OPEN_DELAY_MS = 250;
 const CLOSE_DELAY_MS = 150;
@@ -57,7 +58,7 @@ export function GlancePopover({
 }: GlancePopoverProps): JSX.Element {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [sheet, setSheet] = useState(false);
+  const sheet = useMediaQuery(SHEET_QUERY);
 
   const isOpen = useRef(false);
   const pinned = useRef(false);
@@ -72,14 +73,7 @@ export function GlancePopover({
   );
 
   useEffect(() => {
-    const query = window.matchMedia(SHEET_QUERY);
-    function update(): void {
-      setSheet(query.matches);
-    }
-    update();
-    query.addEventListener("change", update);
     return (): void => {
-      query.removeEventListener("change", update);
       clearTimeout(openTimer.current);
       clearTimeout(closeTimer.current);
       if (activeGlance?.id === id) activeGlance = null;
