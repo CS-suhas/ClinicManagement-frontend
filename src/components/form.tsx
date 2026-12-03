@@ -13,6 +13,7 @@ import {
   type ComponentProps,
   type JSX,
   type ReactNode,
+  type Ref,
   useEffect,
   useId,
 } from "react";
@@ -197,6 +198,7 @@ export function NumberInput({
             type="number"
             min={min}
             step={step}
+            ref={field.ref}
             value={field.value ?? ""}
             onBlur={field.onBlur}
             onChange={(e): void =>
@@ -237,16 +239,20 @@ const NONE = "__none__";
 
 function OptionSelect({
   id,
+  ref,
   value,
   onChange,
+  onBlur,
   options,
   placeholder,
   noneLabel,
   disabled,
 }: {
   id: string;
+  ref?: Ref<HTMLButtonElement>;
   value: string | null | undefined;
   onChange: (value: string | null) => void;
+  onBlur?: () => void;
   options: Option[];
   placeholder?: string;
   noneLabel?: string;
@@ -260,6 +266,8 @@ function OptionSelect({
     >
       <Select.Trigger
         id={id}
+        ref={ref}
+        onBlur={onBlur}
         placeholder={placeholder}
         style={{ width: "100%" }}
       />
@@ -298,8 +306,10 @@ export function SelectInput({
         render={({ field }): JSX.Element => (
           <OptionSelect
             id={id}
+            ref={field.ref}
             value={field.value}
             onChange={field.onChange}
+            onBlur={field.onBlur}
             options={options}
             placeholder={placeholder}
             noneLabel={noneLabel}
@@ -343,8 +353,10 @@ export function SearchSelectInput({
         render={({ field }): JSX.Element => (
           <OptionSelect
             id={id}
+            ref={field.ref}
             value={field.value}
             onChange={field.onChange}
+            onBlur={field.onBlur}
             options={options}
             placeholder={placeholder}
             disabled={disabled}
