@@ -29,6 +29,7 @@ import {
   useSearchPatients,
 } from "@/lib/api/gen/patients/patients";
 import {
+  getGetProviderQueryOptions,
   getSearchProvidersQueryKey,
   useGetProviders,
   useSearchProviders,
@@ -156,10 +157,10 @@ export function useProviderOptions(
 
 export function useClinicOfProvider(): (
   providerId: string,
-) => string | undefined {
+) => Promise<string | null> {
   const queryClient = useQueryClient();
   return useCallback(
-    (providerId: string): string | undefined => {
+    async (providerId: string): Promise<string | null> => {
       const pages = queryClient.getQueriesData<PagedResponseOfProviderResponse>(
         { queryKey: getSearchProvidersQueryKey() },
       );
@@ -167,7 +168,14 @@ export function useClinicOfProvider(): (
         const match = page?.items.find((p) => p.id === providerId);
         if (match) return match.clinicId;
       }
-      return undefined;
+      try {
+        const provider = await queryClient.ensureQueryData(
+          getGetProviderQueryOptions(providerId),
+        );
+        return provider.clinicId;
+      } catch {
+        return null;
+      }
     },
     [queryClient],
   );

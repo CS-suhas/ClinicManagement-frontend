@@ -76,7 +76,7 @@ function scheduleError(
 
 export function appointmentForm(
   settings: AppointmentSettings | undefined,
-  clinicOfProvider: (providerId: string) => string | undefined,
+  clinicOfProvider: (providerId: string) => Promise<string | null>,
 ): z.ZodType<AppointmentFormValues, AppointmentFormValues> {
   return z
     .object({
@@ -86,7 +86,7 @@ export function appointmentForm(
       appointmentDateTime: z.string(),
       reasonForVisit: z.string().trim(),
     })
-    .superRefine((values, ctx) => {
+    .superRefine(async (values, ctx): Promise<void> => {
       function fail(path: keyof AppointmentFormValues, message: string): void {
         ctx.addIssue({ code: "custom", path: [path], message });
       }
@@ -100,8 +100,15 @@ export function appointmentForm(
         const message = scheduleError(values.appointmentDateTime, settings);
         if (message) fail("appointmentDateTime", message);
       }
-      if (!values.clinicId) fail("clinicId", "Clinic is required");
-      else if (clinicOfProvider(values.providerId) !== values.clinicId)
+      if (!values.clinicId) {
+        fail("clinicId", "Clinic is required");
+        return;
+      }
+      if (!values.providerId.trim()) return;
+      const providerClinic = await clinicOfProvider(values.providerId);
+      if (providerClinic === null)
+        fail("providerId", "Could not check the provider's clinic");
+      else if (providerClinic !== values.clinicId)
         fail("providerId", "Select a provider from the selected clinic");
     });
 }
