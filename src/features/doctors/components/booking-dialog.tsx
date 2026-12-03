@@ -19,7 +19,7 @@ export type BookingDialogProps = {
   onRetrySettings: () => void;
   dateKey: string;
   onDateChange: (dateKey: string) => void;
-  bookedStarts: string[];
+  bookedStarts: string[] | undefined;
   busyError: string | null;
   onRetryBusy: () => void;
   onOpenChange: (open: boolean) => void;
@@ -50,9 +50,17 @@ export function BookingDialog({
   }
 
   const slots = useMemo(
-    () => (settings ? buildSlots(dateKey, settings, bookedStarts) : []),
+    () =>
+      settings && bookedStarts
+        ? buildSlots(dateKey, settings, bookedStarts)
+        : [],
     [dateKey, settings, bookedStarts],
   );
+  const selected = slots.some(
+    (s): boolean => s.value === slot && !s.unavailable,
+  )
+    ? slot
+    : "";
 
   return (
     <Dialog.Root open={doctor !== null} onOpenChange={onOpenChange}>
@@ -104,12 +112,16 @@ export function BookingDialog({
               setSlot("");
             }}
             slots={slots}
-            selected={slot}
+            selected={selected}
             onSelect={setSlot}
             placeholder={
-              busyError ? (
+              bookedStarts ? undefined : busyError ? (
                 <ErrorCallout message={busyError} onRetry={onRetryBusy} />
-              ) : undefined
+              ) : (
+                <Text as="p" size="2" color="gray">
+                  Loading available times…
+                </Text>
+              )
             }
           />
         ) : settingsError ? (
@@ -128,9 +140,9 @@ export function BookingDialog({
           </Dialog.Close>
           <Button
             color="teal"
-            disabled={!slot || !doctor}
+            disabled={!selected || !doctor}
             onClick={(): void => {
-              if (doctor) onContinue(doctor, slot);
+              if (doctor && selected) onContinue(doctor, selected);
             }}
           >
             Continue

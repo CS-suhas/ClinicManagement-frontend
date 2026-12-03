@@ -103,7 +103,7 @@ export function useDoctorBooking(): DoctorBookingResult {
     retrySettings: (): void => void settings.refetch(),
     dateKey,
     setDateKey,
-    bookedStarts: busyStarts,
+    bookedStarts: busy.data,
     busyError: busy.error ? getErrorMessage(busy.error) : null,
     retryBusy: (): void => void busy.refetch(),
     choice,

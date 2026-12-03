@@ -76,7 +76,7 @@ export type DoctorBookingResult = {
   retrySettings: () => void;
   dateKey: string;
   setDateKey: Dispatch<SetStateAction<string>>;
-  bookedStarts: string[];
+  bookedStarts: string[] | undefined;
   busyError: string | null;
   retryBusy: () => void;
   choice: BookingChoice | null;
