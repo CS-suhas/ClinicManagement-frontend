@@ -3,7 +3,14 @@
 import { Button, Flex, Heading, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type JSX, Suspense, useEffect, useId, useRef } from "react";
+import {
+  type JSX,
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+} from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ClinicChip } from "@/components/glance";
 import { PublicNavbar } from "@/components/public-navbar";
@@ -13,6 +20,7 @@ import { Surface } from "@/components/ui/surface";
 import { useAuth } from "@/features/auth/auth-provider";
 import { formatFee } from "@/lib/money";
 import { useNextFreeSlot } from "../api";
+import type { DoctorProfile } from "../types";
 import { DoctorBookingDialogs } from "./doctor-booking-dialogs";
 import { useBookableDoctor } from "./use-bookable-doctor";
 import { useBookingGate } from "./use-booking-gate";
@@ -42,13 +50,15 @@ function DoctorDetail({ providerId }: { providerId: string }): JSX.Element {
   const bookReturnTo = `/doctors/${providerId}?book=1`;
 
   const autoOpened = useRef(false);
-  const { requestBooking } = gate;
+  const openBooking = useEffectEvent((profile: DoctorProfile): void => {
+    gate.requestBooking(profile, bookReturnTo);
+  });
   useEffect(() => {
     if (!wantsBooking || autoOpened.current || authLoading || !doctor.data)
       return;
     autoOpened.current = true;
-    requestBooking(doctor.data, bookReturnTo);
-  }, [wantsBooking, authLoading, doctor.data, bookReturnTo, requestBooking]);
+    openBooking(doctor.data);
+  }, [wantsBooking, authLoading, doctor.data]);
 
   const name = doctor.data?.name ?? "Doctor";
 
