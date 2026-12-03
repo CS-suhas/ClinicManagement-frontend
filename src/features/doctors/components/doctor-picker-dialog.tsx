@@ -25,7 +25,7 @@ export function DoctorPickerDialog({
   onOpenChange,
   onPick,
 }: DoctorPickerDialogProps): JSX.Element {
-  const { query, search, setQueryNow } = usePagedSearch();
+  const { query, search, setQuery } = usePagedSearch();
   const directory = useSearchProviderDirectory(
     { Search: search || undefined, Page: 1, PageSize: 50 },
     { query: { enabled: open } },
@@ -57,7 +57,7 @@ export function DoctorPickerDialog({
             size="2"
             fullWidth
             value={query}
-            onChange={setQueryNow}
+            onChange={setQuery}
             placeholder="Search doctors"
           />
         </div>
