@@ -100,7 +100,7 @@ export function AppointmentsView(): JSX.Element {
   const now = useNow();
   const todayKey = now === null ? null : toDateKey(now);
 
-  const baseScope = useMemo(() => appointmentScopeFor(user), [user]);
+  const baseScope = appointmentScopeFor(user);
   const role =
     baseScope.mode === "patient"
       ? "patient"
@@ -115,15 +115,12 @@ export function AppointmentsView(): JSX.Element {
   const manyClinics =
     baseScope.mode === "clinic" && baseScope.clinicIds.length > 1;
   const clinics = useAllClinics(manyClinics);
-  const scope: AppointmentScope = useMemo(
-    () =>
-      baseScope.mode === "clinic" &&
-      clinicChoice !== null &&
-      baseScope.clinicIds.includes(clinicChoice)
-        ? { ...baseScope, clinicId: clinicChoice }
-        : baseScope,
-    [baseScope, clinicChoice],
-  );
+  const scope: AppointmentScope =
+    baseScope.mode === "clinic" &&
+    clinicChoice !== null &&
+    baseScope.clinicIds.includes(clinicChoice)
+      ? { ...baseScope, clinicId: clinicChoice }
+      : baseScope;
   const canWrite = canManageAppointments(scope);
 
   const urlView = searchParams.get("view");
