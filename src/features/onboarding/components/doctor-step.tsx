@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Callout, Flex, Grid, Text } from "@radix-ui/themes";
-import { type JSX, useEffect, useId } from "react";
+import { type JSX, useId } from "react";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { ErrorCallout } from "@/components/error-callout";
 import { SearchSelectInput, setFormErrors, TextInput } from "@/components/form";
@@ -42,7 +42,7 @@ export function DoctorStep({
   const { refresh } = useAuth();
   const registerProvider = useRegisterProvider();
   const specialtyListId = useId();
-  const { query, search, setQueryNow } = usePagedSearch();
+  const { query, search, setQuery } = usePagedSearch();
   const clinics = useClinicOptions(search);
   const form = useForm<DoctorForm>({
     resolver: zodResolver(doctorForm),
@@ -71,13 +71,17 @@ export function DoctorStep({
         ]
       : fetchedOptions;
 
-  useEffect(() => {
-    const label = clinicOptions.find(
-      (option) => option.value === selectedClinicId,
+  function rememberClinicName(): void {
+    const label = fetchedOptions.find(
+      (option) => option.value === form.getValues("clinicId"),
     )?.label;
-    if (label !== undefined && label !== selectedClinicName)
-      form.setValue("clinicName", label);
-  }, [clinicOptions, selectedClinicId, selectedClinicName, form]);
+    if (label !== undefined) form.setValue("clinicName", label);
+  }
+
+  function changeClinicQuery(value: string): void {
+    rememberClinicName();
+    setQuery(value);
+  }
 
   const submit = form.handleSubmit(async (input) => {
     form.clearErrors("root");
@@ -126,7 +130,7 @@ export function DoctorStep({
             label="Clinic"
             options={clinicOptions}
             query={query}
-            onQueryChange={setQueryNow}
+            onQueryChange={changeClinicQuery}
             searchPlaceholder="Search clinics…"
             placeholder="Select the clinic you work at…"
             disabled={clinics.isLoading && clinicOptions.length === 0}
@@ -199,6 +203,7 @@ export function DoctorStep({
             color="gray"
             disabled={isSubmitting}
             onClick={(): void => {
+              rememberClinicName();
               onDraftChange(form.getValues());
               onBack();
             }}
