@@ -28,6 +28,7 @@ export function useDoctorBooking(): DoctorBookingResult {
   const [confirmed, setConfirmed] = useState(false);
   const [dateKey, setDateKey] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [reasonForVisit, setReasonForVisit] = useState("");
   const providerId = (choice?.doctor ?? doctor)?.id;
   const ownPatientId =
     user && canBookOnline(user) ? user.patient?.id : undefined;
@@ -84,6 +85,7 @@ export function useDoctorBooking(): DoctorBookingResult {
     setDateKey("");
     setConfirmed(false);
     setFormError(null);
+    setReasonForVisit("");
   }
 
   return {
@@ -92,7 +94,10 @@ export function useDoctorBooking(): DoctorBookingResult {
       setDateKey(clinicDateKey(Date.now()));
       setDoctor(chosen);
     },
-    cancelSlotPicking: (): void => setDoctor(null),
+    cancelSlotPicking: (): void => {
+      setDoctor(null);
+      setReasonForVisit("");
+    },
     settings: settings.data,
     settingsError: settings.error ? getErrorMessage(settings.error) : null,
     retrySettings: (): void => void settings.refetch(),
@@ -112,6 +117,8 @@ export function useDoctorBooking(): DoctorBookingResult {
       setChoice(null);
       setFormError(null);
     },
+    reasonForVisit,
+    setReasonForVisit,
     patient: ownPatient.data,
     patientError: ownPatient.error ? getErrorMessage(ownPatient.error) : null,
     confirmed,

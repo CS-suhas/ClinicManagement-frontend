@@ -82,6 +82,8 @@ export type DoctorBookingResult = {
   choice: BookingChoice | null;
   chooseSlot: (chosen: DoctorProfile, dateTime: string) => void;
   backToSlots: () => void;
+  reasonForVisit: string;
+  setReasonForVisit: (reasonForVisit: string) => void;
   patient: PatientResponse | undefined;
   patientError: string | null;
   confirmed: boolean;

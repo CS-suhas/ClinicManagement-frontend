@@ -47,6 +47,8 @@ export function DoctorBookingDialogs({
         confirmed={booking.confirmed}
         submitting={booking.submitting}
         formError={booking.formError}
+        reasonForVisit={booking.reasonForVisit}
+        onReasonChange={booking.setReasonForVisit}
         onBack={booking.backToSlots}
         onSubmit={booking.confirm}
         onDone={booking.finish}
