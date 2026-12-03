@@ -3,6 +3,7 @@
 import { TrashIcon } from "@radix-ui/react-icons";
 import { Button, TextField } from "@radix-ui/themes";
 import { type JSX, useEffect, useId, useMemo, useState } from "react";
+import { useWatch } from "react-hook-form";
 import { ErrorCallout } from "@/components/error-callout";
 import {
   FormDialog,
@@ -58,8 +59,11 @@ function AppointmentFields({
     text: appointment?.providerName ?? "",
   });
 
-  const clinicId = form.watch("clinicId");
-  const dateTime = form.watch("appointmentDateTime");
+  const clinicId = useWatch({ control: form.control, name: "clinicId" });
+  const dateTime = useWatch({
+    control: form.control,
+    name: "appointmentDateTime",
+  });
 
   useEffect(() => {
     const subscription = form.watch((_, { name, type }) => {
