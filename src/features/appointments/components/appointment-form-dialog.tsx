@@ -92,14 +92,27 @@ function AppointmentFields({
   const { errors, isSubmitting } = form.formState;
 
   const loadErrors = [
-    { error: settingsError, retry: onRetrySettings },
-    { error: patients.error, retry: () => void patients.refetch() },
-    { error: clinics.error, retry: () => void clinics.refetch() },
-    { error: providers.error, retry: () => void providers.refetch() },
-  ].flatMap(({ error, retry }) =>
+    { id: "settings", error: settingsError, retry: onRetrySettings },
+    {
+      id: "patients",
+      error: patients.error,
+      retry: () => void patients.refetch(),
+    },
+    {
+      id: "clinics",
+      error: clinics.error,
+      retry: () => void clinics.refetch(),
+    },
+    {
+      id: "providers",
+      error: providers.error,
+      retry: () => void providers.refetch(),
+    },
+  ].flatMap(({ id, error, retry }) =>
     error
       ? [
           {
+            id,
             message: typeof error === "string" ? error : getErrorMessage(error),
             retry,
           },
@@ -109,8 +122,8 @@ function AppointmentFields({
 
   return (
     <>
-      {loadErrors.map(({ message, retry }) => (
-        <ErrorCallout key={message} message={message} onRetry={retry} />
+      {loadErrors.map(({ id, message, retry }) => (
+        <ErrorCallout key={id} message={message} onRetry={retry} />
       ))}
 
       <SearchSelectInput
