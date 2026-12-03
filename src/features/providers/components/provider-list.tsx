@@ -50,7 +50,7 @@ export function ProviderList(): JSX.Element {
   const list = useProviderList(clinicFilter);
   const clinics = useAllClinics();
   const remove = useDeleteProvider();
-  const { decide, bulk: bulkDecision } = useProviderDecisions();
+  const { decide, decidingId, bulk: bulkDecision } = useProviderDecisions();
 
   const clinicItems = clinics.data ?? [];
   const clinicById = new Map(clinicItems.map((c) => [c.id, c]));
@@ -112,13 +112,19 @@ export function ProviderList(): JSX.Element {
           )}
           {isAdmin && p.verificationStatus === "PENDING" && (
             <>
-              <Button size="1" color="teal" onClick={() => decide(p, "verify")}>
+              <Button
+                size="1"
+                color="teal"
+                disabled={decidingId === p.id}
+                onClick={() => decide(p, "verify")}
+              >
                 Verify
               </Button>
               <Button
                 size="1"
                 variant="soft"
                 color="red"
+                disabled={decidingId === p.id}
                 onClick={() => decide(p, "reject")}
               >
                 Reject

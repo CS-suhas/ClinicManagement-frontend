@@ -110,6 +110,7 @@ export function ClinicDoctorsView(): JSX.Element {
     const name = providerFullName(p);
     const status = p.verificationStatus ?? "PENDING";
     if (status === "VERIFIED") return null;
+    const busy = roster.pendingId === p.id;
     return (
       <Flex gap="2" justify="end">
         <Button
@@ -117,6 +118,7 @@ export function ClinicDoctorsView(): JSX.Element {
           color="teal"
           variant={status === "PENDING" ? "solid" : "soft"}
           aria-label={`Admit ${name}`}
+          disabled={busy}
           onClick={(): void => roster.verify(p)}
         >
           Admit
@@ -127,6 +129,7 @@ export function ClinicDoctorsView(): JSX.Element {
             variant="soft"
             color="red"
             aria-label={`Decline ${name}`}
+            disabled={busy}
             onClick={(): void => roster.reject(p)}
           >
             Decline
