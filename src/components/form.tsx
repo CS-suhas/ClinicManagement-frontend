@@ -15,6 +15,7 @@ import {
   type ReactNode,
   type Ref,
   useEffect,
+  useEffectEvent,
   useId,
 } from "react";
 import {
@@ -84,9 +85,9 @@ export function FormDialog<
     defaultValues,
   });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset only when the dialog opens.
+  const resetToDefaults = useEffectEvent((): void => form.reset(defaultValues));
   useEffect(() => {
-    if (open) form.reset(defaultValues);
+    if (open) resetToDefaults();
   }, [open]);
 
   const submit = form.handleSubmit(async (values) => {
