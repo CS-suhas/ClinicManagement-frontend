@@ -136,18 +136,12 @@ async function fetchProviderPanel(providerId: string): Promise<ProviderPanel> {
   const data = await orNull(() => fetchProviderSummary(providerId));
   if (!data)
     return { clinic: null, nextAvailableStart: null, todaySlots: null };
-  return {
-    clinic: data.clinic ?? null,
-    todaySlots: await fetchProviderBusyCount(
-      providerId,
-      localDayOf(Date.now()),
-    ),
-    nextAvailableStart: await resolveNextFreeSlot(
-      providerId,
-      data.nextAvailableStart ?? null,
-      Date.now(),
-    ),
-  };
+  const now = Date.now();
+  const [todaySlots, nextAvailableStart] = await Promise.all([
+    fetchProviderBusyCount(providerId, localDayOf(now)),
+    resolveNextFreeSlot(providerId, data.nextAvailableStart ?? null, now),
+  ]);
+  return { clinic: data.clinic ?? null, todaySlots, nextAvailableStart };
 }
 
 export function useProviderPanel(providerId: string): Query<ProviderPanel> {
