@@ -12,7 +12,7 @@ Target: `$ARGUMENTS`. If it names a file or folder, run an **audit**. If it is e
 
 - Client-side React 19.3 with TanStack Query 5, react-hook-form 7, zod 4 and Radix Themes 3. Next.js is only the shell: **ignore Server Components, Server Actions and Next-specific APIs** in advice and fixes.
 - **No React Compiler.** Manual memoization rules apply (see `references/hooks.md`). If the compiler is enabled later, re-read the memoization sections.
-- **Lint is Biome, not eslint-plugin-react-hooks.** Biome catches Hook-order and dependency-list problems, but not the React Compiler-era rules (purity, refs read during render, setState in effects, mutation, RHF `watch`). Those have to be found by reading the code. `references/review-checklist.md` lists what Biome covers and what it misses.
+- **Lint is Biome, not eslint-plugin-react-hooks.** `biome.json` turns on Biome's React Compiler check (`useReactCompiler`), which catches impure render, refs read during render, synchronous setState in effects, mutation of props and hook values, and RHF `watch()`. It doesn't catch everything (for example in-place `sort` on a prop), and suppressions hide problems from it. `references/review-checklist.md` lists what Biome covers and what still needs reading.
 - Snippets in the references are short illustrations. Some inline callbacks leave out return types for readability. Real code must still pass Biome, which requires explicit return types on inline callbacks too (`(e): void => ...`).
 - The project's own conventions in `CLAUDE.md` always win: Orval-generated hooks and options, `meta.invalidates` for cache invalidation, `FormDialog` + zod forms, clinic-time dates via `src/lib/datetime.ts`, function declarations with explicit return types, no comments in code.
 

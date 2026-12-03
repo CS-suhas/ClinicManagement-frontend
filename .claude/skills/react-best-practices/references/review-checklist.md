@@ -4,27 +4,28 @@ Walk this list when auditing. Each item has a detection hint: a pattern to grep 
 
 ## What Biome already catches here
 
-Verified against this repo's `biome.json` (Biome 2.6, `react` domain recommended) on 2026-12-03:
+Configured in this repo's `biome.json` (Biome 2.6, `react` domain recommended plus extra rules), checked 2026-12-03:
 
-| Problem | Biome rule | Status |
-|---|---|---|
-| Hook called conditionally / not at top level | `useHookAtTopLevel` | on |
-| Missing or extra Hook dependencies | `useExhaustiveDependencies` | on |
-| Array index as key | `noArrayIndexKey` | on |
-| Missing key in iterable | `useJsxKeyInIterable` | on |
-| Component defined inside a component | `noComponentHookFactories` | on (reported under this name) |
-| Hard-coded element `id` | `useUniqueElementIds` | **off** |
-| Floating / misused promises | `noFloatingPromises`, `noMisusedPromises` | on |
+| Problem | Biome rule |
+|---|---|
+| Hook called conditionally or not at top level | `useHookAtTopLevel` |
+| Missing or extra Hook dependencies | `useExhaustiveDependencies` |
+| Array index as key / missing key | `noArrayIndexKey`, `useJsxKeyInIterable` |
+| Component defined inside a component | `noNestedComponentDefinitions`, `noComponentHookFactories` |
+| Hard-coded element `id` | `useUniqueElementIds` |
+| Assigning to props | `noReactPropAssignments` |
+| `forwardRef` (React 19: use `ref` as a prop) | `noReactForwardRef` |
+| Impure calls in render, refs read or written in render, synchronous setState in effects, derived state in effects, mutating props or hook values, incomplete memo dependencies, RHF `watch()` | `useReactCompiler` (runs React Compiler in lint mode) |
+| `queryFn` returning nothing; `onMutate` after `onError`/`onSettled` | `noTanstackQueryVoidQueryFn`, `useTanstackQueryMutationPropertyOrder` |
+| Floating or misused promises | `noFloatingPromises`, `noMisusedPromises` |
 
-Not covered by any configured rule, so **find these by reading**:
+Still **find these by reading**:
 
-- side effects or mutation during render (purity);
-- `ref.current` read or written during render;
-- `setState` in an effect to store derived data, copy props, or copy query data;
-- unconditional `setState` during render;
-- mutating props, state or query data (`push`, in-place `sort`);
-- react-hook-form `watch()` during render;
-- `biome-ignore` suppressions hiding real dependency problems (Biome is satisfied once suppressed).
+- in-place mutation the compiler can't see, such as `.sort()` on a prop or query data passed through a helper;
+- effects that set state *asynchronously* to mirror data, call parent callbacks, or react to handler-set flags (only synchronous setState is flagged);
+- state structure problems (redundant, contradictory, mirrored props, objects instead of IDs);
+- TanStack Query and react-hook-form usage rules beyond the two lint rules above;
+- every `biome-ignore`: a suppressed rule is invisible to Biome.
 
 ## Suppressions
 
@@ -85,7 +86,6 @@ Not covered by any configured rule, so **find these by reading**:
 - [ ] **Boolean-prop explosion** on a shared component.
 - [ ] **Missing error boundary** around a route or an independent widget; no reset key.
 - [ ] **`try`/`catch` around JSX.**
-- [ ] **Hard-coded `id` attributes** (Biome's `useUniqueElementIds` is off): grep `id="`. Use `useId`.
 - [ ] **Clickable non-interactive elements:** `onClick` on `div`/`span` without role and keyboard handling. Use `button` or a Radix component.
 
 ## TanStack Query (`tanstack-query.md`)
