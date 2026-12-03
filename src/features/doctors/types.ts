@@ -72,9 +72,13 @@ export type DoctorBookingResult = {
   startBooking: (chosen: DoctorProfile) => void;
   cancelSlotPicking: () => void;
   settings: AppointmentSettings | undefined;
+  settingsError: string | null;
+  retrySettings: () => void;
   dateKey: string;
   setDateKey: Dispatch<SetStateAction<string>>;
   bookedStarts: string[];
+  busyError: string | null;
+  retryBusy: () => void;
   choice: BookingChoice | null;
   chooseSlot: (chosen: DoctorProfile, dateTime: string) => void;
   backToSlots: () => void;

@@ -20,9 +20,13 @@ export function DoctorBookingDialogs({
         <BookingDialog
           doctor={booking.slotDoctor}
           settings={booking.settings}
+          settingsError={booking.settingsError}
+          onRetrySettings={booking.retrySettings}
           dateKey={booking.dateKey}
           onDateChange={booking.setDateKey}
           bookedStarts={booking.bookedStarts}
+          busyError={booking.busyError}
+          onRetryBusy={booking.retryBusy}
           onOpenChange={(open): void => {
             if (!open) booking.cancelSlotPicking();
           }}

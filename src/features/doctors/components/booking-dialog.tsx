@@ -3,6 +3,7 @@
 import { Cross2Icon, HomeIcon } from "@radix-ui/react-icons";
 import { Button, Dialog, Flex, IconButton, Text } from "@radix-ui/themes";
 import { type JSX, useMemo, useState } from "react";
+import { ErrorCallout } from "@/components/error-callout";
 import type { AppointmentSettings } from "../schemas";
 import type { DoctorProfile } from "../types";
 import { DoctorAvatar } from "./doctor-avatar";
@@ -14,9 +15,13 @@ const DAYS_AHEAD = 14;
 export type BookingDialogProps = {
   doctor: DoctorProfile | null;
   settings: AppointmentSettings | undefined;
+  settingsError: string | null;
+  onRetrySettings: () => void;
   dateKey: string;
   onDateChange: (dateKey: string) => void;
   bookedStarts: string[];
+  busyError: string | null;
+  onRetryBusy: () => void;
   onOpenChange: (open: boolean) => void;
   onContinue: (doctor: DoctorProfile, dateTime: string) => void;
 };
@@ -24,9 +29,13 @@ export type BookingDialogProps = {
 export function BookingDialog({
   doctor,
   settings,
+  settingsError,
+  onRetrySettings,
   dateKey,
   onDateChange,
   bookedStarts,
+  busyError,
+  onRetryBusy,
   onOpenChange,
   onContinue,
 }: BookingDialogProps): JSX.Element {
@@ -97,7 +106,14 @@ export function BookingDialog({
             slots={slots}
             selected={slot}
             onSelect={setSlot}
+            placeholder={
+              busyError ? (
+                <ErrorCallout message={busyError} onRetry={onRetryBusy} />
+              ) : undefined
+            }
           />
+        ) : settingsError ? (
+          <ErrorCallout message={settingsError} onRetry={onRetrySettings} />
         ) : (
           <Text as="p" size="2" color="gray">
             Loading available times…

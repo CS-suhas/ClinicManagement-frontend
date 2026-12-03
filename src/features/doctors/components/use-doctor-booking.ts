@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { notify } from "@/components/notifications";
+import { useState } from "react";
 import { useAppointmentSettings } from "@/features/appointments/api";
 import { useAuth } from "@/features/auth/auth-provider";
 import { canBookOnline } from "@/features/auth/permissions";
@@ -37,13 +36,6 @@ export function useDoctorBooking(): DoctorBookingResult {
   const ownPatient = usePatient(detailsPatientId);
   const settings = useAppointmentSettings();
   const busy = useBusyStarts(providerId, dateKey);
-
-  useEffect(() => {
-    if (settings.isError) notify.error(getErrorMessage(settings.error));
-  }, [settings.isError, settings.error]);
-  useEffect(() => {
-    if (busy.isError) notify.error(getErrorMessage(busy.error));
-  }, [busy.isError, busy.error]);
 
   const busyStarts = busy.data ?? [];
 
@@ -102,9 +94,13 @@ export function useDoctorBooking(): DoctorBookingResult {
     },
     cancelSlotPicking: (): void => setDoctor(null),
     settings: settings.data,
+    settingsError: settings.error ? getErrorMessage(settings.error) : null,
+    retrySettings: (): void => void settings.refetch(),
     dateKey,
     setDateKey,
     bookedStarts: busyStarts,
+    busyError: busy.error ? getErrorMessage(busy.error) : null,
+    retryBusy: (): void => void busy.refetch(),
     choice,
     chooseSlot: (chosen: DoctorProfile, dateTime: string): void => {
       setFormError(null);
