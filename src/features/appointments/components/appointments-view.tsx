@@ -245,7 +245,7 @@ export function AppointmentsView(): JSX.Element {
   const providerParam = searchParams.get("providerId");
   const patientParam = searchParams.get("patientId");
   const [bookHandled, setBookHandled] = useState(false);
-  const [bookRequest, setBookRequest] = useState<BookRequest | null>(null);
+  const [doctorRequest, setDoctorRequest] = useState<string | null>(null);
   if (!bookHandled && bookParam && !authLoading && user) {
     const request: BookRequest | null = canBook
       ? providerParam
@@ -257,30 +257,28 @@ export function AppointmentsView(): JSX.Element {
     if (request) {
       setBookHandled(true);
       if (request.kind === "picker") setPickerOpen(true);
-      else setBookRequest(request);
+      else if (request.kind === "create")
+        schedule.form.openCreate(request.patientId);
+      else setDoctorRequest(request.providerId);
     }
   }
-  const onBookRequest = useEffectEvent(
-    (request: BookRequest, isActive: () => boolean): void => {
-      if (request.kind === "create") {
-        schedule.form.openCreate(request.patientId);
-      } else if (request.kind === "doctor") {
-        void findBookableDoctor(request.providerId).then((doctor) => {
-          if (!isActive()) return;
-          if (doctor) gate.requestBooking(doctor, BOOK_RETURN);
-          else setPickerOpen(true);
-        });
-      }
+  const onDoctorRequest = useEffectEvent(
+    (providerId: string, isActive: () => boolean): void => {
+      void findBookableDoctor(providerId).then((doctor) => {
+        if (!isActive()) return;
+        if (doctor) gate.requestBooking(doctor, BOOK_RETURN);
+        else setPickerOpen(true);
+      });
     },
   );
   useEffect(() => {
-    if (bookRequest === null) return;
+    if (doctorRequest === null) return;
     let active = true;
-    onBookRequest(bookRequest, () => active);
+    onDoctorRequest(doctorRequest, () => active);
     return (): void => {
       active = false;
     };
-  }, [bookRequest]);
+  }, [doctorRequest]);
 
   const loaded =
     range !== null &&
