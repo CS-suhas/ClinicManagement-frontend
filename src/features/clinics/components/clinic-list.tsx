@@ -28,6 +28,12 @@ export function ClinicList(): JSX.Element {
   const [editing, setEditing] = useState<Clinic | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [deleting, setDeleting] = useState<Clinic | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  function openDelete(clinic: Clinic): void {
+    setDeleting(clinic);
+    setDeleteOpen(true);
+  }
 
   function openForm(clinic: Clinic | null): void {
     setEditing(clinic);
@@ -133,7 +139,7 @@ export function ClinicList(): JSX.Element {
               <RowActions
                 label={c.name}
                 onEdit={(): void => openForm(c)}
-                onDelete={(): void => setDeleting(c)}
+                onDelete={(): void => openDelete(c)}
                 deleteDisabledReason={
                   doctors > 0
                     ? `In use by ${doctors} doctor${doctors === 1 ? "" : "s"}. Move them first.`
@@ -151,10 +157,8 @@ export function ClinicList(): JSX.Element {
         clinic={editing}
       />
       <ConfirmDeleteDialog
-        open={deleting !== null}
-        onOpenChange={(open): void => {
-          if (!open) setDeleting(null);
-        }}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
         onConfirm={(): void => {
           if (deleting) remove.mutate(deleting.id);
         }}

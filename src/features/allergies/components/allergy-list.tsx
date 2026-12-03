@@ -43,6 +43,12 @@ export function AllergyList(): JSX.Element {
   const [editing, setEditing] = useState<AllergyType | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [deleting, setDeleting] = useState<AllergyType | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  function openDelete(allergy: AllergyType): void {
+    setDeleting(allergy);
+    setDeleteOpen(true);
+  }
 
   function openForm(allergy: AllergyType | null): void {
     setEditing(allergy);
@@ -69,7 +75,7 @@ export function AllergyList(): JSX.Element {
             <RowActions
               label={a.name}
               onEdit={(): void => openForm(a)}
-              onDelete={(): void => setDeleting(a)}
+              onDelete={(): void => openDelete(a)}
               deleteDisabledReason={inUseReason(a)}
             />
           )}
@@ -85,10 +91,8 @@ export function AllergyList(): JSX.Element {
         allergyType={editing}
       />
       <ConfirmDeleteDialog
-        open={deleting !== null}
-        onOpenChange={(open): void => {
-          if (!open) setDeleting(null);
-        }}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
         onConfirm={(): void => {
           if (deleting) remove.mutate({ id: deleting.id });
         }}

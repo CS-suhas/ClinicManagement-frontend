@@ -47,6 +47,7 @@ export function ApprovalsView(): JSX.Element {
     rows: Provider[];
     clear: () => void;
   } | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkBusy, setBulkBusy] = useState(false);
 
   useEffect(() => {
@@ -143,7 +144,7 @@ export function ApprovalsView(): JSX.Element {
       await queue.verifyMany(bulk.rows, bulk.clear);
     } finally {
       setBulkBusy(false);
-      setBulk(null);
+      setBulkOpen(false);
     }
   }
 
@@ -219,9 +220,10 @@ export function ApprovalsView(): JSX.Element {
                         <Button
                           size="1"
                           color="teal"
-                          onClick={(): void =>
-                            setBulk({ rows: selected, clear })
-                          }
+                          onClick={(): void => {
+                            setBulk({ rows: selected, clear });
+                            setBulkOpen(true);
+                          }}
                         >
                           Approve {selected.length}
                         </Button>
@@ -235,9 +237,9 @@ export function ApprovalsView(): JSX.Element {
       </Tabs.Root>
 
       <ConfirmActionDialog
-        open={bulk !== null}
+        open={bulkOpen}
         onOpenChange={(open): void => {
-          if (!open && !bulkBusy) setBulk(null);
+          if (!open && !bulkBusy) setBulkOpen(false);
         }}
         title={`Approve ${bulk?.rows.length ?? 0} doctors?`}
         description={
