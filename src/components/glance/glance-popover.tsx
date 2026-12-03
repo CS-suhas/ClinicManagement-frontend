@@ -35,6 +35,18 @@ export type GlancePopoverProps = {
   onOpen?: () => void;
 };
 
+function GlanceBody({
+  open,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: (state: GlanceRenderState) => ReactNode;
+}): ReactNode {
+  return children({ open, close: onClose });
+}
+
 export function GlancePopover({
   trigger,
   label,
@@ -58,8 +70,6 @@ export function GlancePopover({
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
-  const onOpenRef = useRef(onOpen);
-  onOpenRef.current = onOpen;
 
   useEffect(() => {
     const query = window.matchMedia(SHEET_QUERY);
@@ -98,7 +108,7 @@ export function GlancePopover({
       isOpen.current = true;
       openedByHover.current = byHover;
       setOpen(true);
-      onOpenRef.current?.();
+      onOpen?.();
     }
     if (pin) pinned.current = true;
   }
@@ -156,7 +166,11 @@ export function GlancePopover({
     </button>
   );
 
-  const body = <>{children({ open, close: (): void => close("other") })}</>;
+  const body = (
+    <GlanceBody open={open} onClose={(): void => close("other")}>
+      {children}
+    </GlanceBody>
+  );
 
   if (sheet) {
     return (

@@ -1,17 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const TICK_MS = 30_000;
 
 const subscribers = new Set<() => void>();
 let timer: ReturnType<typeof setInterval> | undefined;
+let current: number | null = null;
+
+function tick(): void {
+  current = Date.now();
+  for (const notify of subscribers) notify();
+}
 
 function subscribe(listener: () => void): () => void {
   subscribers.add(listener);
-  timer ??= setInterval(() => {
-    for (const notify of subscribers) notify();
-  }, TICK_MS);
+  if (timer === undefined) {
+    current = Date.now();
+    timer = setInterval(tick, TICK_MS);
+  }
   return () => {
     subscribers.delete(listener);
     if (subscribers.size === 0 && timer !== undefined) {
@@ -21,18 +28,19 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-export function useNow(refreshMs = 30_000): number | null {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    let last = Date.now();
-    setNow(last);
-    return subscribe(() => {
-      const current = Date.now();
-      if (current - last >= refreshMs) {
-        last = current;
-        setNow(current);
-      }
-    });
-  }, [refreshMs]);
-  return now;
+function getSnapshot(): number {
+  current ??= Date.now();
+  return current;
+}
+
+function getServerSnapshot(): number | null {
+  return null;
+}
+
+export function useNow(): number | null {
+  return useSyncExternalStore<number | null>(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 }

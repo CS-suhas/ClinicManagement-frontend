@@ -1,4 +1,9 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useCallback } from "react";
 import type {
   CreatedResponse,
   PagedResponseOfAppointmentListResponse,
@@ -24,6 +29,7 @@ import {
   useSearchPatients,
 } from "@/lib/api/gen/patients/patients";
 import {
+  getSearchProvidersQueryKey,
   useGetProviders,
   useSearchProviders,
 } from "@/lib/api/gen/providers/providers";
@@ -146,6 +152,25 @@ export function useProviderOptions(
     { query: { enabled: clinicId !== "" } },
   );
   return query;
+}
+
+export function useClinicOfProvider(): (
+  providerId: string,
+) => string | undefined {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (providerId: string): string | undefined => {
+      const pages = queryClient.getQueriesData<PagedResponseOfProviderResponse>(
+        { queryKey: getSearchProvidersQueryKey() },
+      );
+      for (const [, page] of pages) {
+        const match = page?.items.find((p) => p.id === providerId);
+        if (match) return match.clinicId;
+      }
+      return undefined;
+    },
+    [queryClient],
+  );
 }
 
 export function usePatientById(id: string | undefined): Query<PatientResponse> {

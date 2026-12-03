@@ -3,7 +3,7 @@
 import { Button, Flex, Heading, Text } from "@radix-ui/themes";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type JSX, Suspense, useEffect, useRef } from "react";
+import { type JSX, Suspense, useEffect, useId, useRef } from "react";
 import { AsyncContent } from "@/components/async-content";
 import { ClinicChip } from "@/components/glance";
 import { PublicNavbar } from "@/components/public-navbar";
@@ -31,6 +31,7 @@ export function DoctorDetailView({
 
 function DoctorDetail({ providerId }: { providerId: string }): JSX.Element {
   const searchParams = useSearchParams();
+  const nameId = useId();
   const wantsBooking = searchParams.get("book") === "1";
   const { loading: authLoading } = useAuth();
   const gate = useBookingGate();
@@ -81,12 +82,12 @@ function DoctorDetail({ providerId }: { providerId: string }): JSX.Element {
             </Surface>
           ) : (
             doctor.data && (
-              <Surface padding="lg" as="section" aria-labelledby="doctor-name">
+              <Surface padding="lg" as="section" aria-labelledby={nameId}>
                 <Flex align="center" gap="4" wrap="wrap">
                   <PersonAvatar name={doctor.data.name} size={72} />
                   <div className="min-w-0 flex-1">
                     <Heading
-                      id="doctor-name"
+                      id={nameId}
                       as="h1"
                       size="6"
                       style={{ color: "var(--mp-ink)" }}

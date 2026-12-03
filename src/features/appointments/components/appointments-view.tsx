@@ -6,8 +6,8 @@ import {
   type JSX,
   type ReactNode,
   useEffect,
+  useEffectEvent,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
@@ -84,6 +84,11 @@ import { WeekStrip } from "./week-strip";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const BOOK_RETURN = "/appointments?book=1";
+
+type BookRequest =
+  | { kind: "picker" }
+  | { kind: "doctor"; providerId: string }
+  | { kind: "create"; patientId: string };
 
 export function AppointmentsView(): JSX.Element {
   const { user, loading: authLoading } = useAuth();
@@ -238,31 +243,43 @@ export function AppointmentsView(): JSX.Element {
   const bookParam = searchParams.get("book") === "1";
   const providerParam = searchParams.get("providerId");
   const patientParam = searchParams.get("patientId");
-  const handledBook = useRef(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: opens once per URL request.
-  useEffect(() => {
-    if (handledBook.current || !bookParam || authLoading || !user) return;
-    if (canBook) {
-      handledBook.current = true;
-      if (providerParam) {
-        void findBookableDoctor(providerParam).then((doctor) => {
+  const [bookHandled, setBookHandled] = useState(false);
+  const [bookRequest, setBookRequest] = useState<BookRequest | null>(null);
+  if (!bookHandled && bookParam && !authLoading && user) {
+    const request: BookRequest | null = canBook
+      ? providerParam
+        ? { kind: "doctor", providerId: providerParam }
+        : { kind: "picker" }
+      : canWrite && patientParam
+        ? { kind: "create", patientId: patientParam }
+        : null;
+    if (request) {
+      setBookHandled(true);
+      if (request.kind === "picker") setPickerOpen(true);
+      else setBookRequest(request);
+    }
+  }
+  const onBookRequest = useEffectEvent(
+    (request: BookRequest, isActive: () => boolean): void => {
+      if (request.kind === "create") {
+        schedule.form.openCreate(request.patientId);
+      } else if (request.kind === "doctor") {
+        void findBookableDoctor(request.providerId).then((doctor) => {
+          if (!isActive()) return;
           if (doctor) gate.requestBooking(doctor, BOOK_RETURN);
           else setPickerOpen(true);
         });
-      } else setPickerOpen(true);
-    } else if (canWrite && patientParam) {
-      handledBook.current = true;
-      schedule.form.openCreate(patientParam);
-    }
-  }, [
-    bookParam,
-    providerParam,
-    patientParam,
-    authLoading,
-    user,
-    canBook,
-    canWrite,
-  ]);
+      }
+    },
+  );
+  useEffect(() => {
+    if (bookRequest === null) return;
+    let active = true;
+    onBookRequest(bookRequest, () => active);
+    return (): void => {
+      active = false;
+    };
+  }, [bookRequest]);
 
   const loaded =
     range !== null &&

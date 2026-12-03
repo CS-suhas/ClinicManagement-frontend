@@ -2,7 +2,7 @@
 
 import { TrashIcon } from "@radix-ui/react-icons";
 import { Button, TextField } from "@radix-ui/themes";
-import { type JSX, useEffect, useMemo, useRef, useState } from "react";
+import { type JSX, useEffect, useId, useMemo, useState } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import {
   FormDialog,
@@ -15,6 +15,7 @@ import { toDateTimeLocal, toOffsetDateTime } from "@/lib/datetime";
 import { getErrorMessage } from "@/lib/utils";
 import {
   useAppointmentSettings,
+  useClinicOfProvider,
   usePatientById,
   usePatientOptions,
   useProviderOptions,
@@ -27,7 +28,7 @@ import {
   appointmentDefaults,
   appointmentForm,
 } from "../schemas";
-import type { FormApi, Lookups } from "../types";
+import type { FormApi } from "../types";
 import { appointmentTimeBounds, fullName } from "../utils";
 
 function AppointmentFields({
@@ -37,7 +38,6 @@ function AppointmentFields({
   settings,
   settingsError,
   onRetrySettings,
-  lookups,
   onDelete,
 }: {
   form: FormApi;
@@ -46,11 +46,11 @@ function AppointmentFields({
   settings: AppointmentSettings | undefined;
   settingsError: string | null;
   onRetrySettings: () => void;
-  lookups: { current: Lookups };
   onDelete?: (appointment: AppointmentListItem) => void;
 }): JSX.Element {
-  const [patientQuery, setPatientQuery] = useState(
-    appointment?.patientName ?? "",
+  const dateTimeId = useId();
+  const [typedPatientQuery, setPatientQuery] = useState<string | null>(
+    appointment?.patientName ?? null,
   );
   const [clinicQuery, setClinicQuery] = useState(appointment?.clinicName ?? "");
   const [providerText, setProviderText] = useState({
@@ -71,30 +71,21 @@ function AppointmentFields({
   const providerQuery =
     providerText.clinicId === clinicId ? providerText.text : "";
 
-  const patients = usePatientOptions(patientQuery);
-  const clinics = useClinicOptions(clinicQuery);
-  const providers = useProviderOptions(clinicId, providerQuery);
   const defaultPatient = usePatientById(
     appointment ? undefined : defaultPatientId,
   );
-
   const defaultPatientName = defaultPatient.data
     ? fullName(defaultPatient.data)
     : undefined;
-  useEffect(() => {
-    if (defaultPatientName) setPatientQuery(defaultPatientName);
-  }, [defaultPatientName]);
+  const patientQuery = typedPatientQuery ?? defaultPatientName ?? "";
+
+  const patients = usePatientOptions(patientQuery);
+  const clinics = useClinicOptions(clinicQuery);
+  const providers = useProviderOptions(clinicId, providerQuery);
 
   const patientItems = patients.data?.items ?? [];
   const clinicItems = clinics.data?.items ?? [];
   const providerItems = providers.data?.items ?? [];
-  useEffect(() => {
-    lookups.current = {
-      patients: patientItems,
-      clinics: clinicItems,
-      providers: providerItems,
-    };
-  });
 
   const date = dateTime.slice(0, 10);
   const { opening, latestStart } = appointmentTimeBounds(settings);
@@ -165,11 +156,11 @@ function AppointmentFields({
             ? `Date & time (${settings.appointmentDurationMinutes} minutes; ${settings.clinicOpeningTime.slice(0, 5)}–${settings.clinicClosingTime.slice(0, 5)})`
             : "Date & time"
         }
-        htmlFor="appointment-datetime"
+        htmlFor={dateTimeId}
         error={errors.appointmentDateTime?.message}
       >
         <TextField.Root
-          id="appointment-datetime"
+          id={dateTimeId}
           type="datetime-local"
           min={date && opening ? `${date}T${opening}` : undefined}
           max={date && latestStart ? `${date}T${latestStart}` : undefined}
@@ -221,15 +212,10 @@ export function AppointmentFormDialog({
 }): JSX.Element {
   const settingsQuery = useAppointmentSettings();
   const settings = settingsQuery.data;
-  const lookups = useRef<Lookups>({ patients: [], clinics: [], providers: [] });
+  const clinicOfProvider = useClinicOfProvider();
   const schema = useMemo(
-    () =>
-      appointmentForm(
-        settings,
-        (providerId) =>
-          lookups.current.providers.find((p) => p.id === providerId)?.clinicId,
-      ),
-    [settings],
+    () => appointmentForm(settings, clinicOfProvider),
+    [settings, clinicOfProvider],
   );
 
   function save(values: AppointmentFormValues): Promise<unknown> {
@@ -273,7 +259,6 @@ export function AppointmentFormDialog({
             settingsQuery.isError ? getErrorMessage(settingsQuery.error) : null
           }
           onRetrySettings={(): void => void settingsQuery.refetch()}
-          lookups={lookups}
           onDelete={onDelete}
         />
       )}

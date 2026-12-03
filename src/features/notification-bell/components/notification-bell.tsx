@@ -3,15 +3,20 @@
 import { BellIcon } from "@radix-ui/react-icons";
 import { Button, Popover, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import { type JSX, useEffect, useMemo, useState } from "react";
+import { type JSX, useMemo, useState, useSyncExternalStore } from "react";
 import { RelativeTime } from "@/components/ui/relative-time";
 import type { CurrentUser } from "@/features/auth/schemas";
 import type { MeDashboard } from "@/features/dashboard/schemas";
 import {
   notificationItems,
   readSeenIds,
+  subscribeSeenIds,
   writeSeenIds,
 } from "./notification-items";
+
+function serverSeenIds(): string[] | null {
+  return null;
+}
 
 export function NotificationBell({
   mine,
@@ -21,12 +26,12 @@ export function NotificationBell({
   user: CurrentUser;
 }): JSX.Element {
   const items = useMemo(() => notificationItems(mine, user), [mine, user]);
-  const [seen, setSeen] = useState<string[] | null>(null);
+  const seen = useSyncExternalStore<string[] | null>(
+    subscribeSeenIds,
+    readSeenIds,
+    serverSeenIds,
+  );
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    setSeen(readSeenIds());
-  }, []);
 
   const seenSet = new Set(seen ?? []);
   const unread =
@@ -35,7 +40,6 @@ export function NotificationBell({
 
   function markAllRead(): void {
     const next = [...new Set([...(seen ?? []), ...items.map((i) => i.id)])];
-    setSeen(next);
     writeSeenIds(next);
   }
 

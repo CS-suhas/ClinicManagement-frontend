@@ -6,7 +6,6 @@ import {
   type UseQueryOptions,
   useQuery,
 } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { getErrorMessage } from "@/lib/utils";
 import { type PagedSearch, usePagedSearch } from "./use-paged-search";
 
@@ -54,10 +53,17 @@ export function usePagedList<
   });
   const data = result.data;
 
-  useEffect(() => {
-    if (data && data.items.length === 0 && data.totalCount > 0 && page > 1)
-      setPage(page - 1);
-  }, [data, page, setPage]);
+  const lastPage = data
+    ? Math.max(1, Math.ceil(data.totalCount / PAGE_SIZE))
+    : 1;
+  if (
+    data &&
+    !result.isPlaceholderData &&
+    data.items.length === 0 &&
+    data.totalCount > 0 &&
+    page > lastPage
+  )
+    setPage(lastPage);
 
   return {
     query,

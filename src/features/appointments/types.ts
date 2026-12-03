@@ -14,12 +14,6 @@ import type {
 
 export type DateWindow = { from: string; to: string };
 
-export type Lookups = {
-  patients: { id: string; firstName: string; lastName: string }[];
-  clinics: { id: string; name: string }[];
-  providers: Provider[];
-};
-
 export type FormApi = UseFormReturn<
   AppointmentFormValues,
   unknown,

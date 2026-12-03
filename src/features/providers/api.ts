@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import type { VerificationStatus } from "@/features/auth/schemas";
 import {
   fetchProviderBusyCount,
@@ -138,10 +139,11 @@ export function useProviderUpcoming(
   providerId: string,
   allowed: boolean,
 ): Query<AppointmentListResponse[]> {
+  const [today] = useState(() => localDayOf(Date.now()));
   const query = useSearchAppointments(
     {
       ProviderId: providerId,
-      From: toOffsetDateTime(`${localDayOf(Date.now())}T00:00`),
+      From: toOffsetDateTime(`${today}T00:00`),
       Page: 1,
       PageSize: 5,
     },

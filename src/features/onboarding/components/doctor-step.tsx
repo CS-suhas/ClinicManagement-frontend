@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Callout, Flex, Grid, Text } from "@radix-ui/themes";
 import { type JSX, useEffect, useId } from "react";
-import { Controller, FormProvider, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { ErrorCallout } from "@/components/error-callout";
 import { SearchSelectInput, setFormErrors, TextInput } from "@/components/form";
 import { FormField } from "@/components/form-field";
@@ -49,8 +49,14 @@ export function DoctorStep({
     defaultValues: values,
   });
   const { isSubmitting, errors } = form.formState;
-  const selectedClinicId = form.watch("clinicId");
-  const selectedClinicName = form.watch("clinicName");
+  const selectedClinicId = useWatch({
+    control: form.control,
+    name: "clinicId",
+  });
+  const selectedClinicName = useWatch({
+    control: form.control,
+    name: "clinicName",
+  });
 
   const fetchedOptions = (clinics.data?.items ?? []).map((clinic) => ({
     value: clinic.id,
@@ -129,13 +135,11 @@ export function DoctorStep({
             <TextInput
               name="firstName"
               label="First name"
-              id="doctor-firstName"
               autoComplete="given-name"
             />
             <TextInput
               name="lastName"
               label="Last name"
-              id="doctor-lastName"
               autoComplete="family-name"
             />
           </Grid>
@@ -143,7 +147,6 @@ export function DoctorStep({
           <TextInput
             name="specialty"
             label="Specialty"
-            id="doctor-specialty"
             list={specialtyListId}
             placeholder="Choose or type a specialty"
           />
@@ -157,7 +160,6 @@ export function DoctorStep({
             <TextInput
               name="fee"
               label="Consultation fee (optional)"
-              id="doctor-fee"
               type="number"
               min={0}
               step="0.01"

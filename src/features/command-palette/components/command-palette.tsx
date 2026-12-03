@@ -58,12 +58,15 @@ export function CommandPalette({
     return (): void => window.removeEventListener("keydown", onKeyDown);
   }, [open, onOpenChange]);
 
-  useEffect(() => {
-    if (!open) return;
-    setQuery("");
-    setActive(0);
-    setRecents(readRecents());
-  }, [open]);
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setQuery("");
+      setActive(0);
+      setRecents(readRecents());
+    }
+  }
 
   const trimmed = query.trim();
   const options: PaletteOption[] = [

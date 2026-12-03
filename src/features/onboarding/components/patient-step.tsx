@@ -50,20 +50,17 @@ export function PatientStep({
             <TextInput
               name="firstName"
               label="First name"
-              id="onboarding-firstName"
               autoComplete="given-name"
             />
             <TextInput
               name="lastName"
               label="Last name"
-              id="onboarding-lastName"
               autoComplete="family-name"
             />
           </Grid>
           <TextInput
             name="dateOfBirth"
             label="Date of birth"
-            id="onboarding-dateOfBirth"
             type="date"
             autoComplete="bday"
           />
@@ -71,14 +68,12 @@ export function PatientStep({
             <TextInput
               name="phoneNumber"
               label="Phone number"
-              id="onboarding-phoneNumber"
               type="tel"
               autoComplete="tel"
             />
             <TextInput
               name="email"
               label="Email"
-              id="onboarding-email"
               type="email"
               autoComplete="email"
             />

@@ -3,7 +3,7 @@
 import { HomeIcon } from "@radix-ui/react-icons";
 import { Button, Flex, Spinner, Text } from "@radix-ui/themes";
 import Link from "next/link";
-import type { JSX } from "react";
+import { type JSX, useId } from "react";
 import { ErrorCallout } from "@/components/error-callout";
 import { DoctorChip } from "@/components/glance";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -20,6 +20,7 @@ export function ClinicDetailView({
   clinicId: string;
 }): JSX.Element {
   const summary = useClinicSummary(clinicId);
+  const doctorsHeadingId = useId();
 
   if (summary.isPending)
     return (
@@ -121,10 +122,10 @@ export function ClinicDetailView({
         />
       </dl>
 
-      <section aria-labelledby="clinic-doctors-heading">
+      <section aria-labelledby={doctorsHeadingId}>
         <Flex justify="between" align="center" mb="3" gap="3" wrap="wrap">
           <Text
-            id="clinic-doctors-heading"
+            id={doctorsHeadingId}
             size="3"
             weight="bold"
             style={{ color: "var(--mp-ink)" }}

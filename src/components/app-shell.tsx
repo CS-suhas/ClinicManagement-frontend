@@ -244,6 +244,7 @@ function ShellFrame({ children }: { children: ReactNode }): ReactNode {
         user={user}
       />
 
+      {/* biome-ignore lint/correctness/useUniqueElementIds: the single app-wide skip-link target */}
       <main id="main-content" className="px-6 py-8 md:px-12">
         {allowed ? (
           children
