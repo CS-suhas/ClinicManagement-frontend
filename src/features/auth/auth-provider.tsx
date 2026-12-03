@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo } from "react";
 import { session } from "@/lib/auth/session";
 import { getCurrentUser, ME_KEY } from "./api";
 import type { CurrentUser, SignInOptions } from "./schemas";
@@ -25,30 +25,46 @@ export function useAuth(): AuthState {
     staleTime: Number.POSITIVE_INFINITY,
   });
 
-  return {
-    user: data ?? null,
-    loading: isPending,
-    signIn: async (options?: SignInOptions): Promise<never> => {
+  const signIn = useCallback(
+    async (options?: SignInOptions): Promise<never> => {
       await session.signIn(options);
       return new Promise<never>(() => {});
     },
-    completeSignIn: async (): Promise<{
-      user: CurrentUser | null;
-      returnTo: string | null;
-    }> => {
-      const { returnTo } = await session.completeSignIn();
-      const user = await queryClient.fetchQuery({
-        queryKey: ME_KEY,
-        queryFn: getCurrentUser,
-      });
-      return { user, returnTo };
-    },
-    signOut: async (): Promise<void> => {
-      await session.signOut();
-      queryClient.setQueryData(ME_KEY, null);
-    },
-    refresh: async (): Promise<void> => {
-      await refetch();
-    },
-  };
+    [],
+  );
+
+  const completeSignIn = useCallback(async (): Promise<{
+    user: CurrentUser | null;
+    returnTo: string | null;
+  }> => {
+    const { returnTo } = await session.completeSignIn();
+    const user = await queryClient.fetchQuery({
+      queryKey: ME_KEY,
+      queryFn: getCurrentUser,
+    });
+    return { user, returnTo };
+  }, [queryClient]);
+
+  const signOut = useCallback(async (): Promise<void> => {
+    await session.signOut();
+    queryClient.setQueryData(ME_KEY, null);
+  }, [queryClient]);
+
+  const refresh = useCallback(async (): Promise<void> => {
+    await refetch();
+  }, [refetch]);
+
+  const user = data ?? null;
+
+  return useMemo(
+    (): AuthState => ({
+      user,
+      loading: isPending,
+      signIn,
+      completeSignIn,
+      signOut,
+      refresh,
+    }),
+    [user, isPending, signIn, completeSignIn, signOut, refresh],
+  );
 }
