@@ -11,7 +11,8 @@
     "api:types": "orval && biome format --write src/lib/api/gen src/lib/api/model",
     "api:update": "node scripts/fetch-api-spec.mjs && npm run api:types",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.5",
